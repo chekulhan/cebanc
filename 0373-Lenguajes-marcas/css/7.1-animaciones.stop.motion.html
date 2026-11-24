@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stop Motion Animaciones</title>
+    <style>
+        #ball {
+            width: 50px;
+            height: 50px;
+            background: tomato;
+            border-radius: 50%;
+            position: absolute;
+            /* left NO FUNCIONA aqui sin getComputedStyle.  
+            Hay que incluir el left en style inline: style="left: 10px" */
+            top: 100px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="ball" style="left: 10px"></div>
+
+    <script>
+
+
+        // funcion para mover el balón 10px de la izquierda
+        function moveBall(ball) {
+            const MOVE = 10;
+
+            var pos = ball.style.left;
+            //var pos = getComputedStyle(ball).left;  
+            
+            let mover = parseInt(pos);
+            mover = mover + MOVE;
+
+            ball.style.left = mover + "px";
+
+
+        }
+
+        // Main
+        let ball = document.getElementById("ball");
+
+        moveBall(ball);
+
+        // funciones asíncronas, con formato flecha
+        setTimeout(() => {
+            moveBall(ball);
+        }, 300);
+
+        setTimeout(() => {
+            moveBall(ball);
+        }, 500);
+
+        setTimeout(() => {
+            moveBall(ball);
+        }, 700);
+
+        setTimeout(() => {
+            moveBall(ball);
+        }, 900);
+        
+        // Mover el balon de derecha a izquerda, incrementando su tomaño poco a poco
+        // En lugar de setTimeout(), si usamos un setInterval() y clearInterval();...
+
+
+        // y funciones arrow
+        // const sum = (a, b) => {
+        //      return a + b;
+        //  };
+        // console.log(sum(5, 3)); // 8
+
+        //const sum = (a, b) => a + b;
+        //console.log(sum(5, 3)); // 8
+
+
+    </script>
+</body>
+</html>
