@@ -60,6 +60,61 @@ Agregas la animación a un elemento en tu CSS. Por ejemplo:
 ## Propiedad de translate
 La aceleración por GPU fue un cambio clave: las transformaciones se ejecutan en la tarjeta gráfica en lugar del CPU, haciendo que las animaciones sean mucho más suaves, incluso si hay varios elementos moviéndose o efectos complejos.
 
+https://gpu.bd/en/demos/ (usan canvas y WebGL (Web Graphics Library))
+
+Quieres saber más de CPUs y GPUs: https://cpu.bd/en/
+
+
+Aunque es dificil saber cuando el GPU esta siendo utilizado, a través de Task Manager, podemos hacer un simulacro, incrementando el bucle y viendo el resultado en 'Rendimiento'
+
+```html
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        .container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .box {
+            width: 30px;
+            height: 30px;
+            background-color: red;
+            border-radius: 50%;
+
+            transition: transform 1s ease;
+        }
+
+        .box:hover {
+            transform: translateX(30px);
+            background-color: blue;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container" id="container"></div>
+
+    <script>
+        const container = document.getElementById("container");
+
+        for (let i = 0; i < 100; i++) {
+            const box = document.createElement("div");
+
+            box.classList.add("box");
+
+            container.appendChild(box);
+        }
+    </script>
+
+</body>
+</html>
+
+
+```
+
 1. Translate (trasladar)
 La función translate mueve un elemento desde su posición original.
 
@@ -249,5 +304,155 @@ Sun Cycle
       transform: scale(1);
     }
   }
+
+```
+
+# WebGL
+WebGL (Web Graphics Library) es una tecnología que permite representar gráficos 2D y 3D directamente en el navegador web, utilizando la GPU (tarjeta gráfica) del dispositivo, sin necesidad de instalar plugins adicionales.
+
+Antes de que los navegadores incorporasen tecnologías gráficas como WebGL, las animaciones y experiencias interactivas avanzadas se desarrollaban principalmente mediante plugins externos que había que instalar en el navegador.
+
+Los más conocidos fueron:
+- Adobe Flash (1996): Permitía crear animaciones, juegos, botones interactivos y contenido multimedia. Se utilizaba muchísimo en páginas web.
+- Java Applets (1995): Permitían ejecutar pequeños programas Java dentro del navegador, incluyendo animaciones y aplicaciones interactivas.
+- Microsoft Silverlight (2007): Alternativa a Flash para reproducir contenido multimedia y desarrollar aplicaciones web interactivas.
+
+Principalmente por problemas de seguridad, consumo de recursos, incompatibilidad con dispositivos móviles y la evolución de los estándares web (HTML5, CSS3 y JavaScript).
+
+
+Breve historia
+- 2006-2009: Se desarrolla a partir de OpenGL ES 2.0, una tecnología gráfica pensada inicialmente para dispositivos móviles y sistemas integrados.
+
+- 2011: Se publica oficialmente WebGL 1.0, impulsado por Khronos Group. Los principales navegadores comienzan a incorporarlo.
+
+- 2017: Aparece WebGL 2.0, basado en OpenGL ES 3.0, que incorpora mejoras gráficas, más funcionalidades y mayor rendimiento.
+
+- Actualidad: WebGL sigue siendo una tecnología importante para representar gráficos 3D en navegadores, aunque empieza a convivir con tecnologías más modernas como WebGPU.
+
+## Usos de WebGL
+
+Algunos de sus usos más habituales son:
+1. Videojuegos 3D: Juegos que funcionan directamente en el navegador.
+2. Visualizaciones interactivas: Representación de grandes cantidades de datos mediante gráficos 2D y 3D.
+3. Diseño y arquitectura: Visualización de edificios, productos y modelos tridimensionales.
+4. Simulaciones: Entornos virtuales, simuladores y experiencias interactivas.
+5. Aplicaciones web: Mapas, modelos 3D y experiencias visuales avanzadas.
+
+| Tecnología | Función |
+|---|---|
+| WebGL | API que permite comunicarse con la GPU para dibujar gráficos. |
+| Three.js | Biblioteca JavaScript que simplifica el desarrollo de gráficos 3D utilizando WebGL. |
+| Babylon.js | Motor 3D para crear videojuegos y experiencias interactivas. |
+| PlayCanvas | Motor y entorno de desarrollo para experiencias 3D web. |
+| WebGPU | API gráfica más moderna que permite aprovechar mejor las capacidades de las GPU. |
+
+**Idea importante**: WebGL no es un plugin que se instala en el navegador. Es una funcionalidad integrada en los navegadores modernos. Bibliotecas como Three.js permiten trabajar con gráficos 3D sin tener que programar directamente toda la complejidad de WebGL.
+
+En definitiva, WebGL ha permitido llevar los gráficos 3D al navegador sin depender de plugins externos como Flash o Java Applets, que fueron habituales en la web de hace años.
+
+WebGL es bastante complicado, ya que es un API de Javascript que interactua directamente con el GPU. Asi, puede ser más facil aprender y usar un framework como ThreeJS.
+
+```html
+    <canvas></canvas>
+
+    <script>
+    const canvas = document.querySelector("canvas");
+
+    // Request access to WebGL
+    const gl = canvas.getContext("webgl");
+
+    // Set background colour
+    gl.clearColor(1, 0, 0, 1);
+
+    // Clear the canvas
+    gl.clear(gl.COLOR_BUFFER_BIT);
+
+    </script>
+```
+
+![threejs](../images/threejs.png)
+
+
+**¿Te gusta este mundo de animaciones e iteractividad?** Echar un vistazo a https://threejs.org/ y aprender como se usa: https://threejs.org/manual/
+
+OJO: Realmente se montan un servidor web con Node para ejecutar threejs. Pero se puede también usar un CDN como lo he hecho en este ejemplo. Fijate en el import.
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Three.js - Simple Box</title>
+
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+        }
+    </style>
+</head>
+<body>
+
+<script type="module">
+
+    // Import Three.js
+    import * as THREE from
+    'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
+
+    // Create scene
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0xeeeeee);
+
+    // Create camera
+    const camera = new THREE.PerspectiveCamera(
+        75,
+        window.innerWidth / window.innerHeight,
+        0.1,
+        1000
+    );
+
+    camera.position.z = 5;
+
+    // Create renderer
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    document.body.appendChild(renderer.domElement);
+
+    // Create a box
+    const geometry = new THREE.BoxGeometry(2, 2, 2);
+
+    const material = new THREE.MeshBasicMaterial({
+        color: 0x0099ff
+    });
+
+    const box = new THREE.Mesh(geometry, material);
+
+    scene.add(box);
+
+    // Animation
+    function animate() {
+
+        requestAnimationFrame(animate);
+
+        box.rotation.x += 0.01;
+        box.rotation.y += 0.01;
+
+        renderer.render(scene, camera);
+    }
+
+    animate();
+
+    // Adjust to window size
+    window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+</script>
+
+</body>
+</html>
+
 
 ```
