@@ -1,0 +1,2357 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guía Interactiva de Desarrollo Web: Del HTML al 3D</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+        code, pre, .font-mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Animaciones @keyframes para el laboratorio del Tema 4 */
+        @keyframes kfRebote {
+            0%, 100% { transform: translateY(0) scale(1); background-color: #8b5cf6; }
+            50% { transform: translateY(-28px) scale(1.12); background-color: #ec4899; }
+        }
+        @keyframes kfGiro {
+            0% { transform: rotate(0deg) scale(1); border-radius: 16px; background-color: #6366f1; }
+            50% { transform: rotate(180deg) scale(1.15); border-radius: 50%; background-color: #14b8a6; }
+            100% { transform: rotate(360deg) scale(1); border-radius: 16px; background-color: #6366f1; }
+        }
+        @keyframes kfPulso {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(168, 85, 247, 0.7); }
+            50% { transform: scale(1.22); box-shadow: 0 0 0 18px rgba(168, 85, 247, 0); }
+        }
+
+        .anim-rebote { animation-name: kfRebote; animation-iteration-count: infinite; animation-timing-function: ease-in-out; }
+        .anim-giro   { animation-name: kfGiro;   animation-iteration-count: infinite; animation-timing-function: ease-in-out; }
+        .anim-pulso  { animation-name: kfPulso;  animation-iteration-count: infinite; animation-timing-function: ease-in-out; }
+
+        /* Scrollbar limpia */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body class="antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+    <!-- ===================================================================== -->
+    <!-- BARRA DE NAVEGACIÓN SUPERIOR FIJA                                     -->
+    <!-- ===================================================================== -->
+    <header class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-xs">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <a href="#inicio" class="flex items-center gap-2.5 group">
+                    <div class="w-9 h-9 rounded-xl bg-indigo-600 group-hover:bg-indigo-700 transition flex items-center justify-center text-white font-bold text-base shadow-xs">
+                        &lt;/&gt;
+                    </div>
+                    <div>
+                        <span class="font-bold text-slate-900 text-sm sm:text-base tracking-tight block leading-none">Guía Interactiva Web</span>
+                        <span class="text-[11px] text-slate-500 font-medium">Del HTML al 3D • Cuaderno de Estudio</span>
+                    </div>
+                </a>
+
+                <!-- Menú Desktop -->
+                <nav class="hidden xl:flex items-center space-x-1">
+                    <a href="#tema1" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-indigo-600 hover:bg-indigo-50 transition">1. Anclas ID</a>
+                    <a href="#tema2" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-cyan-600 hover:bg-cyan-50 transition">2. QueryString</a>
+                    <a href="#tema3" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-emerald-600 hover:bg-emerald-50 transition">3. Asincronía &amp; JS</a>
+                    <a href="#tema4" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-purple-600 hover:bg-purple-50 transition">4. CSS, Stop Motion &amp; Keyframes</a>
+                    <a href="#tema5" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-rose-600 hover:bg-rose-50 transition">5. Canvas 2D</a>
+                    <a href="#tema6" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-amber-600 hover:bg-amber-50 transition">6. WebGL 3D</a>
+                    <a href="#examen-final" class="ml-2 px-3.5 py-2 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-xs transition">Examen Final</a>
+                </nav>
+
+                <!-- Botón menú móvil/tablet -->
+                <button id="mobile-menu-btn" class="xl:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100 focus:outline-none" aria-label="Abrir menú">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Menú desplegable móvil -->
+        <div id="mobile-menu" class="hidden xl:hidden bg-white border-b border-slate-200 px-4 pt-2 pb-4 space-y-1 shadow-lg">
+            <a href="#tema1" class="mobile-link block px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-indigo-50 hover:text-indigo-600">Tema 1: Enlaces con ID y Anclas (href="#...")</a>
+            <a href="#tema2" class="mobile-link block px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-cyan-50 hover:text-cyan-600">Tema 2: QueryString y URLSearchParams</a>
+            <a href="#tema3" class="mobile-link block px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-600">Tema 3: Asincronía, Arrow Functions y setTimeout</a>
+            <a href="#tema4" class="mobile-link block px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-purple-50 hover:text-purple-600">Tema 4: Animaciones CSS, Stop Motion y @keyframes</a>
+            <a href="#tema5" class="mobile-link block px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-rose-50 hover:text-rose-600">Tema 5: Canvas 2D y Movimiento de Objetos</a>
+            <a href="#tema6" class="mobile-link block px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-amber-50 hover:text-amber-600">Tema 6: WebGL, Plugins Históricos y 3D en la Web</a>
+            <a href="#examen-final" class="mobile-link block px-3 py-2.5 rounded-lg text-sm font-bold text-white bg-indigo-600 mt-2 text-center">Ir al Examen Final Interactivo</a>
+        </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- PORTADA / HERO                                                        -->
+    <!-- ===================================================================== -->
+    <section id="inicio" class="bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white py-12 sm:py-16 border-b border-slate-800">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <span class="inline-block py-1 px-3.5 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-200 text-xs font-semibold uppercase tracking-wider mb-4">
+                Plataforma de Estudio Interactivo • 6 Temas + Evaluación
+            </span>
+            <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight mb-4">
+                Guía Interactiva de Desarrollo Web: <span class="text-indigo-400">Del HTML al 3D</span>
+            </h1>
+            <p class="text-base sm:text-lg text-slate-300 max-w-2xl mx-auto mb-8 leading-relaxed">
+                Aprende practicando: cada bloque incluye teoría clara, <strong>2 demostraciones interactivas en vivo</strong>, actividades guiadas con respuesta y un <strong>mini-quiz</strong> de comprobación.
+            </p>
+            <div class="flex flex-wrap justify-center gap-3">
+                <a href="#tema1" class="px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm transition shadow-md">
+                    Empezar por el Tema 1
+                </a>
+                <a href="#examen-final" class="px-6 py-3 rounded-xl bg-white/10 hover:bg-white/15 border border-white/20 text-white font-semibold text-sm transition">
+                    Ir al Examen Final (14 Preguntas)
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- CONTENIDO PRINCIPAL (TEMAS 1 A 6 + EXAMEN FINAL)                      -->
+    <!-- ===================================================================== -->
+    <main class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-20">
+
+        <!-- ================================================================= -->
+        <!-- TEMA 1: ENLACES CON ID Y ANCLAS INTERNAS (href="#section1")       -->
+        <!-- ================================================================= -->
+        <article id="tema1" class="scroll-mt-24 bg-white rounded-2xl shadow-xs border border-slate-200 overflow-hidden">
+            <div class="bg-indigo-600 px-6 py-5 text-white flex items-center justify-between">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-indigo-200">Tema 1 • Navegación en la misma página</span>
+                    <h2 class="text-xl sm:text-2xl font-bold mt-0.5">Enlaces con <code class="bg-indigo-700 px-2 py-0.5 rounded">id</code> y Anclas Internas (<code class="bg-indigo-700 px-2 py-0.5 rounded">href="#section1"</code>)</h2>
+                </div>
+                <span class="hidden sm:inline-flex items-center justify-center w-12 h-12 rounded-xl bg-white/15 text-xl font-extrabold">01</span>
+            </div>
+
+            <div class="p-6 sm:p-8 space-y-8">
+                <!-- Teoría -->
+                <section class="space-y-3">
+                    <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                        <span class="w-2 h-6 bg-indigo-600 rounded-full"></span>
+                        ¿Cómo funcionan las anclas internas?
+                    </h3>
+                    <p class="text-slate-600 leading-relaxed text-sm sm:text-base">
+                        Las <strong>anclas internas</strong> permiten saltar directamente a una sección concreta dentro de la misma página web sin recargarla. Se componen de dos elementos obligatorios:
+                    </p>
+                    <div class="grid sm:grid-cols-3 gap-3 text-sm">
+                        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                            <span class="text-xs font-bold text-indigo-600 uppercase">1. Destino (id)</span>
+                            <p class="text-slate-700 mt-1">Se añade <code class="bg-white px-1.5 py-0.5 rounded border border-slate-200">id="section1"</code> a la etiqueta destino. El <code class="text-indigo-600">id</code> debe ser <strong>único</strong> en todo el HTML.</p>
+                        </div>
+                        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                            <span class="text-xs font-bold text-indigo-600 uppercase">2. Enlace (href="#...")</span>
+                            <p class="text-slate-700 mt-1">La etiqueta <code class="bg-white px-1.5 py-0.5 rounded border border-slate-200">&lt;a href="#section1"&gt;</code> usa la almohadilla (<code class="font-bold">#</code>) seguida del nombre exacto del <code class="text-indigo-600">id</code>.</p>
+                        </div>
+                        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                            <span class="text-xs font-bold text-indigo-600 uppercase">3. Scroll Suave (CSS)</span>
+                            <p class="text-slate-700 mt-1">Con <code class="bg-white px-1.5 py-0.5 rounded border border-slate-200">scroll-behavior: smooth;</code> el navegador desliza la vista suavemente en lugar de dar un salto brusco.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 2 Ejemplos Interactivos -->
+                <section class="space-y-6">
+                    <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                        <span class="w-2 h-6 bg-emerald-500 rounded-full"></span>
+                        2 Ejemplos Interactivos en Vivo
+                    </h3>
+
+                    <!-- Ejemplo 1.1 -->
+                    <div class="border border-slate-200 rounded-xl overflow-hidden">
+                        <div class="bg-slate-100 px-4 py-2.5 border-b border-slate-200 flex justify-between items-center">
+                            <span class="text-sm font-semibold text-slate-700">Ejemplo 1.1: Simulador de índice de navegación interna</span>
+                            <span class="text-xs bg-indigo-100 text-indigo-700 px-2.5 py-0.5 rounded-full font-semibold">Haz clic en los enlaces</span>
+                        </div>
+                        <div class="grid md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-slate-200">
+                            <div class="bg-slate-900 text-slate-100 p-4 text-xs overflow-x-auto flex flex-col justify-between">
+<pre><code>&lt;!-- Índice de enlaces --&gt;
+&lt;nav&gt;
+  &lt;a href="#section1"&gt;1. Introducción&lt;/a&gt;
+  &lt;a href="#section2"&gt;2. Desarrollo&lt;/a&gt;
+  &lt;a href="#section3"&gt;3. Conclusión&lt;/a&gt;
+&lt;/nav&gt;
+
+&lt;!-- Secciones con ID único --&gt;
+&lt;section id="section1"&gt;...&lt;/section&gt;
+&lt;section id="section2"&gt;...&lt;/section&gt;
+&lt;section id="section3"&gt;...&lt;/section&gt;</code></pre>
+                                <div id="t1-active-code" class="mt-3 pt-2 border-t border-slate-700 text-indigo-300 font-mono text-[11px]">
+                                    Último enlace pulsado: ninguno todavía
+                                </div>
+                            </div>
+                            <div class="p-4 bg-white space-y-3">
+                                <div class="flex flex-wrap gap-2">
+                                    <button onclick="scrollArticleDemo('t1-art-box', 't1-sec1', 'href=&quot;#section1&quot;')" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition">href="#section1"</button>
+                                    <button onclick="scrollArticleDemo('t1-art-box', 't1-sec2', 'href=&quot;#section2&quot;')" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition">href="#section2"</button>
+                                    <button onclick="scrollArticleDemo('t1-art-box', 't1-sec3', 'href=&quot;#section3&quot;')" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition">href="#section3"</button>
+                                </div>
+                                <div id="t1-art-box" class="h-44 overflow-y-auto border border-slate-200 rounded-xl p-3 space-y-8 bg-slate-50 scroll-smooth">
+                                    <div id="t1-sec1" class="p-3 bg-white rounded-lg border-l-4 border-indigo-600 shadow-2xs">
+                                        <span class="text-[11px] font-mono font-bold text-indigo-600">&lt;section id="section1"&gt;</span>
+                                        <h4 class="font-bold text-sm text-slate-800">1. Introducción al Artículo</h4>
+                                        <p class="text-xs text-slate-600 mt-1">Aquí comienza el documento. Los enlaces internos mejoran la usabilidad en páginas largas.</p>
+                                    </div>
+                                    <div id="t1-sec2" class="p-3 bg-white rounded-lg border-l-4 border-emerald-600 shadow-2xs">
+                                        <span class="text-[11px] font-mono font-bold text-emerald-600">&lt;section id="section2"&gt;</span>
+                                        <h4 class="font-bold text-sm text-slate-800">2. Desarrollo del Contenido</h4>
+                                        <p class="text-xs text-slate-600 mt-1">El navegador busca el elemento cuyo atributo id coincida con el texto después de #.</p>
+                                    </div>
+                                    <div id="t1-sec3" class="p-3 bg-white rounded-lg border-l-4 border-amber-500 shadow-2xs">
+                                        <span class="text-[11px] font-mono font-bold text-amber-600">&lt;section id="section3"&gt;</span>
+                                        <h4 class="font-bold text-sm text-slate-800">3. Conclusión Final</h4>
+                                        <p class="text-xs text-slate-600 mt-1">Has llegado al final del artículo simulado sin recargar la página.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Ejemplo 1.2 -->
+                    <div class="border border-slate-200 rounded-xl overflow-hidden">
+                        <div class="bg-slate-100 px-4 py-2.5 border-b border-slate-200 flex justify-between items-center">
+                            <span class="text-sm font-semibold text-slate-700">Ejemplo 1.2: Comparador <code>scroll-behavior: auto</code> vs <code>smooth</code></span>
+                            <span class="text-xs bg-indigo-100 text-indigo-700 px-2.5 py-0.5 rounded-full font-semibold">Compara el efecto</span>
+                        </div>
+                        <div class="p-4 bg-white space-y-3">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div class="flex items-center gap-4 text-xs font-semibold">
+                                    <label class="inline-flex items-center gap-1.5 cursor-pointer text-slate-700">
+                                        <input type="radio" name="t1-scroll-mode" value="smooth" checked onchange="setScrollModeDemo(this.value)" class="accent-indigo-600">
+                                        <code>scroll-behavior: smooth</code> (Suave)
+                                    </label>
+                                    <label class="inline-flex items-center gap-1.5 cursor-pointer text-slate-700">
+                                        <input type="radio" name="t1-scroll-mode" value="auto" onchange="setScrollModeDemo(this.value)" class="accent-indigo-600">
+                                        <code>scroll-behavior: auto</code> (Salto brusco)
+                                    </label>
+                                </div>
+                                <div class="flex gap-2">
+                                    <button onclick="jumpDemo2('t1-d2-bottom')" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold transition">Ir abajo (#pie) ↓</button>
+                                    <button onclick="jumpDemo2('t1-d2-top')" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition">Volver arriba (#arriba) ↑</button>
+                                </div>
+                            </div>
+                            <div id="t1-d2-box" class="h-36 overflow-y-auto border border-slate-200 rounded-xl p-3 space-y-14 bg-slate-50 scroll-smooth">
+                                <div id="t1-d2-top" class="p-2.5 rounded-lg bg-indigo-50 border border-indigo-200 text-xs font-bold text-indigo-900">
+                                    🔝 Cabecera de la página (id="arriba")
+                                </div>
+                                <p class="text-xs text-slate-400 text-center">--- Zona intermedia de relleno ---</p>
+                                <div id="t1-d2-bottom" class="p-2.5 rounded-lg bg-slate-800 text-white text-xs font-bold">
+                                    🔻 Pie de página (id="pie")
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 2 Actividades Prácticas -->
+                <section class="space-y-4 bg-amber-50/70 border border-amber-200 rounded-xl p-5">
+                    <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                        <span>✏️</span> Actividades Prácticas (Tema 1)
+                    </h3>
+
+                    <div class="bg-white p-4 rounded-xl border border-slate-200 space-y-3">
+                        <p class="text-sm font-semibold text-slate-800">
+                            Actividad 1.1: En la cabecera de tu web tienes <code class="bg-slate-100 px-1.5 py-0.5 rounded text-indigo-700">&lt;header id="inicio-web"&gt;</code>. Escribe el enlace HTML para crear un botón "Volver arriba" al final de la página.
+                        </p>
+                        <input type="text" placeholder="Escribe tu etiqueta <a>..." class="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none">
+                        <button onclick="toggleSolution('sol-t1-1')" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-amber-100 text-amber-900 hover:bg-amber-200 transition">Ver solución</button>
+                        <div id="sol-t1-1" class="hidden p-3 bg-emerald-50 border border-emerald-200 rounded-lg text-xs text-emerald-900">
+                            <strong>Solución:</strong> <code class="bg-white px-2 py-0.5 rounded border border-emerald-200">&lt;a href="#inicio-web"&gt;Volver arriba&lt;/a&gt;</code>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-4 rounded-xl border border-slate-200 space-y-3">
+                        <p class="text-sm font-semibold text-slate-800">
+                            Actividad 1.2: Corrige este código para que el enlace salte correctamente a la sección de precios:
+                        </p>
+                        <pre class="bg-slate-900 text-slate-100 p-3 rounded-lg text-xs"><code>&lt;a href="tarifas"&gt;Consultar Tarifas&lt;/a&gt;
+&lt;section id="Tarifas"&gt;...&lt;/section&gt;</code></pre>
+                        <input type="text" placeholder="Escribe el código corregido..." class="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none">
+                        <button onclick="toggleSolution('sol-t1-2')" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-amber-100 text-amber-900 hover:bg-amber-200 transition">Ver solución</button>
+                        <div id="sol-t1-2" class="hidden p-3 bg-emerald-50 border border-emerald-200 rounded-lg text-xs text-emerald-900 space-y-1">
+                            <strong>Solución:</strong> Faltaba el símbolo <code>#</code> y coincidían mal las mayúsculas:
+                            <pre class="bg-white p-2 rounded border border-emerald-200 font-mono">&lt;a href="#tarifas"&gt;Consultar Tarifas&lt;/a&gt;
+&lt;section id="tarifas"&gt;...&lt;/section&gt;</pre>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Mini-Quiz Tema 1 -->
+                <section class="bg-indigo-50/70 border border-indigo-200 rounded-xl p-5 space-y-4">
+                    <h3 class="text-lg font-bold text-indigo-950">🧠 Mini-Quiz del Tema 1 (3 Preguntas)</h3>
+                    <div id="quiz-tema1" class="space-y-3"></div>
+                </section>
+            </div>
+        </article>
+
+
+        <!-- ================================================================= -->
+        <!-- TEMA 2: QUERYSTRING Y URLSEARCHPARAMS                             -->
+        <!-- ================================================================= -->
+        <article id="tema2" class="scroll-mt-24 bg-white rounded-2xl shadow-xs border border-slate-200 overflow-hidden">
+            <div class="bg-cyan-600 px-6 py-5 text-white flex items-center justify-between">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-cyan-100">Tema 2 • Comunicación entre páginas</span>
+                    <h2 class="text-xl sm:text-2xl font-bold mt-0.5">QueryString y <code class="bg-cyan-700 px-2 py-0.5 rounded">URLSearchParams</code></h2>
+                </div>
+                <span class="hidden sm:inline-flex items-center justify-center w-12 h-12 rounded-xl bg-white/15 text-xl font-extrabold">02</span>
+            </div>
+
+            <div class="p-6 sm:p-8 space-y-8">
+                <!-- Teoría -->
+                <section class="space-y-3">
+                    <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                        <span class="w-2 h-6 bg-cyan-600 rounded-full"></span>
+                        ¿Cómo pasar y leer datos a través de la URL?
+                    </h3>
+                    <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+                        Una <strong>QueryString</strong> es la parte de la dirección web que aparece después del carácter <code class="bg-slate-100 px-1.5 py-0.5 rounded font-bold text-cyan-700">?</code>. Permite enviar pares <code class="bg-slate-100 px-1.5 py-0.5 rounded">clave=valor</code> separados por <code class="bg-slate-100 px-1.5 py-0.5 rounded font-bold">&amp;</code> de una página HTML a otra.
+                    </p>
+                    <div class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs sm:text-sm overflow-x-auto">
+                        <div class="text-cyan-300 font-mono mb-2">pagina2.html<span class="text-amber-300 font-bold">?usuario=Ana&amp;curso=Web</span></div>
+<pre><code>// En pagina2.html leemos los parámetros de la URL:
+const params = new URLSearchParams(window.location.search);
+
+const usuario = params.get('usuario'); // "Ana"
+const curso   = params.get('curso');   // "Web"
+const tieneNota = params.has('nota');  // false (no existe en la URL)</code></pre>
+                    </div>
+                </section>
+
+                <!-- 2 Ejemplos Interactivos -->
+                <section class="space-y-6">
+                    <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                        <span class="w-2 h-6 bg-emerald-500 rounded-full"></span>
+                        2 Ejemplos Interactivos en Vivo
+                    </h3>
+
+                    <!-- Ejemplo 2.1 -->
+                    <div class="border border-slate-200 rounded-xl overflow-hidden">
+                        <div class="bg-slate-100 px-4 py-2.5 border-b border-slate-200 flex justify-between items-center">
+                            <span class="text-sm font-semibold text-slate-700">Ejemplo 2.1: Inspector de URL en vivo con <code>new URLSearchParams(...)</code></span>
+                            <span class="text-xs bg-cyan-100 text-cyan-800 px-2.5 py-0.5 rounded-full font-semibold">Edita la URL</span>
+                        </div>
+                        <div class="p-4 bg-white space-y-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Modifica los parámetros detrás del <code>?</code>:</label>
+                                <div class="flex flex-col sm:flex-row border border-slate-300 rounded-xl overflow-hidden">
+                                    <span class="px-3 py-2 bg-slate-100 text-slate-500 text-xs font-mono select-none">https://institutoweb.es/perfil.html</span>
+                                    <input type="text" id="t2-url-input" value="?usuario=Ana&curso=Web&grupo=A" oninput="inspectUrlParams()" class="flex-1 px-3 py-2 text-xs sm:text-sm font-mono font-semibold text-cyan-800 bg-white focus:outline-none">
+                                </div>
+                            </div>
+                            <div class="grid sm:grid-cols-2 gap-4">
+                                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                                    <h4 class="text-xs font-bold text-slate-500 uppercase mb-2">Claves y valores extraídos</h4>
+                                    <div id="t2-extracted-list" class="space-y-1.5"></div>
+                                </div>
+                                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5 text-xs font-mono">
+                                    <h4 class="font-sans text-xs font-bold text-slate-500 uppercase mb-2">Métodos .get() y .has()</h4>
+                                    <div>params.get('usuario') ➔ <span id="t2-get-usuario" class="font-bold text-cyan-700"></span></div>
+                                    <div>params.get('curso') ➔ <span id="t2-get-curso" class="font-bold text-cyan-700"></span></div>
+                                    <div>params.has('grupo') ➔ <span id="t2-has-grupo" class="font-bold text-emerald-700"></span></div>
+                                    <div>params.get('inexistente') ➔ <span class="font-bold text-rose-600">null</span></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Ejemplo 2.2 -->
+                    <div class="border border-slate-200 rounded-xl overflow-hidden">
+                        <div class="bg-slate-100 px-4 py-2.5 border-b border-slate-200 flex justify-between items-center">
+                            <span class="text-sm font-semibold text-slate-700">Ejemplo 2.2: Simulador Página 1 (Formulario) ➔ Página 2 (Bienvenida)</span>
+                            <span class="text-xs bg-cyan-100 text-cyan-800 px-2.5 py-0.5 rounded-full font-semibold">Envío entre páginas</span>
+                        </div>
+                        <div class="grid md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-slate-200">
+                            <!-- Página 1 -->
+                            <div class="p-4 bg-white space-y-3">
+                                <span class="inline-block px-2.5 py-0.5 rounded bg-slate-200 text-slate-800 text-xs font-bold">Página 1: registro.html</span>
+                                <div class="space-y-2">
+                                    <input type="text" id="t2-p1-nombre" value="David" placeholder="Nombre del alumno" class="w-full px-3 py-1.5 text-sm border border-slate-300 rounded-lg">
+                                    <select id="t2-p1-nivel" class="w-full px-3 py-1.5 text-sm border border-slate-300 rounded-lg">
+                                        <option value="Principiante">Nivel: Principiante</option>
+                                        <option value="Intermedio" selected>Nivel: Intermedio</option>
+                                        <option value="Avanzado">Nivel: Avanzado</option>
+                                    </select>
+                                    <button onclick="sendSimulatedForm()" class="w-full py-2 rounded-lg bg-cyan-600 hover:bg-cyan-700 text-white text-xs font-bold transition">
+                                        Enviar a bienvenida.html ➔
+                                    </button>
+                                </div>
+                            </div>
+                            <!-- Página 2 -->
+                            <div class="p-4 bg-slate-50 space-y-3">
+                                <span class="inline-block px-2.5 py-0.5 rounded bg-cyan-100 text-cyan-900 text-xs font-bold">Página 2: bienvenida.html</span>
+                                <div id="t2-p2-url" class="text-[11px] font-mono bg-white p-2 rounded border border-slate-200 text-cyan-800 break-all">
+                                    bienvenida.html?nombre=David&amp;nivel=Intermedio
+                                </div>
+                                <div class="p-3.5 rounded-xl bg-gradient-to-r from-cyan-600 to-teal-600 text-white shadow-xs">
+                                    <h4 id="t2-p2-title" class="font-bold text-base">¡Bienvenido/a, David!</h4>
+                                    <p id="t2-p2-sub" class="text-xs text-cyan-100 mt-0.5">Nivel seleccionado: <strong>Intermedio</strong></p>
+                                </div>
+                                <pre class="bg-slate-900 text-slate-200 p-2.5 rounded-lg text-[11px] overflow-x-auto"><code id="t2-p2-code">const params = new URLSearchParams(window.location.search);
+// params.get('nombre') -> "David"
+// params.get('nivel')  -> "Intermedio"</code></pre>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 2 Actividades Prácticas -->
+                <section class="space-y-4 bg-amber-50/70 border border-amber-200 rounded-xl p-5">
+                    <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                        <span>✏️</span> Actividades Prácticas (Tema 2)
+                    </h3>
+
+                    <div class="bg-white p-4 rounded-xl border border-slate-200 space-y-3">
+                        <p class="text-sm font-semibold text-slate-800">
+                            Actividad 2.1: Escribe una URL completa hacia <code class="bg-slate-100 px-1.5 py-0.5 rounded">resultados.html</code> que envíe dos parámetros: <code>ciudad</code> con valor <code>Madrid</code> y <code>pagina</code> con valor <code>2</code>.
+                        </p>
+                        <input type="text" placeholder="resultados.html?..." class="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-lg focus:ring-2 focus:ring-cyan-500 outline-none">
+                        <button onclick="toggleSolution('sol-t2-1')" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-amber-100 text-amber-900 hover:bg-amber-200 transition">Ver solución</button>
+                        <div id="sol-t2-1" class="hidden p-3 bg-emerald-50 border border-emerald-200 rounded-lg text-xs text-emerald-900">
+                            <strong>Solución:</strong> <code class="bg-white px-2 py-0.5 rounded border border-emerald-200">resultados.html?ciudad=Madrid&amp;pagina=2</code>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-4 rounded-xl border border-slate-200 space-y-3">
+                        <p class="text-sm font-semibold text-slate-800">
+                            Actividad 2.2: Usando <code class="bg-slate-100 px-1.5 py-0.5 rounded">params</code>, guarda en una variable <code class="bg-slate-100 px-1.5 py-0.5 rounded">tema</code> el valor del parámetro <code>tema</code> de la URL, o <code>"claro"</code> por defecto si no viene en la URL (usando el operador <code>||</code>).
+                        </p>
+                        <input type="text" placeholder="const tema = ..." class="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-lg focus:ring-2 focus:ring-cyan-500 outline-none">
+                        <button onclick="toggleSolution('sol-t2-2')" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-amber-100 text-amber-900 hover:bg-amber-200 transition">Ver solución</button>
+                        <div id="sol-t2-2" class="hidden p-3 bg-emerald-50 border border-emerald-200 rounded-lg text-xs text-emerald-900">
+                            <strong>Solución:</strong> <code class="bg-white px-2 py-0.5 rounded border border-emerald-200">const tema = params.get('tema') || 'claro';</code> (Si <code>params.get('tema')</code> devuelve <code>null</code>, se asigna <code>'claro'</code>).
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Mini-Quiz Tema 2 -->
+                <section class="bg-cyan-50/70 border border-cyan-200 rounded-xl p-5 space-y-4">
+                    <h3 class="text-lg font-bold text-cyan-950">🧠 Mini-Quiz del Tema 2 (3 Preguntas)</h3>
+                    <div id="quiz-tema2" class="space-y-3"></div>
+                </section>
+            </div>
+        </article>
+
+
+        <!-- ================================================================= -->
+        <!-- TEMA 3: ASINCRONÍA, ARROW FUNCTIONS Y ANIMACIONES CON SETTIMEOUT   -->
+        <!-- ================================================================= -->
+        <article id="tema3" class="scroll-mt-24 bg-white rounded-2xl shadow-xs border border-slate-200 overflow-hidden">
+            <div class="bg-emerald-600 px-6 py-5 text-white flex items-center justify-between">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-emerald-100">Tema 3 • JavaScript Moderno y Temporizadores</span>
+                    <h2 class="text-xl sm:text-2xl font-bold mt-0.5">Asincronía, Arrow Functions (<code class="bg-emerald-700 px-2 py-0.5 rounded">=&gt;</code>) y <code class="bg-emerald-700 px-2 py-0.5 rounded">setTimeout</code></h2>
+                </div>
+                <span class="hidden sm:inline-flex items-center justify-center w-12 h-12 rounded-xl bg-white/15 text-xl font-extrabold">03</span>
+            </div>
+
+            <div class="p-6 sm:p-8 space-y-8">
+                <!-- Bloque Teórico 1: Síncrono vs Asíncrono -->
+                <section class="space-y-3">
+                    <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                        <span class="w-2 h-6 bg-emerald-600 rounded-full"></span>
+                        1. Funciones Síncronas vs. Funciones Asíncronas
+                    </h3>
+                    <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+                        En JavaScript, el código normal es <strong>síncrono</strong>: se ejecuta instrucción por instrucción en orden estricto, y cada línea espera a que termine la anterior. Sin embargo, existen operaciones <strong>asíncronas</strong> como <code class="bg-slate-100 px-1.5 py-0.5 rounded text-emerald-700 font-semibold">setTimeout(callback, milisegundos)</code> que delegan una tarea al navegador para que se ejecute en el futuro <strong>sin bloquear</strong> las líneas siguientes.
+                    </p>
+                    <div class="grid sm:grid-cols-2 gap-4 text-sm">
+                        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                            <h4 class="font-bold text-slate-800">⏩ Ejecución Síncrona</h4>
+                            <p class="text-xs text-slate-600 mt-1">Tareas inmediatas que ocurren una detrás de otra en el hilo principal (ej: sumar números, modificar texto en el DOM).</p>
+                        </div>
+                        <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-200">
+                            <h4 class="font-bold text-emerald-900">⏳ Ejecución Asíncrona (<code>setTimeout</code>)</h4>
+                            <p class="text-xs text-slate-700 mt-1">Programa una función para dentro de X milisegundos. JavaScript sigue ejecutando el resto del código mientras el temporizador cuenta en segundo plano.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Bloque Teórico 2: Arrow Functions -->
+                <section class="space-y-3">
+                    <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                        <span class="w-2 h-6 bg-emerald-600 rounded-full"></span>
+                        2. Funciones Flecha (Arrow Functions <code class="text-emerald-700">=&gt;</code>)
+                    </h3>
+                    <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+                        Las <strong>funciones flecha</strong> (introducidas en ES6) ofrecen una sintaxis más corta y limpia para escribir funciones. Si la función tiene una sola expresión, el <code class="bg-slate-100 px-1.5 py-0.5 rounded">return</code> es implícito. Son muy habituales como <em>callbacks</em> dentro de <code class="bg-slate-100 px-1.5 py-0.5 rounded">setTimeout</code>.
+                    </p>
+                    <div class="grid md:grid-cols-2 gap-4">
+                        <div class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs">
+                            <span class="text-slate-400 block mb-1">// Función tradicional:</span>
+<pre><code>function sumar(a, b) {
+  return a + b;
+}</code></pre>
+                        </div>
+                        <div class="bg-slate-900 text-emerald-300 p-4 rounded-xl text-xs border border-emerald-500/40">
+                            <span class="text-slate-400 block mb-1">// Función flecha equivalente (return implícito):</span>
+<pre><code>const sumar = (a, b) =&gt; a + b;</code></pre>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Bloque Teórico 3: Mover un balón con setTimeout -->
+                <section class="space-y-3">
+                    <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                        <span class="w-2 h-6 bg-emerald-600 rounded-full"></span>
+                        3. Animar un balón con llamadas escalonadas a <code>setTimeout</code>
+                    </h3>
+                    <p class="text-slate-600 text-sm leading-relaxed">
+                        Combinando funciones flecha y varios <code class="bg-slate-100 px-1.5 py-0.5 rounded">setTimeout</code> con distintos tiempos, podemos mover un elemento paso a paso en instantes precisos:
+                    </p>
+                    <pre class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs sm:text-sm overflow-x-auto"><code>setTimeout(() =&gt; {
+    moveBall(ball);
+}, 300);
+
+setTimeout(() =&gt; {
+    moveBall(ball);
+}, 500);</code></pre>
+                </section>
+
+                <!-- 2 Ejemplos Interactivos -->
+                <section class="space-y-6">
+                    <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                        <span class="w-2 h-6 bg-indigo-500 rounded-full"></span>
+                        2 Ejemplos Interactivos en Vivo
+                    </h3>
+
+                    <!-- Ejemplo 3.1: Consola Síncrona/Asíncrona + Probador sumar(a, b) -->
+                    <div class="border border-slate-200 rounded-xl overflow-hidden">
+                        <div class="bg-slate-100 px-4 py-2.5 border-b border-slate-200 flex justify-between items-center">
+                            <span class="text-sm font-semibold text-slate-700">Ejemplo 3.1: Consola Síncrona vs. Asíncrona y Probador <code>sumar(a, b)</code></span>
+                            <span class="text-xs bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full font-semibold">Ejecuta y prueba</span>
+                        </div>
+                        <div class="grid md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-slate-200">
+                            <!-- Parte A: Consola -->
+                            <div class="p-4 bg-white space-y-3">
+                                <div class="flex justify-between items-center">
+                                    <span class="text-xs font-bold text-slate-700">Orden de ejecución en consola:</span>
+                                    <button onclick="runSyncAsyncDemo()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">▶ Ejecutar Código</button>
+                                </div>
+                                <pre class="bg-slate-900 text-slate-200 p-3 rounded-lg text-[11px] overflow-x-auto"><code>console.log("1. Inicio (síncrono)");
+setTimeout(() =&gt; console.log("2. Timeout 400ms (asíncrono)"), 400);
+console.log("3. Fin del script (síncrono)");</code></pre>
+                                <div id="t3-console-out" class="min-h-[82px] bg-slate-950 text-emerald-400 font-mono text-xs p-3 rounded-lg space-y-1">
+                                    <span class="text-slate-500">// Pulsa "Ejecutar Código" para ver el orden real...</span>
+                                </div>
+                            </div>
+
+                            <!-- Parte B: Probador Arrow Function -->
+                            <div class="p-4 bg-slate-50 space-y-3 flex flex-col justify-between">
+                                <div>
+                                    <span class="text-xs font-bold text-slate-700 block mb-2">Probador de Arrow Function: <code class="text-emerald-700">const sumar = (a, b) =&gt; a + b;</code></span>
+                                    <div class="flex items-center gap-2">
+                                        <input type="number" id="t3-num-a" value="7" oninput="evalArrowSum()" class="w-20 px-3 py-1.5 text-sm font-mono border border-slate-300 rounded-lg bg-white">
+                                        <span class="font-bold text-slate-500">+</span>
+                                        <input type="number" id="t3-num-b" value="5" oninput="evalArrowSum()" class="w-20 px-3 py-1.5 text-sm font-mono border border-slate-300 rounded-lg bg-white">
+                                        <span class="font-bold text-slate-500">=</span>
+                                        <span id="t3-sum-res" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-mono font-bold text-sm">12</span>
+                                    </div>
+                                </div>
+                                <div id="t3-sum-trace" class="p-3 bg-white border border-slate-200 rounded-lg font-mono text-xs text-slate-700">
+                                    sumar(7, 5) ➔ devuelve 12 sin necesidad de escribir la palabra "return".
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Ejemplo 3.2: Pista de lanzamiento del balón con setTimeout -->
+                    <div class="border border-slate-200 rounded-xl overflow-hidden">
+                        <div class="bg-slate-100 px-4 py-2.5 border-b border-slate-200 flex justify-between items-center">
+                            <span class="text-sm font-semibold text-slate-700">Ejemplo 3.2: Pista de movimiento del balón con <code>setTimeout</code> escalonados</span>
+                            <span class="text-xs bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full font-semibold">300ms • 500ms • 800ms</span>
+                        </div>
+                        <div class="p-4 bg-white space-y-4">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div class="flex items-center gap-3">
+                                    <span id="t3-timer-display" class="px-3 py-1 rounded-lg bg-slate-900 text-emerald-400 font-mono text-xs font-bold">Cronómetro: 0 ms</span>
+                                    <span id="t3-ball-log" class="text-xs text-slate-600 font-medium">Esperando lanzamiento...</span>
+                                </div>
+                                <div class="flex gap-2">
+                                    <button onclick="launchBallTimeouts()" class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">⚽ Lanzar Balón</button>
+                                    <button onclick="resetBallTimeouts()" class="px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-semibold transition">↺ Reiniciar</button>
+                                </div>
+                            </div>
+                            <div class="relative h-24 rounded-xl bg-gradient-to-b from-sky-100 to-emerald-100 border border-slate-200 flex items-center px-4 overflow-hidden">
+                                <div id="t3-ball-el" class="text-4xl transition-transform duration-200 select-none" style="transform: translateX(0px);">⚽</div>
+                                <div class="absolute bottom-0 inset-x-0 h-3 bg-emerald-600/30"></div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 3 Actividades Prácticas -->
+                <section class="space-y-4 bg-amber-50/70 border border-amber-200 rounded-xl p-5">
+                    <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                        <span>✏️</span> Actividades Prácticas (Tema 3)
+                    </h3>
+
+                    <!-- Actividad 3.1 (Arrow Function) -->
+                    <div class="bg-white p-4 rounded-xl border border-slate-200 space-y-3">
+                        <p class="text-sm font-semibold text-slate-800">
+                            Actividad 3.1 (Arrow Functions): Convierte esta función tradicional en una <strong>función flecha</strong> en una sola línea con retorno implícito:
+                        </p>
+                        <pre class="bg-slate-900 text-slate-100 p-2.5 rounded-lg text-xs"><code>function multiplicar(x, y) {
+  return x * y;
+}</code></pre>
+                        <input type="text" placeholder="const multiplicar = ..." class="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 outline-none">
+                        <button onclick="toggleSolution('sol-t3-1')" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-amber-100 text-amber-900 hover:bg-amber-200 transition">Ver solución</button>
+                        <div id="sol-t3-1" class="hidden p-3 bg-emerald-50 border border-emerald-200 rounded-lg text-xs text-emerald-900">
+                            <strong>Solución:</strong> <code class="bg-white px-2 py-0.5 rounded border border-emerald-200">const multiplicar = (x, y) =&gt; x * y;</code>
+                        </div>
+                    </div>
+
+                    <!-- Actividad 3.2 (Síncrono vs Asíncrono) -->
+                    <div class="bg-white p-4 rounded-xl border border-slate-200 space-y-3">
+                        <p class="text-sm font-semibold text-slate-800">
+                            Actividad 3.2 (Asincronía): ¿En qué orden aparecerán las letras en la consola al ejecutar este código?
+                        </p>
+                        <pre class="bg-slate-900 text-slate-100 p-2.5 rounded-lg text-xs"><code>console.log("A");
+setTimeout(() =&gt; console.log("B"), 0);
+console.log("C");</code></pre>
+                        <input type="text" placeholder="Escribe el orden de las letras..." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 outline-none">
+                        <button onclick="toggleSolution('sol-t3-2')" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-amber-100 text-amber-900 hover:bg-amber-200 transition">Ver solución</button>
+                        <div id="sol-t3-2" class="hidden p-3 bg-emerald-50 border border-emerald-200 rounded-lg text-xs text-emerald-900">
+                            <strong>Solución:</strong> Primero <strong>A</strong>, luego <strong>C</strong>, y por último <strong>B</strong>. Aunque el tiempo sea <code>0</code> ms, <code>setTimeout</code> es asíncrono y espera a que termine el código síncrono actual antes de ejecutarse.
+                        </div>
+                    </div>
+
+                    <!-- Actividad 3.3 (setTimeout) -->
+                    <div class="bg-white p-4 rounded-xl border border-slate-200 space-y-3">
+                        <p class="text-sm font-semibold text-slate-800">
+                            Actividad 3.3 (Temporizadores): Escribe una llamada con <code class="bg-slate-100 px-1.5 py-0.5 rounded">setTimeout</code> y una función flecha que ejecute <code class="bg-slate-100 px-1.5 py-0.5 rounded">moveBall(ball)</code> tras <strong>1.5 segundos</strong>.
+                        </p>
+                        <input type="text" placeholder="setTimeout(() => { ... }, ...);" class="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 outline-none">
+                        <button onclick="toggleSolution('sol-t3-3')" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-amber-100 text-amber-900 hover:bg-amber-200 transition">Ver solución</button>
+                        <div id="sol-t3-3" class="hidden p-3 bg-emerald-50 border border-emerald-200 rounded-lg text-xs text-emerald-900">
+                            <strong>Solución:</strong> <code class="bg-white px-2 py-0.5 rounded border border-emerald-200">setTimeout(() =&gt; { moveBall(ball); }, 1500);</code>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Mini-Quiz Tema 3 -->
+                <section class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-5 space-y-4">
+                    <h3 class="text-lg font-bold text-emerald-950">🧠 Mini-Quiz del Tema 3 (3 Preguntas)</h3>
+                    <div id="quiz-tema3" class="space-y-3"></div>
+                </section>
+            </div>
+        </article>
+
+
+        <!-- ================================================================= -->
+        <!-- TEMA 4: ANIMACIONES CSS (TRANSITION, TRANSLATE, STOP MOTION, KF)  -->
+        <!-- ================================================================= -->
+        <article id="tema4" class="scroll-mt-24 bg-white rounded-2xl shadow-xs border border-slate-200 overflow-hidden">
+            <div class="bg-purple-600 px-6 py-5 text-white flex items-center justify-between">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-purple-200">Tema 4 • Movimiento y Fotogramas Clave</span>
+                    <h2 class="text-xl sm:text-2xl font-bold mt-0.5">CSS: <code class="bg-purple-700 px-2 py-0.5 rounded">transition</code>, <code class="bg-purple-700 px-2 py-0.5 rounded">translate</code>, Stop Motion y <code class="bg-purple-700 px-2 py-0.5 rounded">@keyframes</code></h2>
+                </div>
+                <span class="hidden sm:inline-flex items-center justify-center w-12 h-12 rounded-xl bg-white/15 text-xl font-extrabold">04</span>
+            </div>
+
+            <div class="p-6 sm:p-8 space-y-8">
+                <!-- Bloque 1: transition y translate -->
+                <section class="space-y-3">
+                    <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                        <span class="w-2 h-6 bg-purple-600 rounded-full"></span>
+                        1. <code>transition</code> y <code>transform: translate(x, y)</code>
+                    </h3>
+                    <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+                        La función <code class="bg-slate-100 px-1.5 py-0.5 rounded text-purple-700 font-semibold">transform: translate(x, y)</code> desplaza un elemento en los ejes horizontal (X) y vertical (Y) aprovechando la aceleración gráfica sin mover a sus vecinos. Combinada con <code class="bg-slate-100 px-1.5 py-0.5 rounded text-purple-700 font-semibold">transition</code>, el cambio entre el estado inicial y final se realiza suavemente durante el tiempo indicado.
+                    </p>
+                </section>
+
+                <!-- Bloque 2: Historia de la animación Stop Motion (antes de @keyframes) -->
+                <section class="bg-gradient-to-br from-amber-50 via-orange-50 to-purple-50 border border-amber-300/80 rounded-2xl p-5 sm:p-6 space-y-3">
+                    <div class="flex items-center gap-2.5">
+                        <span class="text-2xl">🎞️</span>
+                        <div>
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-amber-800">Contexto Histórico • Del Cine a CSS3</span>
+                            <h3 class="text-lg font-bold text-slate-900">Historia de la animación Stop Motion y su relación con <code>@keyframes</code></h3>
+                        </div>
+                    </div>
+                    <p class="text-sm text-slate-700 leading-relaxed">
+                        Antes de existir los ordenadores y las animaciones web, a finales del siglo XIX y principios del XX, pioneros del cine como <strong>Georges Méliès</strong> o <strong>Segundo de Chomón</strong> descubrieron la técnica del <strong>Stop Motion</strong> (animación fotograma a fotograma o <em>frame by frame</em>). Consistía en fotografiar un objeto físico, moverlo unos milímetros, volver a fotografiarlo y así sucesivamente; al proyectar las fotos seguidas a gran velocidad, el ojo humano percibía movimiento continuo.
+                    </p>
+                    <p class="text-sm text-slate-700 leading-relaxed">
+                        Más tarde, en los estudios de animación tradicional (como Disney), los dibujantes principales dibujaban únicamente los <strong>fotogramas clave (<em>keyframes</em>)</strong> —los momentos más importantes de una acción— mientras que otros artistas dibujaban los fotogramas intermedios (<em>in-betweening</em> o <em>tweening</em>). <strong>CSS adopta exactamente esta filosofía con <code>@keyframes</code>:</strong> tú defines los estados clave (<code>0%</code>, <code>50%</code>, <code>100%</code>) y el navegador calcula automáticamente todos los fotogramas intermedios a 60 FPS.
+                    </p>
+                </section>
+
+                <!-- Bloque 3: @keyframes -->
+                <section class="space-y-3">
+                    <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                        <span class="w-2 h-6 bg-purple-600 rounded-full"></span>
+                        2. Regla <code>@keyframes</code> y propiedades de animación
+                    </h3>
+                    <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                            <code class="font-bold text-purple-700">animation-name</code>
+                            <p class="text-slate-600 mt-1">Nombre de la regla <code>@keyframes</code> que se va a aplicar.</p>
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                            <code class="font-bold text-purple-700">animation-duration</code>
+                            <p class="text-slate-600 mt-1">Tiempo que tarda en completarse un ciclo (ej: <code>2s</code>).</p>
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                            <code class="font-bold text-purple-700">animation-delay</code>
+                            <p class="text-slate-600 mt-1">Tiempo de espera antes de iniciar la animación (ej: <code>0.5s</code>).</p>
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                            <code class="font-bold text-purple-700">animation-iteration-count</code>
+                            <p class="text-slate-600 mt-1">Número de repeticiones (ej: <code>1</code>, <code>3</code> o <code>infinite</code>).</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 2 Ejemplos Interactivos -->
+                <section class="space-y-6">
+                    <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                        <span class="w-2 h-6 bg-emerald-500 rounded-full"></span>
+                        2 Ejemplos Interactivos en Vivo
+                    </h3>
+
+                    <!-- Ejemplo 4.1: Laboratorio transition + translate(X, Y) -->
+                    <div class="border border-slate-200 rounded-xl overflow-hidden">
+                        <div class="bg-slate-100 px-4 py-2.5 border-b border-slate-200 flex justify-between items-center">
+                            <span class="text-sm font-semibold text-slate-700">Ejemplo 4.1: Laboratorio de <code>transition</code> + <code>translate(X, Y)</code></span>
+                            <span class="text-xs bg-purple-100 text-purple-800 px-2.5 py-0.5 rounded-full font-semibold">Mueve los deslizadores</span>
+                        </div>
+                        <div class="grid md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-slate-200">
+                            <div class="p-4 bg-white space-y-3">
+                                <div>
+                                    <label class="flex justify-between text-xs font-semibold text-slate-700">
+                                        <span>Desplazamiento X (<code>translateX</code>):</span>
+                                        <span id="t4-tx-val" class="font-mono text-purple-700">0px</span>
+                                    </label>
+                                    <input type="range" id="t4-tx" min="-40" max="150" value="0" oninput="updateTranslateLab()" class="w-full accent-purple-600">
+                                </div>
+                                <div>
+                                    <label class="flex justify-between text-xs font-semibold text-slate-700">
+                                        <span>Desplazamiento Y (<code>translateY</code>):</span>
+                                        <span id="t4-ty-val" class="font-mono text-purple-700">0px</span>
+                                    </label>
+                                    <input type="range" id="t4-ty" min="-25" max="25" value="0" oninput="updateTranslateLab()" class="w-full accent-purple-600">
+                                </div>
+                                <div>
+                                    <label class="flex justify-between text-xs font-semibold text-slate-700">
+                                        <span>Duración (<code>transition</code>):</span>
+                                        <span id="t4-tdur-val" class="font-mono text-purple-700">0.5s</span>
+                                    </label>
+                                    <input type="range" id="t4-tdur" min="0.1" max="2.0" step="0.1" value="0.5" oninput="updateTranslateLab()" class="w-full accent-purple-600">
+                                </div>
+                                <button onclick="resetTranslateLab()" class="px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-xs font-semibold text-slate-700">Centrar (0px, 0px)</button>
+                            </div>
+                            <div class="p-4 bg-slate-50 flex flex-col justify-between space-y-3">
+                                <div class="h-32 bg-white border border-dashed border-slate-300 rounded-xl flex items-center justify-center overflow-hidden">
+                                    <div id="t4-trans-box" class="w-14 h-14 rounded-2xl bg-purple-600 text-white font-bold text-xs flex items-center justify-center shadow-md" style="transition: transform 0.5s ease; transform: translate(0px, 0px);">
+                                        BOX
+                                    </div>
+                                </div>
+                                <pre id="t4-trans-code" class="bg-slate-900 text-purple-300 p-2.5 rounded-lg text-[11px] overflow-x-auto">transition: transform 0.5s ease;
+transform: translate(0px, 0px);</pre>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Ejemplo 4.2: Estudio de @keyframes -->
+                    <div class="border border-slate-200 rounded-xl overflow-hidden">
+                        <div class="bg-slate-100 px-4 py-2.5 border-b border-slate-200 flex justify-between items-center">
+                            <span class="text-sm font-semibold text-slate-700">Ejemplo 4.2: Estudio de <code>@keyframes</code> (<code>duration</code> vs <code>delay</code>)</span>
+                            <span class="text-xs bg-purple-100 text-purple-800 px-2.5 py-0.5 rounded-full font-semibold">Estudio interactivo</span>
+                        </div>
+                        <div class="p-4 bg-white space-y-4">
+                            <div class="grid sm:grid-cols-3 gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">Animación (@keyframes):</label>
+                                    <select id="t4-kf-select" onchange="applyKfStudio()" class="w-full px-2.5 py-1.5 text-xs font-semibold border border-slate-300 rounded-lg bg-white">
+                                        <option value="anim-rebote">kfRebote (Salto)</option>
+                                        <option value="anim-giro">kfGiro (Rotación)</option>
+                                        <option value="anim-pulso">kfPulso (Latido)</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="flex justify-between text-xs font-bold text-slate-700 mb-1">
+                                        <span><code>duration</code>:</span>
+                                        <span id="t4-kfdur-val" class="font-mono text-purple-700">1.5s</span>
+                                    </label>
+                                    <input type="range" id="t4-kfdur" min="0.5" max="4" step="0.5" value="1.5" oninput="applyKfStudio()" class="w-full accent-purple-600">
+                                </div>
+                                <div>
+                                    <label class="flex justify-between text-xs font-bold text-slate-700 mb-1">
+                                        <span><code>delay</code>:</span>
+                                        <span id="t4-kfdel-val" class="font-mono text-purple-700">0.0s</span>
+                                    </label>
+                                    <input type="range" id="t4-kfdel" min="0" max="3" step="0.5" value="0" oninput="applyKfStudio()" class="w-full accent-purple-600">
+                                </div>
+                            </div>
+
+                            <div class="grid md:grid-cols-2 gap-4 items-center">
+                                <div class="h-32 bg-slate-900 rounded-xl flex items-center justify-center">
+                                    <div id="t4-kf-target" class="w-16 h-16 rounded-2xl bg-purple-600 text-white font-bold text-xs flex items-center justify-center shadow-lg anim-rebote" style="animation-duration: 1.5s; animation-delay: 0s;">
+                                        CSS3
+                                    </div>
+                                </div>
+                                <div class="space-y-2">
+                                    <pre id="t4-kf-code" class="bg-slate-900 text-slate-100 p-3 rounded-lg text-xs overflow-x-auto">.elemento {
+  animation-name: kfRebote;
+  animation-duration: 1.5s;
+  animation-delay: 0.0s;
+  animation-iteration-count: infinite;
+}</pre>
+                                    <button onclick="applyKfStudio()" class="px-3.5 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold transition">
+                                        ↺ Reiniciar Animación (probar delay)
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 2 Actividades Prácticas -->
+                <section class="space-y-4 bg-amber-50/70 border border-amber-200 rounded-xl p-5">
+                    <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                        <span>✏️</span> Actividades Prácticas (Tema 4)
+                    </h3>
+
+                    <div class="bg-white p-4 rounded-xl border border-slate-200 space-y-3">
+                        <p class="text-sm font-semibold text-slate-800">
+                            Actividad 4.1: Escribe la propiedad CSS para desplazar un botón <strong>30px a la derecha</strong> y <strong>10px hacia arriba</strong> usando <code>translate</code>.
+                        </p>
+                        <input type="text" placeholder="transform: translate(...);" class="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-lg focus:ring-2 focus:ring-purple-500 outline-none">
+                        <button onclick="toggleSolution('sol-t4-1')" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-amber-100 text-amber-900 hover:bg-amber-200 transition">Ver solución</button>
+                        <div id="sol-t4-1" class="hidden p-3 bg-emerald-50 border border-emerald-200 rounded-lg text-xs text-emerald-900">
+                            <strong>Solución:</strong> <code class="bg-white px-2 py-0.5 rounded border border-emerald-200">transform: translate(30px, -10px);</code> (En Y, los valores negativos suben el elemento).
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-4 rounded-xl border border-slate-200 space-y-3">
+                        <p class="text-sm font-semibold text-slate-800">
+                            Actividad 4.2: Si quieres que una animación CSS dure <strong>3 segundos</strong> pero espere <strong>1 segundo</strong> antes de empezar a moverse, ¿qué valores asignarás a <code>animation-duration</code> y <code>animation-delay</code>?
+                        </p>
+                        <input type="text" placeholder="animation-duration: ...; animation-delay: ...;" class="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-lg focus:ring-2 focus:ring-purple-500 outline-none">
+                        <button onclick="toggleSolution('sol-t4-2')" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-amber-100 text-amber-900 hover:bg-amber-200 transition">Ver solución</button>
+                        <div id="sol-t4-2" class="hidden p-3 bg-emerald-50 border border-emerald-200 rounded-lg text-xs text-emerald-900">
+                            <strong>Solución:</strong> <code class="bg-white px-2 py-0.5 rounded border border-emerald-200">animation-duration: 3s; animation-delay: 1s;</code>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Mini-Quiz Tema 4 -->
+                <section class="bg-purple-50/70 border border-purple-200 rounded-xl p-5 space-y-4">
+                    <h3 class="text-lg font-bold text-purple-950">🧠 Mini-Quiz del Tema 4 (3 Preguntas)</h3>
+                    <div id="quiz-tema4" class="space-y-3"></div>
+                </section>
+            </div>
+        </article>
+
+
+        <!-- ================================================================= -->
+        <!-- TEMA 5: CANVAS 2D SENCILLO Y MOVIMIENTO DE OBJETOS                -->
+        <!-- ================================================================= -->
+        <article id="tema5" class="scroll-mt-24 bg-white rounded-2xl shadow-xs border border-slate-200 overflow-hidden">
+            <div class="bg-rose-600 px-6 py-5 text-white flex items-center justify-between">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-rose-100">Tema 5 • Gráficos 2D por Programación</span>
+                    <h2 class="text-xl sm:text-2xl font-bold mt-0.5">Canvas 2D Sencillo y Movimiento de Objetos</h2>
+                </div>
+                <span class="hidden sm:inline-flex items-center justify-center w-12 h-12 rounded-xl bg-white/15 text-xl font-extrabold">05</span>
+            </div>
+
+            <div class="p-6 sm:p-8 space-y-8">
+                <!-- Teoría -->
+                <section class="space-y-3">
+                    <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                        <span class="w-2 h-6 bg-rose-600 rounded-full"></span>
+                        ¿Cómo funciona el lienzo <code>&lt;canvas&gt;</code> en 2D?
+                    </h3>
+                    <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+                        La etiqueta HTML5 <code class="bg-slate-100 px-1.5 py-0.5 rounded text-rose-700 font-semibold">&lt;canvas&gt;</code> crea un área de dibujo controlada mediante JavaScript. Para dibujar formas necesitamos obtener su contexto bidimensional: <code class="bg-slate-100 px-1.5 py-0.5 rounded">const ctx = canvas.getContext('2d');</code>.
+                    </p>
+                    <div class="grid sm:grid-cols-3 gap-3 text-xs">
+                        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                            <code class="font-bold text-rose-700">ctx.fillRect(x, y, w, h)</code>
+                            <p class="text-slate-600 mt-1">Dibuja un rectángulo relleno en las coordenadas <code>(x, y)</code> con ancho <code>w</code> y alto <code>h</code>.</p>
+                        </div>
+                        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                            <code class="font-bold text-rose-700">ctx.arc(x, y, r, 0, Math.PI*2)</code>
+                            <p class="text-slate-600 mt-1">Traza un círculo completo de radio <code>r</code> centrado en <code>(x, y)</code>.</p>
+                        </div>
+                        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                            <code class="font-bold text-rose-700">ctx.clearRect() + requestAnimationFrame</code>
+                            <p class="text-slate-600 mt-1">Borra el fotograma anterior, actualiza coordenadas y redibuja en bucle fluido.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 2 Ejemplos Interactivos -->
+                <section class="space-y-6">
+                    <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                        <span class="w-2 h-6 bg-emerald-500 rounded-full"></span>
+                        2 Ejemplos Interactivos en Vivo
+                    </h3>
+
+                    <!-- Ejemplo 5.1: Lienzo de dibujo 2D interactivo -->
+                    <div class="border border-slate-200 rounded-xl overflow-hidden">
+                        <div class="bg-slate-100 px-4 py-2.5 border-b border-slate-200 flex justify-between items-center">
+                            <span class="text-sm font-semibold text-slate-700">Ejemplo 5.1: Lienzo de dibujo 2D interactivo (<code>fillRect</code> y <code>arc</code>)</span>
+                            <span class="text-xs bg-rose-100 text-rose-800 px-2.5 py-0.5 rounded-full font-semibold">Ajusta coordenadas</span>
+                        </div>
+                        <div class="grid md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-slate-200">
+                            <div class="p-4 bg-white space-y-3">
+                                <div class="grid grid-cols-2 gap-3 text-xs">
+                                    <div>
+                                        <label class="font-bold text-slate-700">Rectángulo X: <span id="t5-rx-val" class="font-mono text-rose-600">30</span></label>
+                                        <input type="range" id="t5-rx" min="10" max="180" value="30" oninput="drawCanvas5_1()" class="w-full accent-rose-600">
+                                    </div>
+                                    <div>
+                                        <label class="font-bold text-slate-700">Círculo X: <span id="t5-cx-val" class="font-mono text-rose-600">210</span></label>
+                                        <input type="range" id="t5-cx" min="30" max="250" value="210" oninput="drawCanvas5_1()" class="w-full accent-rose-600">
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-3 text-xs">
+                                    <label class="font-bold text-slate-700">Color de figuras:</label>
+                                    <input type="color" id="t5-color" value="#e11d48" oninput="drawCanvas5_1()" class="w-7 h-7 rounded cursor-pointer">
+                                </div>
+                                <pre id="t5-code-1" class="bg-slate-900 text-rose-300 p-3 rounded-lg text-[11px] overflow-x-auto"></pre>
+                            </div>
+                            <div class="p-4 bg-slate-50 flex items-center justify-center">
+                                <div class="w-full h-44 bg-white border border-slate-200 rounded-xl overflow-hidden">
+                                    <canvas id="t5-canvas-1" class="w-full h-full block"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Ejemplo 5.2: Pelota rebotando en 4 bordes -->
+                    <div class="border border-slate-200 rounded-xl overflow-hidden">
+                        <div class="bg-slate-100 px-4 py-2.5 border-b border-slate-200 flex justify-between items-center">
+                            <span class="text-sm font-semibold text-slate-700">Ejemplo 5.2: Animación 2D con rebote en los 4 bordes</span>
+                            <span class="text-xs bg-rose-100 text-rose-800 px-2.5 py-0.5 rounded-full font-semibold">requestAnimationFrame</span>
+                        </div>
+                        <div class="p-4 bg-white space-y-3">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div class="flex flex-wrap gap-2">
+                                    <button id="t5-btn-pause" onclick="toggleCanvas5_2()" class="px-3.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition">⏸ Pausar</button>
+                                    <button onclick="changeColorCanvas5_2()" class="px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">🎨 Cambiar Color</button>
+                                    <button onclick="impulseCanvas5_2()" class="px-3.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition">⚡ Dar Impulso</button>
+                                </div>
+                                <span id="t5-coords-2" class="text-xs font-mono bg-slate-100 px-2.5 py-1 rounded text-slate-700">x: 100, y: 70</span>
+                            </div>
+                            <div class="w-full h-48 bg-slate-900 rounded-xl overflow-hidden border border-slate-700">
+                                <canvas id="t5-canvas-2" class="w-full h-full block"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 2 Actividades Prácticas -->
+                <section class="space-y-4 bg-amber-50/70 border border-amber-200 rounded-xl p-5">
+                    <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                        <span>✏️</span> Actividades Prácticas (Tema 5)
+                    </h3>
+
+                    <div class="bg-white p-4 rounded-xl border border-slate-200 space-y-3">
+                        <p class="text-sm font-semibold text-slate-800">
+                            Actividad 5.1: Escribe la instrucción JavaScript para dibujar un cuadrado relleno en <code>x = 50, y = 50</code> de <code>80px</code> de ancho y <code>80px</code> de alto.
+                        </p>
+                        <input type="text" placeholder="ctx.fillRect(...);" class="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-lg focus:ring-2 focus:ring-rose-500 outline-none">
+                        <button onclick="toggleSolution('sol-t5-1')" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-amber-100 text-amber-900 hover:bg-amber-200 transition">Ver solución</button>
+                        <div id="sol-t5-1" class="hidden p-3 bg-emerald-50 border border-emerald-200 rounded-lg text-xs text-emerald-900">
+                            <strong>Solución:</strong> <code class="bg-white px-2 py-0.5 rounded border border-emerald-200">ctx.fillRect(50, 50, 80, 80);</code>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-4 rounded-xl border border-slate-200 space-y-3">
+                        <p class="text-sm font-semibold text-slate-800">
+                            Actividad 5.2: ¿Para qué sirve la línea <code class="bg-slate-100 px-1.5 py-0.5 rounded">ctx.clearRect(0, 0, canvas.width, canvas.height);</code> dentro de un bucle de animación?
+                        </p>
+                        <input type="text" placeholder="Explica su función..." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-rose-500 outline-none">
+                        <button onclick="toggleSolution('sol-t5-2')" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-amber-100 text-amber-900 hover:bg-amber-200 transition">Ver solución</button>
+                        <div id="sol-t5-2" class="hidden p-3 bg-emerald-50 border border-emerald-200 rounded-lg text-xs text-emerald-900">
+                            <strong>Solución:</strong> Borra todo el contenido del lienzo antes de dibujar el siguiente fotograma, evitando que el objeto en movimiento deje una estela o rastro pintado.
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Mini-Quiz Tema 5 -->
+                <section class="bg-rose-50/70 border border-rose-200 rounded-xl p-5 space-y-4">
+                    <h3 class="text-lg font-bold text-rose-950">🧠 Mini-Quiz del Tema 5 (3 Preguntas)</h3>
+                    <div id="quiz-tema5" class="space-y-3"></div>
+                </section>
+            </div>
+        </article>
+
+
+        <!-- ================================================================= -->
+        <!-- TEMA 6: WEBGL Y GRÁFICOS 3D EN EL NAVEGADOR                       -->
+        <!-- ================================================================= -->
+        <article id="tema6" class="scroll-mt-24 bg-white rounded-2xl shadow-xs border border-slate-200 overflow-hidden">
+            <div class="bg-amber-600 px-6 py-5 text-white flex items-center justify-between">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-amber-100">Tema 6 • Aceleración por GPU y 3D</span>
+                    <h2 class="text-xl sm:text-2xl font-bold mt-0.5">WebGL y Gráficos 3D en el Navegador</h2>
+                </div>
+                <span class="hidden sm:inline-flex items-center justify-center w-12 h-12 rounded-xl bg-white/15 text-xl font-extrabold">06</span>
+            </div>
+
+            <div class="p-6 sm:p-8 space-y-8">
+                <!-- 1. Definición de WebGL -->
+                <section class="space-y-3">
+                    <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                        <span class="w-2 h-6 bg-amber-600 rounded-full"></span>
+                        1. ¿Qué es WebGL?
+                    </h3>
+                    <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+                        <strong>WebGL (Web Graphics Library)</strong> es una tecnología integrada directamente en los navegadores web modernos que permite representar gráficos <strong>2D y 3D</strong> interactivos utilizando la <strong>GPU (tarjeta gráfica)</strong> del dispositivo mediante JavaScript, <strong>sin necesidad de instalar plugins adicionales</strong>.
+                    </p>
+                    <div class="p-4 rounded-xl bg-amber-50 border border-amber-200 text-xs sm:text-sm text-amber-950">
+                        💡 <strong>Idea clave:</strong> WebGL <strong>no es un plugin</strong> externo que el usuario deba descargar; forma parte nativa de los estándares web actuales junto a HTML5 y la etiqueta <code>&lt;canvas&gt;</code>.
+                    </div>
+                </section>
+
+                <!-- 2. Plugins históricos y por qué desaparecieron -->
+                <section class="space-y-4">
+                    <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                        <span class="w-2 h-6 bg-amber-600 rounded-full"></span>
+                        2. Antes de WebGL: Plugins históricos y por qué desaparecieron
+                    </h3>
+                    <p class="text-slate-600 text-sm leading-relaxed">
+                        Antes de que los navegadores incorporasen tecnologías gráficas nativas como WebGL, las animaciones y experiencias interactivas avanzadas dependían de <strong>plugins externos</strong> que el usuario tenía que instalar:
+                    </p>
+                    <div class="grid md:grid-cols-3 gap-4 text-sm">
+                        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                            <span class="text-xs font-bold px-2 py-0.5 rounded bg-rose-100 text-rose-800">1996</span>
+                            <h4 class="font-bold text-slate-800 mt-2">Adobe Flash</h4>
+                            <p class="text-xs text-slate-600 mt-1">Permitía crear animaciones, juegos, botones interactivos y contenido multimedia. Se utilizó muchísimo en páginas web durante más de una década.</p>
+                        </div>
+                        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                            <span class="text-xs font-bold px-2 py-0.5 rounded bg-orange-100 text-orange-800">1995</span>
+                            <h4 class="font-bold text-slate-800 mt-2">Java Applets</h4>
+                            <p class="text-xs text-slate-600 mt-1">Permitían ejecutar pequeños programas escritos en Java dentro del navegador, incluyendo animaciones y aplicaciones interactivas.</p>
+                        </div>
+                        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                            <span class="text-xs font-bold px-2 py-0.5 rounded bg-sky-100 text-sky-800">2007</span>
+                            <h4 class="font-bold text-slate-800 mt-2">Microsoft Silverlight</h4>
+                            <p class="text-xs text-slate-600 mt-1">Nació como alternativa a Flash para reproducir contenido multimedia y desarrollar aplicaciones web interactivas enriquecidas.</p>
+                        </div>
+                    </div>
+                    <div class="p-4 rounded-xl bg-rose-50/70 border border-rose-200 text-xs sm:text-sm text-rose-950">
+                        <strong>¿Por qué desaparecieron estos plugins?</strong> Principalmente por graves <strong>problemas de seguridad</strong> (vulnerabilidades frecuentes), <strong>alto consumo de recursos y batería</strong>, <strong>incompatibilidad con dispositivos móviles</strong> (smartphones y tablets) y la rápida evolución de los estándares web abiertos (<strong>HTML5, CSS3 y JavaScript</strong>).
+                    </div>
+                </section>
+
+                <!-- 3. Breve historia y Usos habituales -->
+                <section class="grid md:grid-cols-2 gap-6">
+                    <!-- Línea de tiempo -->
+                    <div class="space-y-3">
+                        <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                            <span class="w-2 h-6 bg-amber-600 rounded-full"></span>
+                            3. Breve Historia de WebGL
+                        </h3>
+                        <ul class="space-y-2.5 text-xs sm:text-sm border-l-2 border-amber-400 pl-4 ml-2">
+                            <li>
+                                <strong class="text-amber-700 font-mono">2006–2009:</strong> Se desarrolla a partir de <strong>OpenGL ES 2.0</strong>, una tecnología gráfica pensada inicialmente para dispositivos móviles y sistemas integrados.
+                            </li>
+                            <li>
+                                <strong class="text-amber-700 font-mono">2011:</strong> Se publica oficialmente <strong>WebGL 1.0</strong>, impulsado por <em>Khronos Group</em>. Los principales navegadores comienzan a incorporarlo de serie.
+                            </li>
+                            <li>
+                                <strong class="text-amber-700 font-mono">2017:</strong> Aparece <strong>WebGL 2.0</strong>, basado en OpenGL ES 3.0, incorporando mejoras gráficas avanzadas y mayor rendimiento.
+                            </li>
+                            <li>
+                                <strong class="text-amber-700 font-mono">Actualidad:</strong> Sigue siendo una tecnología fundamental para gráficos 3D en navegadores, conviviendo con APIs más modernas como <strong>WebGPU</strong>.
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- 5 Usos habituales -->
+                    <div class="space-y-3">
+                        <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                            <span class="w-2 h-6 bg-amber-600 rounded-full"></span>
+                            4. Usos habituales de WebGL
+                        </h3>
+                        <ol class="space-y-2 text-xs sm:text-sm bg-slate-50 p-4 rounded-xl border border-slate-200 list-decimal list-inside">
+                            <li><strong>Videojuegos 3D:</strong> Juegos complejos que funcionan directamente en el navegador sin descargas.</li>
+                            <li><strong>Visualizaciones interactivas:</strong> Representación de grandes volúmenes de datos en 2D y 3D.</li>
+                            <li><strong>Diseño y arquitectura:</strong> Visualización de edificios, productos y modelos tridimensionales.</li>
+                            <li><strong>Simulaciones:</strong> Entornos virtuales, simuladores físicos y experiencias educativas interactivas.</li>
+                            <li><strong>Aplicaciones web avanzadas:</strong> Mapas 3D (como Google Earth/Maps), configuradores y experiencias visuales.</li>
+                        </ol>
+                    </div>
+                </section>
+
+                <!-- 5. Ecosistema y Tabla Comparativa -->
+                <section class="space-y-3">
+                    <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                        <span class="w-2 h-6 bg-amber-600 rounded-full"></span>
+                        5. Ecosistema 3D: ¿Por qué usar bibliotecas como Three.js?
+                    </h3>
+                    <p class="text-slate-600 text-sm leading-relaxed">
+                        Programar <strong>WebGL puro</strong> es bastante complejo, ya que es una API de bajo nivel en JavaScript que interactúa directamente con la GPU (requiere escribir código de <em>shaders</em> en lenguaje GLSL, matrices matemáticas, buffers de vértices, etc.). Por ello, en la práctica se utilizan bibliotecas y motores como <strong>Three.js</strong> que simplifican enormemente el desarrollo 3D.
+                    </p>
+                    <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                        <table class="w-full text-left text-xs sm:text-sm">
+                            <thead class="bg-slate-100 text-slate-800 font-bold border-b border-slate-200">
+                                <tr>
+                                    <th class="px-4 py-3">Tecnología</th>
+                                    <th class="px-4 py-3">Función Principal</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-200">
+                                <tr class="bg-white">
+                                    <td class="px-4 py-2.5 font-mono font-bold text-amber-700">WebGL</td>
+                                    <td class="px-4 py-2.5 text-slate-600">API nativa del navegador que permite comunicarse directamente con la GPU para dibujar gráficos 2D/3D.</td>
+                                </tr>
+                                <tr class="bg-slate-50/60">
+                                    <td class="px-4 py-2.5 font-mono font-bold text-indigo-700">Three.js</td>
+                                    <td class="px-4 py-2.5 text-slate-600">Biblioteca JavaScript muy popular que simplifica el desarrollo de gráficos 3D utilizando WebGL por debajo.</td>
+                                </tr>
+                                <tr class="bg-white">
+                                    <td class="px-4 py-2.5 font-mono font-bold text-purple-700">Babylon.js</td>
+                                    <td class="px-4 py-2.5 text-slate-600">Potente motor 3D de código abierto para crear videojuegos y experiencias interactivas web.</td>
+                                </tr>
+                                <tr class="bg-slate-50/60">
+                                    <td class="px-4 py-2.5 font-mono font-bold text-emerald-700">PlayCanvas</td>
+                                    <td class="px-4 py-2.5 text-slate-600">Motor y entorno de desarrollo visual en la nube para crear videojuegos y experiencias 3D web.</td>
+                                </tr>
+                                <tr class="bg-white">
+                                    <td class="px-4 py-2.5 font-mono font-bold text-rose-700">WebGPU</td>
+                                    <td class="px-4 py-2.5 text-slate-600">API gráfica sucesora y más moderna que permite aprovechar aún mejor las capacidades de las GPU actuales.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- 2 Ejemplos Interactivos en Vivo -->
+                <section class="space-y-6">
+                    <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                        <span class="w-2 h-6 bg-emerald-500 rounded-full"></span>
+                        2 Ejemplos Interactivos en Vivo
+                    </h3>
+
+                    <!-- Ejemplo 6.1: Visor 3D real renderizado por GPU (WebGL nativo) -->
+                    <div class="border border-slate-200 rounded-xl overflow-hidden">
+                        <div class="bg-slate-100 px-4 py-2.5 border-b border-slate-200 flex flex-wrap justify-between items-center gap-2">
+                            <span class="text-sm font-semibold text-slate-700">Ejemplo 6.1: Visor 3D en tiempo real renderizado por GPU (Contexto WebGL nativo)</span>
+                            <span id="webgl-badge" class="text-xs bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full font-semibold">GPU Activa • Arrastra para rotar</span>
+                        </div>
+                        <div class="grid md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-slate-200">
+                            <div class="md:col-span-2 bg-slate-950 relative h-64">
+                                <canvas id="t6-webgl-canvas" class="w-full h-full block cursor-grab active:cursor-grabbing"></canvas>
+                                <div class="absolute bottom-3 left-3 text-[11px] font-mono text-slate-300 bg-slate-900/80 px-2.5 py-1 rounded border border-slate-700">
+                                    Arrastra con el ratón o dedo para rotar el cubo 3D en los ejes X e Y
+                                </div>
+                            </div>
+                            <div class="p-4 bg-white flex flex-col justify-between space-y-3">
+                                <div class="space-y-3">
+                                    <h4 class="text-xs font-bold uppercase text-slate-500">Controles de la GPU / Shaders</h4>
+                                    <div>
+                                        <label class="flex justify-between text-xs font-semibold text-slate-700">
+                                            <span>Velocidad de rotación auto:</span>
+                                            <span id="t6-speed-val" class="font-mono text-amber-700">1.0x</span>
+                                        </label>
+                                        <input type="range" id="t6-rot-speed" min="0" max="3" step="0.5" value="1" oninput="document.getElementById('t6-speed-val').textContent = Number(this.value).toFixed(1) + 'x'" class="w-full accent-amber-600">
+                                    </div>
+                                    <div class="flex flex-col gap-2">
+                                        <button id="t6-wireframe-btn" onclick="toggleWebGLWireframe()" class="w-full py-2 px-3 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition">
+                                            Modo: Sólido 3D (Cambiar a Malla)
+                                        </button>
+                                        <button onclick="resetWebGLRotation()" class="w-full py-1.5 px-3 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-semibold transition">
+                                            ↺ Centrar Ángulo 3D
+                                        </button>
+                                    </div>
+                                </div>
+                                <div id="t6-gpu-info" class="p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-[11px] font-mono text-slate-600">
+                                    Renderizador: WebGL 1.0 (Shaders GLSL activos)
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Ejemplo 6.2: Explorador interactivo del ecosistema WebGL -->
+                    <div class="border border-slate-200 rounded-xl overflow-hidden">
+                        <div class="bg-slate-100 px-4 py-2.5 border-b border-slate-200 flex justify-between items-center">
+                            <span class="text-sm font-semibold text-slate-700">Ejemplo 6.2: Explorador interactivo del ecosistema WebGL y Plugins</span>
+                            <span class="text-xs bg-amber-100 text-amber-800 px-2.5 py-0.5 rounded-full font-semibold">Selecciona una tecnología</span>
+                        </div>
+                        <div class="p-4 bg-white space-y-4">
+                            <div class="flex flex-wrap gap-2" id="t6-eco-buttons">
+                                <button onclick="selectEcoTech('webgl')" class="eco-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-600 text-white transition">WebGL</button>
+                                <button onclick="selectEcoTech('threejs')" class="eco-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Three.js</button>
+                                <button onclick="selectEcoTech('babylon')" class="eco-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Babylon.js</button>
+                                <button onclick="selectEcoTech('playcanvas')" class="eco-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">PlayCanvas</button>
+                                <button onclick="selectEcoTech('webgpu')" class="eco-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">WebGPU</button>
+                                <button onclick="selectEcoTech('flash')" class="eco-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Adobe Flash (Histórico)</button>
+                            </div>
+                            <div id="t6-eco-card" class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 2 Actividades Prácticas -->
+                <section class="space-y-4 bg-amber-50/70 border border-amber-200 rounded-xl p-5">
+                    <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                        <span>✏️</span> Actividades Prácticas (Tema 6)
+                    </h3>
+
+                    <div class="bg-white p-4 rounded-xl border border-slate-200 space-y-3">
+                        <p class="text-sm font-semibold text-slate-800">
+                            Actividad 6.1: Menciona dos antiguos plugins que se usaban antes de WebGL para animaciones web y explica brevemente dos motivos por los que dejaron de usarse.
+                        </p>
+                        <input type="text" placeholder="Plugins y motivos de su desaparición..." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-amber-500 outline-none">
+                        <button onclick="toggleSolution('sol-t6-1')" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-amber-100 text-amber-900 hover:bg-amber-200 transition">Ver solución</button>
+                        <div id="sol-t6-1" class="hidden p-3 bg-emerald-50 border border-emerald-200 rounded-lg text-xs text-emerald-900">
+                            <strong>Solución:</strong> Ejemplos de plugins: <strong>Adobe Flash</strong>, <strong>Java Applets</strong> o <strong>Microsoft Silverlight</strong>. Desaparecieron por problemas de seguridad, alto consumo de recursos/batería, incompatibilidad con dispositivos móviles y el avance de estándares abiertos como HTML5, CSS3 y WebGL.
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-4 rounded-xl border border-slate-200 space-y-3">
+                        <p class="text-sm font-semibold text-slate-800">
+                            Actividad 6.2: Si un equipo quiere desarrollar una tienda online con un visualizador de zapatillas en 3D sin tener que programar manualmente los complejos shaders de bajo nivel de WebGL, ¿qué biblioteca JavaScript debería utilizar?
+                        </p>
+                        <input type="text" placeholder="Nombre de la biblioteca..." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-amber-500 outline-none">
+                        <button onclick="toggleSolution('sol-t6-2')" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-amber-100 text-amber-900 hover:bg-amber-200 transition">Ver solución</button>
+                        <div id="sol-t6-2" class="hidden p-3 bg-emerald-50 border border-emerald-200 rounded-lg text-xs text-emerald-900">
+                            <strong>Solución:</strong> <strong>Three.js</strong> (también serían válidos motores como <em>Babylon.js</em> o <em>PlayCanvas</em>), ya que abstrae la complejidad de la API nativa de WebGL y facilita crear cámaras, luces y modelos 3D.
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Mini-Quiz Tema 6 -->
+                <section class="bg-amber-50/80 border border-amber-200 rounded-xl p-5 space-y-4">
+                    <h3 class="text-lg font-bold text-amber-950">🧠 Mini-Quiz del Tema 6 (3 Preguntas)</h3>
+                    <div id="quiz-tema6" class="space-y-3"></div>
+                </section>
+            </div>
+        </article>
+
+
+        <!-- ================================================================= -->
+        <!-- GRAN EXAMEN FINAL INTERACTIVO (TODOS LOS TEMAS)                   -->
+        <!-- ================================================================= -->
+        <section id="examen-final" class="scroll-mt-24 bg-slate-900 text-white rounded-3xl shadow-xl overflow-hidden border border-slate-800">
+            <div class="bg-gradient-to-r from-indigo-600 via-purple-600 to-amber-600 px-6 sm:px-10 py-8">
+                <span class="inline-block px-3 py-1 rounded-full bg-white/20 text-white text-xs font-bold uppercase tracking-wider mb-2">
+                    Evaluación Global • Temas 1 al 6
+                </span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold">Gran Examen Final Interactivo</h2>
+                <p class="text-indigo-100 text-sm sm:text-base mt-1 max-w-2xl">
+                    Demuestra lo que has aprendido sobre Anclas ID, QueryString, Asincronía, Arrow Functions, CSS/Stop Motion, Canvas 2D y WebGL.
+                </p>
+            </div>
+
+            <div class="p-6 sm:p-10 space-y-12">
+                <!-- PARTE 1: TEST GLOBAL AUTOCORREGIBLE (14 PREGUNTAS) -->
+                <div class="space-y-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-4">
+                        <div>
+                            <h3 class="text-xl font-bold text-white">Parte 1: Test Global Autocorregible (14 Preguntas)</h3>
+                            <p class="text-xs sm:text-sm text-slate-400">Marca una opción en cada pregunta y pulsa "Corregir Examen Final" para ver tu nota y explicaciones.</p>
+                        </div>
+                        <span id="final-score-badge" class="hidden px-4 py-2 rounded-xl font-extrabold text-sm bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+                            Nota: 0 / 14
+                        </span>
+                    </div>
+
+                    <div id="final-quiz-container" class="space-y-5"></div>
+
+                    <div class="flex flex-wrap items-center gap-4 pt-2">
+                        <button onclick="gradeFinalExam()" class="px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm shadow-lg transition">
+                            ✅ Corregir Examen Final
+                        </button>
+                        <button onclick="resetFinalExam()" class="px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-sm transition">
+                            ↺ Reiniciar Test
+                        </button>
+                    </div>
+                    <div id="final-exam-summary" class="hidden p-4 rounded-xl border text-sm"></div>
+                </div>
+
+                <!-- PARTE 2: PREGUNTAS DE DESARROLLO ("EXPLICA CON TUS PROPIAS PALABRAS") -->
+                <div class="space-y-6 pt-8 border-t border-slate-800">
+                    <div>
+                        <h3 class="text-xl font-bold text-white">Parte 2: Explica con tus propias palabras</h3>
+                        <p class="text-xs sm:text-sm text-slate-400 mt-1">
+                            Redacta tu respuesta en cada recuadro y después despliega la <strong>respuesta modelo y puntos clave</strong> para autoevaluarte.
+                        </p>
+                    </div>
+
+                    <div id="open-questions-container" class="space-y-6"></div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- PIE DE PÁGINA                                                         -->
+    <!-- ===================================================================== -->
+    <footer class="bg-white border-t border-slate-200 mt-16 py-8">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-500">
+            <p>Guía Interactiva de Estudio • Desarrollo Web (HTML, CSS, JS, Canvas 2D y WebGL)</p>
+            <a href="#inicio" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-600 font-semibold transition">
+                ⬆ Volver arriba (#inicio)
+            </a>
+        </div>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- JAVASCRIPT DE TODAS LAS DEMOS, CANVAS, WEBGL Y QUIZZES                -->
+    <!-- ===================================================================== -->
+    <script>
+        /* ---------------------------------------------------------------------
+           UTILIDADES GENERALES Y MENÚ MÓVIL
+           --------------------------------------------------------------------- */
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        mobileMenuBtn.addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
+        document.querySelectorAll('.mobile-link').forEach(link => {
+            link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+        });
+
+        function toggleSolution(id) {
+            const el = document.getElementById(id);
+            if (el) el.classList.toggle('hidden');
+        }
+
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        /* ---------------------------------------------------------------------
+           TEMA 1: ENLACES INTERNOS (ANCLAS ID)
+           --------------------------------------------------------------------- */
+        function scrollArticleDemo(containerId, targetId, labelText) {
+            const container = document.getElementById(containerId);
+            const target = document.getElementById(targetId);
+            if (container && target) {
+                container.scrollTo({
+                    top: target.offsetTop - container.offsetTop,
+                    behavior: 'smooth'
+                });
+            }
+            const indicator = document.getElementById('t1-active-code');
+            if (indicator) {
+                indicator.textContent = `Último enlace pulsado: <a ${labelText}> ➔ desplazado a #${targetId.replace('t1-', '')}`;
+            }
+        }
+
+        function setScrollModeDemo(mode) {
+            const box = document.getElementById('t1-d2-box');
+            if (mode === 'smooth') {
+                box.classList.add('scroll-smooth');
+            } else {
+                box.classList.remove('scroll-smooth');
+            }
+        }
+
+        function jumpDemo2(targetId) {
+            const box = document.getElementById('t1-d2-box');
+            const target = document.getElementById(targetId);
+            const isSmooth = box.classList.contains('scroll-smooth');
+            box.scrollTo({
+                top: target.offsetTop - box.offsetTop,
+                behavior: isSmooth ? 'smooth' : 'auto'
+            });
+        }
+
+        /* ---------------------------------------------------------------------
+           TEMA 2: QUERYSTRING Y URLSEARCHPARAMS
+           --------------------------------------------------------------------- */
+        function inspectUrlParams() {
+            const raw = document.getElementById('t2-url-input').value.trim();
+            const qs = raw.startsWith('?') ? raw : '?' + raw;
+            const params = new URLSearchParams(qs);
+
+            const listEl = document.getElementById('t2-extracted-list');
+            listEl.innerHTML = '';
+
+            let count = 0;
+            params.forEach((val, key) => {
+                count++;
+                const item = document.createElement('div');
+                item.className = 'flex justify-between items-center bg-white px-2.5 py-1 rounded border border-slate-200 text-xs font-mono';
+                item.innerHTML = `<span class="text-slate-600">${escapeHtml(key)}</span><span class="font-bold text-cyan-700">"${escapeHtml(val)}"</span>`;
+                listEl.appendChild(item);
+            });
+
+            if (count === 0) {
+                listEl.innerHTML = '<p class="text-xs text-slate-400 italic">Escribe parámetros como ?usuario=Ana&amp;curso=Web</p>';
+            }
+
+            document.getElementById('t2-get-usuario').textContent = params.get('usuario') !== null ? `"${params.get('usuario')}"` : 'null';
+            document.getElementById('t2-get-curso').textContent   = params.get('curso')   !== null ? `"${params.get('curso')}"`   : 'null';
+            document.getElementById('t2-has-grupo').textContent   = params.has('grupo')   ? 'true' : 'false';
+        }
+
+        function sendSimulatedForm() {
+            const nombre = document.getElementById('t2-p1-nombre').value.trim() || 'Invitado';
+            const nivel  = document.getElementById('t2-p1-nivel').value;
+
+            const outParams = new URLSearchParams();
+            outParams.set('nombre', nombre);
+            outParams.set('nivel', nivel);
+
+            const query = '?' + outParams.toString();
+            document.getElementById('t2-p2-url').textContent = 'bienvenida.html' + query;
+
+            // Lectura simulada en Página 2
+            const inParams = new URLSearchParams(query);
+            const readName  = inParams.get('nombre');
+            const readLevel = inParams.get('nivel');
+
+            document.getElementById('t2-p2-title').textContent = `¡Bienvenido/a, ${readName}!`;
+            document.getElementById('t2-p2-sub').innerHTML   = `Nivel seleccionado: <strong>${escapeHtml(readLevel)}</strong>`;
+            document.getElementById('t2-p2-code').textContent  = `const params = new URLSearchParams(window.location.search);\n// params.get('nombre') -> "${readName}"\n// params.get('nivel')  -> "${readLevel}"`;
+        }
+
+        /* ---------------------------------------------------------------------
+           TEMA 3: ASINCRONÍA, ARROW FUNCTIONS Y SETTIMEOUT
+           --------------------------------------------------------------------- */
+        function runSyncAsyncDemo() {
+            const out = document.getElementById('t3-console-out');
+            out.innerHTML = '';
+
+            const logLine = (msg, colorClass = 'text-emerald-400') => {
+                const div = document.createElement('div');
+                div.className = colorClass;
+                div.textContent = '> ' + msg;
+                out.appendChild(div);
+            };
+
+            logLine('1. Inicio (síncrono) — se ejecuta al instante');
+            setTimeout(() => {
+                logLine('2. Timeout 400ms (asíncrono) — llega 400ms después sin bloquear', 'text-amber-300');
+            }, 400);
+            logLine('3. Fin del script (síncrono) — se ejecuta ANTES que el timeout');
+        }
+
+        // Arrow function sumar(a, b)
+        const sumar = (a, b) => a + b;
+
+        function evalArrowSum() {
+            const a = Number(document.getElementById('t3-num-a').value) || 0;
+            const b = Number(document.getElementById('t3-num-b').value) || 0;
+            const res = sumar(a, b);
+            document.getElementById('t3-sum-res').textContent = res;
+            document.getElementById('t3-sum-trace').textContent = `sumar(${a}, ${b}) ➔ devuelve ${res} sin necesidad de escribir la palabra "return".`;
+        }
+
+        // Pista de lanzamiento del balón con setTimeout escalonados
+        let t3Timers = [];
+        let t3Chrono = null;
+        let t3BallX = 0;
+
+        function moveBall(ball) {
+            t3BallX += 65;
+            ball.style.transform = `translateX(${t3BallX}px) rotate(${t3BallX * 2}deg)`;
+        }
+
+        function launchBallTimeouts() {
+            resetBallTimeouts();
+            const ball = document.getElementById('t3-ball-el');
+            const timerEl = document.getElementById('t3-timer-display');
+            const logEl = document.getElementById('t3-ball-log');
+
+            const start = performance.now();
+            logEl.textContent = 'Temporizadores programados (300ms, 500ms, 800ms)...';
+
+            t3Chrono = setInterval(() => {
+                const elapsed = Math.min(850, Math.round(performance.now() - start));
+                timerEl.textContent = `Cronómetro: ${elapsed} ms`;
+                if (elapsed >= 850) clearInterval(t3Chrono);
+            }, 25);
+
+            t3Timers.push(setTimeout(() => {
+                moveBall(ball);
+                logEl.textContent = '300ms ➔ moveBall(ball) ejecutado (Salto 1)';
+            }, 300));
+
+            t3Timers.push(setTimeout(() => {
+                moveBall(ball);
+                logEl.textContent = '500ms ➔ moveBall(ball) ejecutado (Salto 2)';
+            }, 500));
+
+            t3Timers.push(setTimeout(() => {
+                moveBall(ball);
+                logEl.textContent = '800ms ➔ moveBall(ball) ejecutado (Salto 3)';
+            }, 800));
+        }
+
+        function resetBallTimeouts() {
+            t3Timers.forEach(id => clearTimeout(id));
+            t3Timers = [];
+            clearInterval(t3Chrono);
+            t3BallX = 0;
+            const ball = document.getElementById('t3-ball-el');
+            if (ball) ball.style.transform = 'translateX(0px) rotate(0deg)';
+            document.getElementById('t3-timer-display').textContent = 'Cronómetro: 0 ms';
+            document.getElementById('t3-ball-log').textContent = 'Esperando lanzamiento...';
+        }
+
+        /* ---------------------------------------------------------------------
+           TEMA 4: ANIMACIONES CSS (TRANSLATE Y @KEYFRAMES)
+           --------------------------------------------------------------------- */
+        function updateTranslateLab() {
+            const x = document.getElementById('t4-tx').value;
+            const y = document.getElementById('t4-ty').value;
+            const dur = Number(document.getElementById('t4-tdur').value).toFixed(1);
+
+            document.getElementById('t4-tx-val').textContent = `${x}px`;
+            document.getElementById('t4-ty-val').textContent = `${y}px`;
+            document.getElementById('t4-tdur-val').textContent = `${dur}s`;
+
+            const box = document.getElementById('t4-trans-box');
+            box.style.transition = `transform ${dur}s ease`;
+            box.style.transform = `translate(${x}px, ${y}px)`;
+
+            document.getElementById('t4-trans-code').textContent = `transition: transform ${dur}s ease;\ntransform: translate(${x}px, ${y}px);`;
+        }
+
+        function resetTranslateLab() {
+            document.getElementById('t4-tx').value = 0;
+            document.getElementById('t4-ty').value = 0;
+            updateTranslateLab();
+        }
+
+        function applyKfStudio() {
+            const animClass = document.getElementById('t4-kf-select').value;
+            const dur = Number(document.getElementById('t4-kfdur').value).toFixed(1);
+            const del = Number(document.getElementById('t4-kfdel').value).toFixed(1);
+
+            document.getElementById('t4-kfdur-val').textContent = `${dur}s`;
+            document.getElementById('t4-kfdel-val').textContent = `${del}s`;
+
+            const target = document.getElementById('t4-kf-target');
+            target.classList.remove('anim-rebote', 'anim-giro', 'anim-pulso');
+            void target.offsetWidth; // Fuerza reflow para reiniciar animation-delay
+            target.style.animationDuration = `${dur}s`;
+            target.style.animationDelay = `${del}s`;
+            target.classList.add(animClass);
+
+            const kfNames = { 'anim-rebote': 'kfRebote', 'anim-giro': 'kfGiro', 'anim-pulso': 'kfPulso' };
+            document.getElementById('t4-kf-code').textContent = `.elemento {\n  animation-name: ${kfNames[animClass]};\n  animation-duration: ${dur}s;\n  animation-delay: ${del}s;\n  animation-iteration-count: infinite;\n}`;
+        }
+
+        /* ---------------------------------------------------------------------
+           TEMA 5: CANVAS 2D SENCILLO Y MOVIMIENTO DE OBJETOS
+           --------------------------------------------------------------------- */
+        function drawCanvas5_1() {
+            const canvas = document.getElementById('t5-canvas-1');
+            if (!canvas) return;
+            const rect = canvas.parentElement.getBoundingClientRect();
+            canvas.width = rect.width || 320;
+            canvas.height = rect.height || 176;
+
+            const rx = Number(document.getElementById('t5-rx').value);
+            const cx = Number(document.getElementById('t5-cx').value);
+            const color = document.getElementById('t5-color').value;
+
+            document.getElementById('t5-rx-val').textContent = rx;
+            document.getElementById('t5-cx-val').textContent = cx;
+
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Cuadrícula de referencia
+            ctx.strokeStyle = '#f1f5f9';
+            for (let i = 0; i < canvas.width; i += 25) {
+                ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, canvas.height); ctx.stroke();
+            }
+
+            // Rectángulo
+            ctx.fillStyle = color;
+            ctx.fillRect(rx, 50, 75, 75);
+
+            // Círculo
+            const safeCx = Math.min(cx, canvas.width - 35);
+            ctx.beginPath();
+            ctx.arc(safeCx, 88, 32, 0, Math.PI * 2);
+            ctx.fillStyle = '#0ea5e9';
+            ctx.fill();
+
+            document.getElementById('t5-code-1').textContent =
+`ctx.fillStyle = "${color}";
+ctx.fillRect(${rx}, 50, 75, 75);
+ctx.beginPath();
+ctx.arc(${safeCx}, 88, 32, 0, Math.PI * 2);
+ctx.fill();`;
+        }
+
+        // Ejemplo 5.2: Pelota rebotando
+        let t5Running = true;
+        let t5Ball = { x: 90, y: 70, r: 16, dx: 3.2, dy: 2.4, color: '#f43f5e' };
+
+        function resizeCanvas5_2() {
+            const canvas = document.getElementById('t5-canvas-2');
+            if (!canvas) return;
+            const rect = canvas.parentElement.getBoundingClientRect();
+            canvas.width = rect.width || 600;
+            canvas.height = rect.height || 192;
+        }
+
+        function animateCanvas5_2() {
+            const canvas = document.getElementById('t5-canvas-2');
+            if (canvas && t5Running) {
+                const ctx = canvas.getContext('2d');
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+                t5Ball.x += t5Ball.dx;
+                t5Ball.y += t5Ball.dy;
+
+                if (t5Ball.x + t5Ball.r > canvas.width) { t5Ball.x = canvas.width - t5Ball.r; t5Ball.dx = -t5Ball.dx; }
+                if (t5Ball.x - t5Ball.r < 0)            { t5Ball.x = t5Ball.r;                t5Ball.dx = -t5Ball.dx; }
+                if (t5Ball.y + t5Ball.r > canvas.height){ t5Ball.y = canvas.height - t5Ball.r;t5Ball.dy = -t5Ball.dy; }
+                if (t5Ball.y - t5Ball.r < 0)            { t5Ball.y = t5Ball.r;                t5Ball.dy = -t5Ball.dy; }
+
+                ctx.beginPath();
+                ctx.arc(t5Ball.x, t5Ball.y, t5Ball.r, 0, Math.PI * 2);
+                ctx.fillStyle = t5Ball.color;
+                ctx.fill();
+                ctx.lineWidth = 3;
+                ctx.strokeStyle = '#ffffff';
+                ctx.stroke();
+
+                const coordsEl = document.getElementById('t5-coords-2');
+                if (coordsEl) coordsEl.textContent = `x: ${Math.round(t5Ball.x)}, y: ${Math.round(t5Ball.y)}`;
+            }
+            requestAnimationFrame(animateCanvas5_2);
+        }
+
+        function toggleCanvas5_2() {
+            t5Running = !t5Running;
+            document.getElementById('t5-btn-pause').textContent = t5Running ? '⏸ Pausar' : '▶ Reanudar';
+        }
+
+        function changeColorCanvas5_2() {
+            const palette = ['#f43f5e', '#38bdf8', '#10b981', '#a855f7', '#f59e0b'];
+            t5Ball.color = palette[Math.floor(Math.random() * palette.length)];
+        }
+
+        function impulseCanvas5_2() {
+            t5Ball.dx = (Math.random() > 0.5 ? 1 : -1) * (3 + Math.random() * 3.5);
+            t5Ball.dy = (Math.random() > 0.5 ? 1 : -1) * (2.5 + Math.random() * 3);
+        }
+
+        /* ---------------------------------------------------------------------
+           TEMA 6: WEBGL NATIVO 3D (CUBO CON SHADERS GLSL) Y ECOSISTEMA
+           --------------------------------------------------------------------- */
+        let glCtx = null;
+        let glProgram = null;
+        let glRotX = 0.55;
+        let glRotY = 0.65;
+        let glWireframe = false;
+        let glDragging = false;
+        let glLastMouse = { x: 0, y: 0 };
+
+        function initWebGLDemo() {
+            const canvas = document.getElementById('t6-webgl-canvas');
+            if (!canvas) return;
+            const rect = canvas.parentElement.getBoundingClientRect();
+            canvas.width = rect.width || 500;
+            canvas.height = rect.height || 256;
+
+            glCtx = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+            if (!glCtx) {
+                document.getElementById('webgl-badge').textContent = 'WebGL no soportado en este navegador';
+                return;
+            }
+
+            // Vertex Shader GLSL
+            const vsSource = `
+                attribute vec3 aPos;
+                attribute vec3 aColor;
+                uniform mat4 uRot;
+                varying vec3 vColor;
+                void main(void) {
+                    vec4 pos = uRot * vec4(aPos, 1.0);
+                    pos.z += 2.6;
+                    gl_Position = vec4(pos.x * 1.3, pos.y * 1.8, pos.z * 0.2, pos.z);
+                    vColor = aColor;
+                }
+            `;
+            // Fragment Shader GLSL
+            const fsSource = `
+                precision mediump float;
+                varying vec3 vColor;
+                void main(void) {
+                    gl_FragColor = vec4(vColor, 1.0);
+                }
+            `;
+
+            const compileShader = (type, src) => {
+                const s = glCtx.createShader(type);
+                glCtx.shaderSource(s, src);
+                glCtx.compileShader(s);
+                return s;
+            };
+
+            glProgram = glCtx.createProgram();
+            glCtx.attachShader(glProgram, compileShader(glCtx.VERTEX_SHADER, vsSource));
+            glCtx.attachShader(glProgram, compileShader(glCtx.FRAGMENT_SHADER, fsSource));
+            glCtx.linkProgram(glProgram);
+            glCtx.useProgram(glProgram);
+
+            // Vértices de un cubo 3D (6 caras * 4 vértices) con colores por cara
+            const vertices = new Float32Array([
+                // Frente (Índigo)
+                -0.6,-0.6, 0.6, 0.39,0.40,0.95,  0.6,-0.6, 0.6, 0.39,0.40,0.95,  0.6, 0.6, 0.6, 0.39,0.40,0.95, -0.6, 0.6, 0.6, 0.39,0.40,0.95,
+                // Atrás (Esmeralda)
+                -0.6,-0.6,-0.6, 0.06,0.73,0.51, -0.6, 0.6,-0.6, 0.06,0.73,0.51,  0.6, 0.6,-0.6, 0.06,0.73,0.51,  0.6,-0.6,-0.6, 0.06,0.73,0.51,
+                // Arriba (Ámbar)
+                -0.6, 0.6,-0.6, 0.96,0.62,0.04, -0.6, 0.6, 0.6, 0.96,0.62,0.04,  0.6, 0.6, 0.6, 0.96,0.62,0.04,  0.6, 0.6,-0.6, 0.96,0.62,0.04,
+                // Abajo (Rosa)
+                -0.6,-0.6,-0.6, 0.96,0.25,0.37,  0.6,-0.6,-0.6, 0.96,0.25,0.37,  0.6,-0.6, 0.6, 0.96,0.25,0.37, -0.6,-0.6, 0.6, 0.96,0.25,0.37,
+                // Derecha (Cian)
+                 0.6,-0.6,-0.6, 0.02,0.71,0.83,  0.6, 0.6,-0.6, 0.02,0.71,0.83,  0.6, 0.6, 0.6, 0.02,0.71,0.83,  0.6,-0.6, 0.6, 0.02,0.71,0.83,
+                // Izquierda (Púrpura)
+                -0.6,-0.6,-0.6, 0.66,0.33,0.97, -0.6,-0.6, 0.6, 0.66,0.33,0.97, -0.6, 0.6, 0.6, 0.66,0.33,0.97, -0.6, 0.6,-0.6, 0.66,0.33,0.97
+            ]);
+
+            const indices = new Uint16Array([
+                0,1,2, 0,2,3,       4,5,6, 4,6,7,
+                8,9,10, 8,10,11,    12,13,14, 12,14,15,
+                16,17,18, 16,18,19, 20,21,22, 20,22,23
+            ]);
+
+            const vbo = glCtx.createBuffer();
+            glCtx.bindBuffer(glCtx.ARRAY_BUFFER, vbo);
+            glCtx.bufferData(glCtx.ARRAY_BUFFER, vertices, glCtx.STATIC_DRAW);
+
+            const ibo = glCtx.createBuffer();
+            glCtx.bindBuffer(glCtx.ELEMENT_ARRAY_BUFFER, ibo);
+            glCtx.bufferData(glCtx.ELEMENT_ARRAY_BUFFER, indices, glCtx.STATIC_DRAW);
+
+            const aPos = glCtx.getAttribLocation(glProgram, 'aPos');
+            glCtx.vertexAttribPointer(aPos, 3, glCtx.FLOAT, false, 24, 0);
+            glCtx.enableVertexAttribArray(aPos);
+
+            const aColor = glCtx.getAttribLocation(glProgram, 'aColor');
+            glCtx.vertexAttribPointer(aColor, 3, glCtx.FLOAT, false, 24, 12);
+            glCtx.enableVertexAttribArray(aColor);
+
+            glCtx.enable(glCtx.DEPTH_TEST);
+
+            // Eventos ratón y táctil para rotar
+            canvas.addEventListener('mousedown', e => { glDragging = true; glLastMouse = { x: e.clientX, y: e.clientY }; });
+            window.addEventListener('mouseup', () => { glDragging = false; });
+            window.addEventListener('mousemove', e => {
+                if (!glDragging) return;
+                glRotY += (e.clientX - glLastMouse.x) * 0.012;
+                glRotX += (e.clientY - glLastMouse.y) * 0.012;
+                glLastMouse = { x: e.clientX, y: e.clientY };
+            });
+
+            canvas.addEventListener('touchstart', e => {
+                if (e.touches.length === 1) {
+                    glDragging = true;
+                    glLastMouse = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+                }
+            }, { passive: true });
+            canvas.addEventListener('touchend', () => { glDragging = false; });
+            canvas.addEventListener('touchmove', e => {
+                if (!glDragging || e.touches.length !== 1) return;
+                glRotY += (e.touches[0].clientX - glLastMouse.x) * 0.012;
+                glRotX += (e.touches[0].clientY - glLastMouse.y) * 0.012;
+                glLastMouse = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+            }, { passive: true });
+
+            renderWebGLLoop();
+        }
+
+        function renderWebGLLoop() {
+            if (glCtx && glProgram) {
+                const canvas = document.getElementById('t6-webgl-canvas');
+                glCtx.viewport(0, 0, canvas.width, canvas.height);
+                glCtx.clearColor(0.02, 0.03, 0.09, 1.0);
+                glCtx.clear(glCtx.COLOR_BUFFER_BIT | glCtx.DEPTH_BUFFER_BIT);
+
+                const speed = Number(document.getElementById('t6-rot-speed').value);
+                if (!glDragging) {
+                    glRotY += 0.012 * speed;
+                    glRotX += 0.006 * speed;
+                }
+
+                const cx = Math.cos(glRotX), sx = Math.sin(glRotX);
+                const cy = Math.cos(glRotY), sy = Math.sin(glRotY);
+
+                // Matriz de rotación combinada Y * X
+                const rotMat = new Float32Array([
+                    cy,      sx * sy,  -cx * sy, 0,
+                    0,       cx,        sx,      0,
+                    sy,     -sx * cy,   cx * cy, 0,
+                    0,       0,         0,       1
+                ]);
+
+                const uRot = glCtx.getUniformLocation(glProgram, 'uRot');
+                glCtx.uniformMatrix4fv(uRot, false, rotMat);
+
+                glCtx.drawElements(glWireframe ? glCtx.LINES : glCtx.TRIANGLES, 36, glCtx.UNSIGNED_SHORT, 0);
+            }
+            requestAnimationFrame(renderWebGLLoop);
+        }
+
+        function toggleWebGLWireframe() {
+            glWireframe = !glWireframe;
+            document.getElementById('t6-wireframe-btn').textContent = glWireframe
+                ? 'Modo: Malla Wireframe (Cambiar a Sólido)'
+                : 'Modo: Sólido 3D (Cambiar a Malla)';
+        }
+
+        function resetWebGLRotation() {
+            glRotX = 0.55;
+            glRotY = 0.65;
+        }
+
+        // Explorador del ecosistema WebGL (Ejemplo 6.2)
+        const ecoTechData = {
+            webgl: {
+                title: 'WebGL (Web Graphics Library)',
+                badge: 'Estándar Nativo • Desde 2011',
+                desc: 'API de JavaScript integrada en los navegadores modernos que permite comunicarse directamente con la tarjeta gráfica (GPU) mediante shaders GLSL para dibujar gráficos 2D y 3D sin instalar ningún plugin.',
+                code: 'const gl = canvas.getContext("webgl");\ngl.clearColor(0.0, 0.0, 0.0, 1.0);\ngl.clear(gl.COLOR_BUFFER_BIT);'
+            },
+            threejs: {
+                title: 'Three.js',
+                badge: 'Biblioteca 3D más popular',
+                desc: 'Biblioteca JavaScript de alto nivel que oculta la enorme complejidad matemática y de shaders de WebGL. Permite crear escenas, cámaras, luces y mallas 3D en pocas líneas.',
+                code: 'const scene = new THREE.Scene();\nconst cube = new THREE.Mesh(geometry, material);\nscene.add(cube);'
+            },
+            babylon: {
+                title: 'Babylon.js',
+                badge: 'Motor 3D Completo',
+                desc: 'Potente motor 3D en JavaScript/TypeScript impulsado por Microsoft, orientado a videojuegos web, físicas, realidad virtual (WebXR) y simulaciones.',
+                code: 'const engine = new BABYLON.Engine(canvas, true);\nconst scene = new BABYLON.Scene(engine);'
+            },
+            playcanvas: {
+                title: 'PlayCanvas',
+                badge: 'Motor + Editor Visual Web',
+                desc: 'Motor de videojuegos 3D HTML5/WebGL que incluye un editor visual colaborativo en el navegador para diseñar escenas, materiales y scripts.',
+                code: '// Script de rotación en PlayCanvas\nRotate.prototype.update = function(dt) { this.entity.rotate(0, 60 * dt, 0); };'
+            },
+            webgpu: {
+                title: 'WebGPU',
+                badge: 'Nueva Generación Gráfica',
+                desc: 'API gráfica moderna diseñada para aprovechar las arquitecturas de GPU actuales (Vulkan, Metal, DirectX 12) con mayor rendimiento y cómputo paralelo que WebGL.',
+                code: 'const adapter = await navigator.gpu.requestAdapter();\nconst device = await adapter.requestDevice();'
+            },
+            flash: {
+                title: 'Adobe Flash (1996 – 2020)',
+                badge: 'Plugin Histórico Obsoleto',
+                desc: 'Plugin externo indispensable en la web antigua para animaciones y juegos. Desapareció por graves fallos de seguridad, alto consumo de batería, incompatibilidad con móviles y la llegada de HTML5/WebGL.',
+                code: '<!-- Antiguo código obsoleto que requería instalar plugin -->\n<object type="application/x-shockwave-flash" data="animacion.swf"></object>'
+            }
+        };
+
+        function selectEcoTech(key) {
+            const data = ecoTechData[key];
+            if (!data) return;
+
+            document.querySelectorAll('.eco-btn').forEach(btn => {
+                btn.classList.remove('bg-amber-600', 'text-white');
+                btn.classList.add('bg-slate-100', 'text-slate-700');
+            });
+            event.target.classList.remove('bg-slate-100', 'text-slate-700');
+            event.target.classList.add('bg-amber-600', 'text-white');
+
+            document.getElementById('t6-eco-card').innerHTML = `
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h4 class="font-bold text-slate-900 text-base">${data.title}</h4>
+                    <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">${data.badge}</span>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${data.desc}</p>
+                <pre class="bg-slate-900 text-amber-300 p-3 rounded-lg text-xs overflow-x-auto"><code>${escapeHtml(data.code)}</code></pre>
+            `;
+        }
+
+        /* ---------------------------------------------------------------------
+           MINI-QUIZZES POR TEMA (3 PREGUNTAS POR TEMA)
+           --------------------------------------------------------------------- */
+        const miniQuizzes = {
+            'quiz-tema1': [
+                {
+                    q: '1. ¿Qué carácter se usa dentro de href para enlazar a un id de la misma página?',
+                    options: ['El punto (.)', 'La almohadilla (#)', 'El signo de interrogación (?)'],
+                    correct: 1,
+                    exp: 'Se escribe href="#nombreId" para saltar a la sección con id="nombreId".'
+                },
+                {
+                    q: '2. ¿Cuántos elementos pueden tener exactamente el mismo atributo id en una página HTML?',
+                    options: ['Solo uno (el id debe ser único)', 'Todos los que queramos', 'Máximo dos por sección'],
+                    correct: 0,
+                    exp: 'El atributo id es un identificador único en todo el documento HTML.'
+                },
+                {
+                    q: '3. ¿Qué propiedad CSS hace que el desplazamiento entre anclas sea fluido y animado?',
+                    options: ['scroll-behavior: smooth;', 'animation: scroll 1s;', 'transition: anchor 0.5s;'],
+                    correct: 0,
+                    exp: 'scroll-behavior: smooth; activa la transición suave al navegar por anclas.'
+                }
+            ],
+            'quiz-tema2': [
+                {
+                    q: '1. ¿Qué símbolo marca el inicio de una QueryString en una URL?',
+                    options: ['& (ampersand)', '? (interrogación)', '# (almohadilla)'],
+                    correct: 1,
+                    exp: 'La QueryString comienza siempre tras el carácter ? (ej: pagina.html?id=10).'
+                },
+                {
+                    q: '2. ¿Qué expresión JS permite leer los parámetros de la URL actual?',
+                    options: ['new URLSearchParams(window.location.search)', 'document.getUrlParams()', 'window.query.read()'],
+                    correct: 0,
+                    exp: 'new URLSearchParams(window.location.search) analiza la cadena de consulta.'
+                },
+                {
+                    q: '3. ¿Qué devuelve params.get("edad") si el parámetro "edad" NO está en la URL?',
+                    options: ['0', 'undefined', 'null'],
+                    correct: 2,
+                    exp: 'El método .get() devuelve null cuando la clave solicitada no existe.'
+                }
+            ],
+            'quiz-tema3': [
+                {
+                    q: '1. ¿Cuál es la sintaxis correcta de función flecha para sumar a y b con retorno implícito?',
+                    options: ['const sumar = (a, b) => a + b;', 'const sumar = (a, b) -> { a + b };', 'function => sumar(a, b) { a + b }'],
+                    correct: 0,
+                    exp: 'Con => sin llaves se devuelve directamente el resultado de la expresión a + b.'
+                },
+                {
+                    q: '2. ¿Por qué decimos que setTimeout() es una función asíncrona?',
+                    options: ['Porque detiene toda la web hasta que acaba el tiempo', 'Porque programa la tarea para más adelante sin bloquear el código siguiente', 'Porque solo funciona fuera del navegador'],
+                    correct: 1,
+                    exp: 'JavaScript continúa ejecutando el código síncrono mientras el temporizador cuenta.'
+                },
+                {
+                    q: '3. Si tenemos setTimeout(() => moveBall(ball), 300) y setTimeout(() => moveBall(ball), 500), ¿cuántas veces se moverá el balón?',
+                    options: ['1 vez a los 800ms', '2 veces (una a los 300ms y otra a los 500ms)', 'Infinitas veces cada 300ms'],
+                    correct: 1,
+                    exp: 'Cada setTimeout se ejecuta una vez cuando vence su propio tiempo.'
+                }
+            ],
+            'quiz-tema4': [
+                {
+                    q: '1. ¿En qué técnica histórica del cine se inspira la regla @keyframes de CSS?',
+                    options: ['En la animación Stop Motion (fotograma a fotograma)', 'En la fotografía polaroid instantánea', 'En el cine mudo en blanco y negro'],
+                    correct: 0,
+                    exp: 'El Stop Motion y la animación clásica definen fotogramas clave (keyframes) para crear movimiento.'
+                },
+                {
+                    q: '2. ¿Qué función de transform desplaza un elemento 40px a la derecha y 20px hacia abajo?',
+                    options: ['transform: move(40px, 20px)', 'transform: translate(40px, 20px)', 'transform: position(40px, 20px)'],
+                    correct: 1,
+                    exp: 'translate(x, y) desplaza visualmente el elemento en ambos ejes.'
+                },
+                {
+                    q: '3. ¿Qué propiedad indica cuánto espera una animación antes de arrancar?',
+                    options: ['animation-duration', 'animation-delay', 'animation-timing-function'],
+                    correct: 1,
+                    exp: 'animation-delay define el retardo previo al inicio de la animación.'
+                }
+            ],
+            'quiz-tema5': [
+                {
+                    q: '1. ¿Cómo obtenemos el contexto de dibujo bidimensional de un <canvas>?',
+                    options: ['canvas.getContext("2d")', 'canvas.get2D()', 'canvas.createContext()'],
+                    correct: 0,
+                    exp: 'canvas.getContext("2d") devuelve el objeto ctx con las funciones de dibujo.'
+                },
+                {
+                    q: '2. ¿Qué método dibuja un rectángulo relleno en Canvas 2D?',
+                    options: ['ctx.drawBox(x, y, w, h)', 'ctx.fillRect(x, y, w, h)', 'ctx.rectFill(x, y, w, h)'],
+                    correct: 1,
+                    exp: 'ctx.fillRect(x, y, ancho, alto) dibuja un rectángulo relleno.'
+                },
+                {
+                    q: '3. ¿Qué método se usa para limpiar el canvas en cada fotograma de una animación?',
+                    options: ['ctx.clearRect(0, 0, canvas.width, canvas.height)', 'ctx.clean()', 'ctx.eraseAll()'],
+                    correct: 0,
+                    exp: 'clearRect borra el área especificada para pintar el nuevo fotograma limpio.'
+                }
+            ],
+            'quiz-tema6': [
+                {
+                    q: '1. ¿Qué componente del ordenador utiliza WebGL para renderizar gráficos 2D y 3D a gran velocidad?',
+                    options: ['La tarjeta gráfica (GPU)', 'El disco duro (SSD)', 'La tarjeta de sonido'],
+                    correct: 0,
+                    exp: 'WebGL aprovecha la aceleración por hardware de la GPU directamente desde el navegador.'
+                },
+                {
+                    q: '2. ¿Cuál de estos fue un plugin externo utilizado en 1996 para animaciones web antes de WebGL?',
+                    options: ['Three.js', 'Adobe Flash', 'WebGPU'],
+                    correct: 1,
+                    exp: 'Adobe Flash (junto a Java Applets y Silverlight) requería instalar un plugin externo.'
+                },
+                {
+                    q: '3. ¿Por qué se recomienda aprender una biblioteca como Three.js en lugar de WebGL puro?',
+                    options: ['Porque WebGL no funciona en Google Chrome', 'Porque WebGL es una API compleja de bajo nivel y Three.js simplifica el trabajo 3D', 'Porque Three.js no usa la GPU'],
+                    correct: 1,
+                    exp: 'Three.js abstrae los shaders y matemáticas complejas de WebGL.'
+                }
+            ]
+        };
+
+        function renderAllMiniQuizzes() {
+            Object.entries(miniQuizzes).forEach(([containerId, list]) => {
+                const container = document.getElementById(containerId);
+                if (!container) return;
+
+                list.forEach(item => {
+                    const card = document.createElement('div');
+                    card.className = 'bg-white p-4 rounded-xl border border-slate-200 space-y-2.5';
+
+                    const qEl = document.createElement('p');
+                    qEl.className = 'text-xs sm:text-sm font-bold text-slate-800';
+                    qEl.textContent = item.q;
+                    card.appendChild(qEl);
+
+                    const grid = document.createElement('div');
+                    grid.className = 'grid sm:grid-cols-3 gap-2';
+
+                    const fb = document.createElement('p');
+                    fb.className = 'hidden text-xs p-2.5 rounded-lg';
+
+                    item.options.forEach((opt, idx) => {
+                        const btn = document.createElement('button');
+                        btn.className = 'text-left px-3 py-2 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs font-medium transition';
+                        btn.textContent = opt;
+                        btn.onclick = () => {
+                            Array.from(grid.children).forEach(b => b.classList.remove('bg-emerald-100', 'border-emerald-500', 'text-emerald-900', 'bg-rose-100', 'border-rose-500', 'text-rose-900'));
+                            fb.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-900', 'bg-rose-50', 'text-rose-900');
+
+                            if (idx === item.correct) {
+                                btn.classList.add('bg-emerald-100', 'border-emerald-500', 'text-emerald-900');
+                                fb.classList.add('bg-emerald-50', 'text-emerald-900');
+                                fb.innerHTML = `✅ <strong>¡Correcto!</strong> ${item.exp}`;
+                            } else {
+                                btn.classList.add('bg-rose-100', 'border-rose-500', 'text-rose-900');
+                                fb.classList.add('bg-rose-50', 'text-rose-900');
+                                fb.innerHTML = `❌ <strong>Incorrecto.</strong> ${item.exp}`;
+                            }
+                        };
+                        grid.appendChild(btn);
+                    });
+
+                    card.appendChild(grid);
+                    card.appendChild(fb);
+                    container.appendChild(card);
+                });
+            });
+        }
+
+        /* ---------------------------------------------------------------------
+           EXAMEN FINAL GLOBAL (14 PREGUNTAS + PREGUNTAS DE DESARROLLO)
+           --------------------------------------------------------------------- */
+        const finalExamQuestions = [
+            {
+                topic: 'Tema 1 • Anclas ID',
+                q: '¿Qué ocurrirá si pulsas <a href="#contacto">Contacto</a> cuando la sección tiene <section id="Contacto"> (con C mayúscula)?',
+                options: ['Saltará igualmente sin problemas', 'No saltará porque los ID distinguen entre mayúsculas y minúsculas', 'Abrirá una pestaña nueva en blanco'],
+                correct: 1,
+                exp: 'El valor de href="#..." debe coincidir exactamente en mayúsculas y minúsculas con el id destino.'
+            },
+            {
+                topic: 'Tema 1 • Anclas ID',
+                q: '¿Qué propiedad CSS suaviza el movimiento al hacer clic en un enlace interno href="#section1"?',
+                options: ['scroll-behavior: smooth;', 'overflow-y: smooth;', 'transition: top 1s;'],
+                correct: 0,
+                exp: 'scroll-behavior: smooth; hace que el desplazamiento hacia el ancla sea animado.'
+            },
+            {
+                topic: 'Tema 2 • QueryString',
+                q: 'En "tienda.html?cat=libros&orden=precio", ¿qué carácter separa un parámetro de otro?',
+                options: ['?', '&', '#'],
+                correct: 1,
+                exp: 'El signo ? inicia la QueryString y el carácter & separa los pares clave=valor.'
+            },
+            {
+                topic: 'Tema 2 • URLSearchParams',
+                q: '¿Cómo comprobamos con URLSearchParams si existe el parámetro "token" en la URL?',
+                options: ['params.has("token")', 'params.exists("token")', 'params.find("token")'],
+                correct: 0,
+                exp: 'params.has("clave") devuelve true si el parámetro está presente y false si no.'
+            },
+            {
+                topic: 'Tema 3 • Asincronía',
+                q: '¿Qué afirma correctamente la diferencia entre código síncrono y asíncrono en JavaScript?',
+                options: [
+                    'El código síncrono se ejecuta línea a línea bloqueando; el asíncrono (como setTimeout) delega tareas futuras sin detener el resto del script.',
+                    'El código asíncrono siempre se ejecuta antes que el síncrono.',
+                    'No existe diferencia en los navegadores modernos.'
+                ],
+                correct: 0,
+                exp: 'La asincronía permite programar temporizadores o peticiones sin congelar la interfaz.'
+            },
+            {
+                topic: 'Tema 3 • Arrow Functions',
+                q: 'Dada la función flecha: const sumar = (a, b) => a + b; ¿qué devuelve sumar(4, 9)?',
+                options: ['undefined (porque falta la palabra return)', '13 (porque las arrow functions sin llaves tienen return implícito)', '"49"'],
+                correct: 1,
+                exp: 'Cuando una función flecha no lleva llaves {}, devuelve automáticamente el valor de su expresión.'
+            },
+            {
+                topic: 'Tema 3 • setTimeout',
+                q: 'Si programamos setTimeout(() => moveBall(ball), 300) y setTimeout(() => moveBall(ball), 500), ¿cuántos milisegundos pasan entre el primer movimiento y el segundo?',
+                options: ['800 ms', '300 ms', '200 ms'],
+                correct: 2,
+                exp: 'Ambos temporizadores empiezan en t=0; entre t=300ms y t=500ms transcurren 200ms.'
+            },
+            {
+                topic: 'Tema 4 • Stop Motion',
+                q: '¿En qué consiste la técnica histórica de animación Stop Motion?',
+                options: [
+                    'Fotografiar objetos reales moviéndolos ligeramente fotograma a fotograma para crear ilusión de movimiento.',
+                    'Dibujar gráficos 3D usando la GPU del ordenador.',
+                    'Acelerar vídeos grabados a cámara lenta.'
+                ],
+                correct: 0,
+                exp: 'El Stop Motion captura fotos individuales (fotogramas) que al reproducirse seguidas generan movimiento.'
+            },
+            {
+                topic: 'Tema 4 • CSS Animaciones',
+                q: '¿Qué propiedad CSS define el tiempo que tarda en completarse una animación @keyframes?',
+                options: ['animation-delay', 'animation-duration', 'animation-speed'],
+                correct: 1,
+                exp: 'animation-duration establece la duración total de un ciclo de la animación.'
+            },
+            {
+                topic: 'Tema 5 • Canvas 2D',
+                q: '¿Cuál de estas instrucciones traza un círculo completo de radio 25 en Canvas 2D?',
+                options: ['ctx.arc(100, 100, 25, 0, Math.PI * 2)', 'ctx.circle(100, 100, 25)', 'ctx.fillRect(100, 100, 25, 25)'],
+                correct: 0,
+                exp: 'ctx.arc con ángulo inicial 0 y final Math.PI * 2 (2π radianes) dibuja una circunferencia completa.'
+            },
+            {
+                topic: 'Tema 5 • Canvas 2D',
+                q: 'En una animación Canvas 2D, si una pelota golpea el borde superior (y - radio < 0), ¿cómo invertimos su rebote vertical?',
+                options: ['dy = -dy;', 'dx = 0;', 'y = canvas.height;'],
+                correct: 0,
+                exp: 'Al negar la velocidad vertical (dy = -dy), la pelota pasa de subir (negativo) a bajar (positivo).'
+            },
+            {
+                topic: 'Tema 6 • WebGL',
+                q: '¿Necesita el usuario instalar algún plugin externo para ejecutar aplicaciones WebGL hoy en día?',
+                options: [
+                    'Sí, debe instalar Adobe Flash o Java Applets.',
+                    'No, WebGL está integrado de forma nativa en los navegadores modernos.',
+                    'Sí, hay que descargar el plugin oficial de Khronos.'
+                ],
+                correct: 1,
+                exp: 'WebGL forma parte nativa de los navegadores modernos y usa directamente la GPU.'
+            },
+            {
+                topic: 'Tema 6 • Historia Plugins',
+                q: '¿Cuál de los siguientes fue un motivo clave para la desaparición de plugins como Flash o Silverlight?',
+                options: [
+                    'Problemas de seguridad, alto consumo de recursos e incompatibilidad con móviles.',
+                    'No permitían reproducir animaciones ni sonidos.',
+                    'Eran demasiado rápidos para los ordenadores antiguos.'
+                ],
+                correct: 0,
+                exp: 'Los fallos de seguridad, consumo de batería y falta de soporte en smartphones llevaron a reemplazarlos por estándares abiertos.'
+            },
+            {
+                topic: 'Tema 6 • Ecosistema 3D',
+                q: '¿Cuál es la función principal de Three.js?',
+                options: [
+                    'Sustituir a HTML5 en el diseño de formularios.',
+                    'Biblioteca JavaScript que simplifica la creación de gráficos 3D utilizando WebGL por debajo.',
+                    'Antiguo plugin de Microsoft lanzado en 2007.'
+                ],
+                correct: 1,
+                exp: 'Three.js facilita el desarrollo 3D en la web evitando programar directamente la compleja API de WebGL.'
+            }
+        ];
+
+        function renderFinalExam() {
+            const container = document.getElementById('final-quiz-container');
+            container.innerHTML = '';
+
+            finalExamQuestions.forEach((item, idx) => {
+                const block = document.createElement('div');
+                block.id = `fe-block-${idx}`;
+                block.className = 'bg-slate-800/75 border border-slate-700 rounded-2xl p-5 space-y-3';
+
+                block.innerHTML = `
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">${item.topic}</span>
+                        <span class="text-xs text-slate-400">Pregunta ${idx + 1} / ${finalExamQuestions.length}</span>
+                    </div>
+                    <p class="font-bold text-white text-sm sm:text-base">${idx + 1}. ${item.q}</p>
+                    <div class="space-y-2">
+                        ${item.options.map((opt, oIdx) => `
+                            <label class="flex items-center gap-3 p-3 rounded-xl border border-slate-700 bg-slate-900/60 hover:bg-slate-800 cursor-pointer transition text-xs sm:text-sm text-slate-200">
+                                <input type="radio" name="fe_q_${idx}" value="${oIdx}" class="w-4 h-4 accent-indigo-500">
+                                <span>${opt}</span>
+                            </label>
+                        `).join('')}
+                    </div>
+                    <div id="fe-exp-${idx}" class="hidden text-xs p-3 rounded-xl"></div>
+                `;
+                container.appendChild(block);
+            });
+        }
+
+        function gradeFinalExam() {
+            let score = 0;
+            finalExamQuestions.forEach((item, idx) => {
+                const sel = document.querySelector(`input[name="fe_q_${idx}"]:checked`);
+                const exp = document.getElementById(`fe-exp-${idx}`);
+                const block = document.getElementById(`fe-block-${idx}`);
+
+                exp.classList.remove('hidden', 'bg-emerald-950/90', 'border-emerald-500/40', 'text-emerald-200', 'bg-rose-950/90', 'border-rose-500/40', 'text-rose-200', 'bg-amber-950/90', 'border-amber-500/40', 'text-amber-200');
+                block.classList.remove('border-emerald-500/70', 'border-rose-500/70');
+
+                if (!sel) {
+                    exp.classList.add('bg-amber-950/90', 'border', 'border-amber-500/40', 'text-amber-200');
+                    exp.innerHTML = `⚠️ <strong>Sin contestar.</strong> Respuesta correcta: <em>"${item.options[item.correct]}"</em>. ${item.exp}`;
+                    return;
+                }
+
+                if (Number(sel.value) === item.correct) {
+                    score++;
+                    block.classList.add('border-emerald-500/70');
+                    exp.classList.add('bg-emerald-950/90', 'border', 'border-emerald-500/40', 'text-emerald-200');
+                    exp.innerHTML = `✅ <strong>¡Correcto!</strong> ${item.exp}`;
+                } else {
+                    block.classList.add('border-rose-500/70');
+                    exp.classList.add('bg-rose-950/90', 'border', 'border-rose-500/40', 'text-rose-200');
+                    exp.innerHTML = `❌ <strong>Incorrecto.</strong> La opción correcta era: <em>"${item.options[item.correct]}"</em>. ${item.exp}`;
+                }
+            });
+
+            const badge = document.getElementById('final-score-badge');
+            badge.classList.remove('hidden');
+            badge.textContent = `Nota: ${score} / ${finalExamQuestions.length}`;
+
+            const summary = document.getElementById('final-exam-summary');
+            summary.classList.remove('hidden', 'bg-emerald-950/80', 'border-emerald-500/40', 'text-emerald-200', 'bg-indigo-950/80', 'border-indigo-500/40', 'text-indigo-200');
+
+            if (score >= 11) {
+                summary.classList.add('bg-emerald-950/80', 'border-emerald-500/40', 'text-emerald-200');
+                summary.innerHTML = `🏆 <strong>¡Sobresaliente!</strong> Has acertado <strong>${score} de ${finalExamQuestions.length}</strong> preguntas. Dominas todos los temas del curso.`;
+            } else {
+                summary.classList.add('bg-indigo-950/80', 'border-indigo-500/40', 'text-indigo-200');
+                summary.innerHTML = `📘 Has conseguido <strong>${score} de ${finalExamQuestions.length}</strong> aciertos. Revisa las explicaciones detalladas arriba para reforzar los conceptos fallados.`;
+            }
+        }
+
+        function resetFinalExam() {
+            renderFinalExam();
+            document.getElementById('final-score-badge').classList.add('hidden');
+            document.getElementById('final-exam-summary').classList.add('hidden');
+        }
+
+        // Parte 2: Preguntas abiertas ("Explica con tus propias palabras")
+        const openDevelopmentQuestions = [
+            {
+                id: 'dev-q-a',
+                letter: 'a)',
+                q: '¿Qué diferencia hay entre animation-duration y animation-delay?',
+                model: '<strong>animation-duration</strong> establece el tiempo total que tarda en ejecutarse un ciclo completo de la animación desde el 0% hasta el 100% (por ejemplo, <code>2s</code>). En cambio, <strong>animation-delay</strong> define el tiempo de espera previo antes de que la animación comience a reproducirse por primera vez.',
+                points: ['duration = duración del movimiento/animación.', 'delay = tiempo de espera antes de empezar.']
+            },
+            {
+                id: 'dev-q-b',
+                letter: 'b)',
+                q: '¿Qué diferencia hay entre setTimeout() y setInterval()?',
+                model: '<strong>setTimeout()</strong> ejecuta una función <em>una sola vez</em> después de que transcurran los milisegundos indicados. Por el contrario, <strong>setInterval()</strong> ejecuta una función <em>de manera repetitiva y periódica</em> cada vez que pasa ese intervalo de tiempo, hasta que se detiene con <code>clearInterval()</code>.',
+                points: ['setTimeout() = ejecución única tras un retardo.', 'setInterval() = repetición cíclica cada X milisegundos.']
+            },
+            {
+                id: 'dev-q-c',
+                letter: 'c)',
+                q: '¿Por qué se usa WebGL hoy en día para animar páginas webs (en lugar de antiguos plugins como Flash) y qué papel juegan bibliotecas como Three.js?',
+                model: '<strong>WebGL</strong> permite renderizar gráficos 2D y 3D directamente en el navegador aprovechando la <strong>GPU (tarjeta gráfica)</strong> del dispositivo sin necesidad de instalar plugins externos como Flash, Java Applets o Silverlight (que desaparecieron por fallos de seguridad, alto consumo e incompatibilidad con móviles). Como programar WebGL puro es complejo al comunicarse a bajo nivel con la GPU, bibliotecas como <strong>Three.js</strong> facilitan el trabajo ofreciendo herramientas sencillas para crear escenas, cámaras, luces y objetos 3D.',
+                points: ['Usa la GPU de forma nativa sin plugins.', 'Reemplaza a Flash/Applets por seguridad, rendimiento y soporte móvil.', 'Three.js abstrae la complejidad de la API de bajo nivel de WebGL.']
+            },
+            {
+                id: 'dev-q-d',
+                letter: 'd)',
+                q: '¿Qué diferencia existe entre una función síncrona y una función asíncrona en JavaScript?',
+                model: 'Una <strong>función síncrona</strong> se ejecuta inmediatamente línea por línea en el hilo principal, bloqueando la siguiente instrucción hasta que termina. Una <strong>función asíncrona</strong> (como <code>setTimeout</code>) programa una tarea para ejecutarse más adelante sin detener el flujo del programa, permitiendo que JavaScript siga ejecutando otras instrucciones mientras tanto.',
+                points: ['Síncrona = ejecución secuencial inmediata que bloquea el hilo.', 'Asíncrona = ejecución diferida/en segundo plano sin bloquear el resto del código.']
+            }
+        ];
+
+        function renderOpenDevelopmentQuestions() {
+            const container = document.getElementById('open-questions-container');
+            container.innerHTML = '';
+
+            openDevelopmentQuestions.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'bg-slate-800/75 border border-slate-700 rounded-2xl p-5 space-y-3';
+                card.innerHTML = `
+                    <p class="font-bold text-white text-sm sm:text-base">
+                        <span class="text-indigo-400 mr-1">${item.letter}</span> ${item.q}
+                    </p>
+                    <textarea rows="3" placeholder="Redacta aquí tu explicación con tus propias palabras..." class="w-full px-3.5 py-2.5 text-sm bg-slate-900 border border-slate-700 rounded-xl text-slate-100 placeholder-slate-500 focus:ring-2 focus:ring-indigo-500 outline-none"></textarea>
+                    <div>
+                        <button onclick="toggleSolution('${item.id}')" class="px-4 py-2 rounded-xl bg-indigo-600/30 hover:bg-indigo-600/50 border border-indigo-400/40 text-indigo-200 text-xs font-bold transition">
+                            👁️ Mostrar respuesta modelo y puntos clave
+                        </button>
+                        <div id="${item.id}" class="hidden mt-3 p-4 rounded-xl bg-slate-900 border border-emerald-500/40 space-y-2">
+                            <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Respuesta Modelo:</span>
+                            <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">${item.model}</p>
+                            <div class="pt-1">
+                                <span class="text-xs font-semibold text-slate-400">Puntos clave a comprobar en tu respuesta:</span>
+                                <ul class="list-disc list-inside text-xs text-emerald-300 mt-1 space-y-0.5">
+                                    ${item.points.map(pt => `<li>${pt}</li>`).join('')}
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        /* ---------------------------------------------------------------------
+           INICIALIZACIÓN AL CARGAR LA VENTANA
+           --------------------------------------------------------------------- */
+        window.addEventListener('load', () => {
+            inspectUrlParams();
+            renderAllMiniQuizzes();
+            renderFinalExam();
+            renderOpenDevelopmentQuestions();
+            drawCanvas5_1();
+            resizeCanvas5_2();
+            animateCanvas5_2();
+            initWebGLDemo();
+            // Inicializar tarjeta por defecto del explorador WebGL
+            document.getElementById('t6-eco-card').innerHTML = `
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h4 class="font-bold text-slate-900 text-base">${ecoTechData.webgl.title}</h4>
+                    <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">${ecoTechData.webgl.badge}</span>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${ecoTechData.webgl.desc}</p>
+                <pre class="bg-slate-900 text-amber-300 p-3 rounded-lg text-xs overflow-x-auto"><code>${escapeHtml(ecoTechData.webgl.code)}</code></pre>
+            `;
+        });
+
+        window.addEventListener('resize', () => {
+            drawCanvas5_1();
+            resizeCanvas5_2();
+            const glCanvas = document.getElementById('t6-webgl-canvas');
+            if (glCanvas) {
+                const rect = glCanvas.parentElement.getBoundingClientRect();
+                glCanvas.width = rect.width || 500;
+                glCanvas.height = rect.height || 256;
+            }
+        });
+    </script>
+</body>
+</html>
