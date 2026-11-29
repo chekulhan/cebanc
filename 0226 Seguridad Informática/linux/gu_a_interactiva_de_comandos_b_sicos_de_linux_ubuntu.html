@@ -1,0 +1,2882 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guía Interactiva de Comandos Básicos de Linux (Ubuntu)</title>
+    <style>
+        /* ==========================================================================
+           VARIABLES Y CONFIGURACIÓN BASE (SISTEMA DE DISEÑO UBUNTU / SYSADMIN)
+           ========================================================================== */
+        :root {
+            --ubuntu-orange: #E95420;
+            --ubuntu-orange-hover: #d14413;
+            --ubuntu-aubergine: #77216F;
+            --ubuntu-dark-aubergine: #2C001E;
+            --bg-body: #F8FAFC;
+            --bg-card: #FFFFFF;
+            --bg-subtle: #F1F5F9;
+            --text-main: #0F172A;
+            --text-muted: #475569;
+            --border-color: #E2E8F0;
+            --term-bg: #1E1E2E;
+            --term-header: #181825;
+            --term-text: #CDD6F4;
+            --term-green: #A6E3A1;
+            --term-blue: #89B4FA;
+            --term-yellow: #F9E2AF;
+            --term-red: #F38BA8;
+            --term-purple: #CBA6F7;
+            --success: #16A34A;
+            --success-bg: #DCFCE7;
+            --error: #DC2626;
+            --error-bg: #FEE2E2;
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08);
+            --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+            --shadow-lg: 0 10px 25px rgba(15, 23, 42, 0.14);
+            --radius-md: 10px;
+            --radius-lg: 14px;
+            --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Fira Sans", "Droid Sans", "Helvetica Neue", sans-serif;
+            --font-mono: "Ubuntu Mono", "Fira Code", "Cascadia Code", Consolas, Monaco, "Courier New", monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            line-height: 1.65;
+            overflow-x: hidden;
+        }
+
+        /* ==========================================================================
+           NAVEGACIÓN SUPERIOR FIJA
+           ========================================================================== */
+        .navbar {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(44, 0, 30, 0.96);
+            backdrop-filter: blur(8px);
+            border-bottom: 2px solid var(--ubuntu-orange);
+            color: #FFFFFF;
+            padding: 0.75rem 1.25rem;
+            box-shadow: var(--shadow-md);
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            font-weight: 700;
+            font-size: 1.1rem;
+            text-decoration: none;
+            color: #FFFFFF;
+        }
+
+        .brand-badge {
+            background: var(--ubuntu-orange);
+            color: #fff;
+            padding: 0.2rem 0.55rem;
+            border-radius: 6px;
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+            font-weight: 700;
+        }
+
+        .nav-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.4rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: #E2E8F0;
+            text-decoration: none;
+            font-size: 0.88rem;
+            font-weight: 500;
+            padding: 0.45rem 0.8rem;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .nav-links a:hover,
+        .nav-links a:focus {
+            background: rgba(233, 84, 32, 0.22);
+            color: #FFFFFF;
+        }
+
+        .nav-links a.nav-cta {
+            background: var(--ubuntu-orange);
+            color: #FFFFFF;
+            font-weight: 600;
+        }
+
+        .nav-links a.nav-cta:hover {
+            background: var(--ubuntu-orange-hover);
+        }
+
+        /* ==========================================================================
+           HERO / PORTADA
+           ========================================================================== */
+        .hero {
+            background: linear-gradient(135deg, var(--ubuntu-dark-aubergine) 0%, var(--ubuntu-aubergine) 60%, #9E3342 100%);
+            color: #FFFFFF;
+            padding: 3.5rem 1.25rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .hero-inner {
+            max-width: 1100px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1.3fr 1fr;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .hero-tag {
+            display: inline-block;
+            background: rgba(233, 84, 32, 0.25);
+            border: 1px solid var(--ubuntu-orange);
+            color: #FFD8CC;
+            font-size: 0.82rem;
+            font-weight: 600;
+            padding: 0.3rem 0.75rem;
+            border-radius: 999px;
+            margin-bottom: 1rem;
+        }
+
+        .hero h1 {
+            font-size: clamp(1.85rem, 3.5vw, 2.75rem);
+            line-height: 1.2;
+            margin-bottom: 1rem;
+            font-weight: 800;
+        }
+
+        .hero p {
+            color: #F1E8EE;
+            font-size: 1.05rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .hero-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.25rem;
+            border-radius: var(--radius-md);
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            border: none;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        .btn-primary {
+            background: var(--ubuntu-orange);
+            color: #FFFFFF;
+            box-shadow: 0 4px 14px rgba(233, 84, 32, 0.35);
+        }
+
+        .btn-primary:hover {
+            background: var(--ubuntu-orange-hover);
+            transform: translateY(-1px);
+        }
+
+        .btn-outline-light {
+            background: rgba(255, 255, 255, 0.1);
+            color: #FFFFFF;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .btn-outline-light:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-secondary {
+            background: var(--bg-subtle);
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background: #E2E8F0;
+        }
+
+        .hero-terminal-preview {
+            background: var(--term-bg);
+            border-radius: var(--radius-lg);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            box-shadow: var(--shadow-lg);
+            overflow: hidden;
+            font-family: var(--font-mono);
+            font-size: 0.88rem;
+        }
+
+        .term-topbar {
+            background: var(--term-header);
+            padding: 0.6rem 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .dot {
+            width: 11px;
+            height: 11px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+        .dot-red { background: #FF5F56; }
+        .dot-yellow { background: #FFBD2E; }
+        .dot-green { background: #27C93F; }
+
+        .term-title {
+            margin-left: 0.5rem;
+            color: #94A3B8;
+            font-size: 0.8rem;
+        }
+
+        .hero-term-body {
+            padding: 1.1rem;
+            color: var(--term-text);
+            line-height: 1.55;
+        }
+
+        /* ==========================================================================
+           CONTENEDORES Y SECCIONES GENERALES
+           ========================================================================== */
+        .container {
+            max-width: 1150px;
+            margin: 0 auto;
+            padding: 2.5rem 1.25rem;
+        }
+
+        .section-block {
+            margin-bottom: 4rem;
+            scroll-margin-top: 5rem;
+        }
+
+        .section-header {
+            margin-bottom: 1.75rem;
+            border-left: 5px solid var(--ubuntu-orange);
+            padding-left: 1rem;
+        }
+
+        .section-step {
+            text-transform: uppercase;
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            color: var(--ubuntu-orange);
+            display: block;
+            margin-bottom: 0.25rem;
+        }
+
+        .section-header h2 {
+            font-size: 1.75rem;
+            color: var(--text-main);
+            font-weight: 800;
+        }
+
+        .section-header p {
+            color: var(--text-muted);
+            margin-top: 0.35rem;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 1.25rem;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            box-shadow: var(--shadow-sm);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .card:hover {
+            box-shadow: var(--shadow-md);
+        }
+
+        .card h3 {
+            font-size: 1.2rem;
+            margin-bottom: 0.65rem;
+            color: var(--ubuntu-dark-aubergine);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .card p {
+            color: var(--text-muted);
+            font-size: 0.96rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .card p:last-child {
+            margin-bottom: 0;
+        }
+
+        .inline-code {
+            font-family: var(--font-mono);
+            background: #F1F5F9;
+            color: #C2410C;
+            padding: 0.15rem 0.4rem;
+            border-radius: 5px;
+            font-size: 0.88em;
+            border: 1px solid #E2E8F0;
+            font-weight: 600;
+        }
+
+        .callout {
+            background: #FFF7ED;
+            border-left: 4px solid var(--ubuntu-orange);
+            padding: 1rem 1.25rem;
+            border-radius: 0 var(--radius-md) var(--radius-md) 0;
+            margin-top: 1.25rem;
+            font-size: 0.94rem;
+        }
+
+        .callout-danger {
+            background: #FEF2F2;
+            border-left-color: var(--error);
+            color: #7F1D1D;
+        }
+
+        /* ==========================================================================
+           SECCIÓN 2: ÁRBOL INTERACTIVO DEL SISTEMA DE ARCHIVOS (FHS)
+           ========================================================================== */
+        .fhs-layout {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 1.5rem;
+            align-items: start;
+        }
+
+        .fhs-tree {
+            background: var(--term-bg);
+            color: var(--term-text);
+            padding: 1.25rem;
+            border-radius: var(--radius-lg);
+            font-family: var(--font-mono);
+            box-shadow: var(--shadow-md);
+        }
+
+        .fhs-tree-header {
+            font-size: 0.82rem;
+            color: #94A3B8;
+            margin-bottom: 0.85rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .dir-btn {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            text-align: left;
+            background: transparent;
+            border: 1px solid transparent;
+            color: var(--term-blue);
+            font-family: var(--font-mono);
+            font-size: 0.95rem;
+            padding: 0.55rem 0.75rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            margin-bottom: 0.25rem;
+        }
+
+        .dir-btn:hover {
+            background: rgba(255, 255, 255, 0.07);
+        }
+
+        .dir-btn.active {
+            background: rgba(233, 84, 32, 0.22);
+            border-color: var(--ubuntu-orange);
+            color: #FFFFFF;
+            font-weight: 700;
+        }
+
+        .dir-badge {
+            font-size: 0.75rem;
+            color: #94A3B8;
+        }
+
+        .fhs-detail-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 1.75rem;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .fhs-path-title {
+            font-family: var(--font-mono);
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--ubuntu-orange);
+            margin-bottom: 0.5rem;
+        }
+
+        .path-comparison {
+            margin-top: 1.5rem;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .path-box {
+            background: var(--bg-subtle);
+            padding: 1rem;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-color);
+        }
+
+        .path-box h4 {
+            font-size: 0.95rem;
+            margin-bottom: 0.4rem;
+            color: var(--text-main);
+        }
+
+        /* ==========================================================================
+           SECCIÓN 3: TARJETAS DE COMANDOS CON FILTRO Y BOTÓN COPIAR
+           ========================================================================== */
+        .filter-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .filter-btn {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+            padding: 0.5rem 1rem;
+            border-radius: 999px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .filter-btn:hover {
+            border-color: var(--ubuntu-orange);
+            color: var(--ubuntu-orange);
+        }
+
+        .filter-btn.active {
+            background: var(--ubuntu-orange);
+            border-color: var(--ubuntu-orange);
+            color: #FFFFFF;
+        }
+
+        .cmd-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+            gap: 1.25rem;
+        }
+
+        .cmd-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 1.35rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .cmd-card.hidden {
+            display: none;
+        }
+
+        .cmd-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.65rem;
+        }
+
+        .cmd-name {
+            font-family: var(--font-mono);
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: var(--ubuntu-dark-aubergine);
+        }
+
+        .cmd-cat-tag {
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            padding: 0.2rem 0.55rem;
+            border-radius: 6px;
+            background: var(--bg-subtle);
+            color: var(--text-muted);
+        }
+
+        .cmd-desc {
+            font-size: 0.93rem;
+            color: var(--text-muted);
+            margin-bottom: 0.85rem;
+        }
+
+        .cmd-flags {
+            list-style: none;
+            margin-bottom: 1rem;
+            font-size: 0.88rem;
+        }
+
+        .cmd-flags li {
+            padding: 0.25rem 0;
+            border-bottom: 1px dashed #E2E8F0;
+            color: var(--text-main);
+        }
+
+        .cmd-flags li:last-child {
+            border-bottom: none;
+        }
+
+        .code-snippet {
+            background: var(--term-bg);
+            color: var(--term-green);
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+            padding: 0.65rem 0.85rem;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            margin-top: auto;
+        }
+
+        .code-snippet code {
+            overflow-x: auto;
+            white-space: nowrap;
+        }
+
+        .copy-btn {
+            background: rgba(255, 255, 255, 0.12);
+            color: #FFFFFF;
+            border: none;
+            border-radius: 6px;
+            padding: 0.35rem 0.6rem;
+            font-size: 0.75rem;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: background 0.2s;
+        }
+
+        .copy-btn:hover {
+            background: var(--ubuntu-orange);
+        }
+
+        .nano-box {
+            margin-top: 1.75rem;
+            background: var(--bg-card);
+            border: 2px solid var(--ubuntu-aubergine);
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+        }
+
+        .nano-shortcuts {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 0.75rem;
+            margin-top: 1rem;
+        }
+
+        .shortcut-item {
+            background: var(--bg-subtle);
+            padding: 0.65rem 0.85rem;
+            border-radius: 8px;
+            font-size: 0.88rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        kbd {
+            background: #1E293B;
+            color: #FFFFFF;
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            padding: 0.2rem 0.45rem;
+            border-radius: 5px;
+            font-weight: 700;
+        }
+
+        /* ==========================================================================
+           SECCIÓN 4: CUESTIONARIO TEÓRICO (8 PREGUNTAS)
+           ========================================================================== */
+        .quiz-container {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 1.75rem;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .quiz-question {
+            padding: 1.25rem;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            margin-bottom: 1.25rem;
+            background: #FFFFFF;
+            transition: border-color 0.2s, background-color 0.2s;
+        }
+
+        .quiz-question.correct {
+            border-color: var(--success);
+            background: #F0FDF4;
+        }
+
+        .quiz-question.incorrect {
+            border-color: var(--error);
+            background: #FEF2F2;
+        }
+
+        .quiz-q-title {
+            font-weight: 700;
+            font-size: 1.02rem;
+            margin-bottom: 0.85rem;
+            color: var(--text-main);
+        }
+
+        .quiz-options {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .quiz-option-label {
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            padding: 0.6rem 0.85rem;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.94rem;
+            transition: background 0.15s;
+        }
+
+        .quiz-option-label:hover {
+            background: var(--bg-subtle);
+        }
+
+        .quiz-option-label input[type="radio"] {
+            accent-color: var(--ubuntu-orange);
+            width: 17px;
+            height: 17px;
+            cursor: pointer;
+        }
+
+        .quiz-feedback {
+            margin-top: 0.75rem;
+            font-size: 0.88rem;
+            font-weight: 600;
+            display: none;
+        }
+
+        .quiz-feedback.show {
+            display: block;
+        }
+
+        .quiz-footer {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-top: 1.5rem;
+            padding-top: 1.25rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .quiz-score-banner {
+            font-size: 1.1rem;
+            font-weight: 700;
+            padding: 0.6rem 1rem;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .quiz-score-banner.show {
+            display: inline-block;
+        }
+
+        /* ==========================================================================
+           SECCIÓN 5: LABORATORIO INTERACTIVO (TERMINAL UBUNTU + NANO + EJERCICIOS)
+           ========================================================================== */
+        .lab-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.35fr;
+            gap: 1.5rem;
+            align-items: start;
+        }
+
+        .exercises-panel {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 1.35rem;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.75rem;
+        }
+
+        .progress-bar-bg {
+            width: 100%;
+            height: 10px;
+            background: var(--bg-subtle);
+            border-radius: 999px;
+            overflow: hidden;
+            margin-bottom: 1.25rem;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--ubuntu-orange), var(--success));
+            transition: width 0.35s ease;
+        }
+
+        .exercise-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .exercise-item {
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 0.85rem;
+            background: #FFFFFF;
+            transition: all 0.2s ease;
+        }
+
+        .exercise-item.done {
+            border-color: var(--success);
+            background: #F0FDF4;
+        }
+
+        .ex-top {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.6rem;
+        }
+
+        .ex-check {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            border: 2px solid #CBD5E1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: 800;
+            flex-shrink: 0;
+            margin-top: 0.1rem;
+            color: transparent;
+        }
+
+        .exercise-item.done .ex-check {
+            background: var(--success);
+            border-color: var(--success);
+            color: #FFFFFF;
+        }
+
+        .ex-title {
+            font-weight: 700;
+            font-size: 0.93rem;
+            color: var(--text-main);
+        }
+
+        .ex-desc {
+            font-size: 0.86rem;
+            color: var(--text-muted);
+            margin-top: 0.25rem;
+        }
+
+        .hint-toggle {
+            background: none;
+            border: none;
+            color: var(--ubuntu-orange);
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 0.4rem;
+            text-decoration: underline;
+        }
+
+        .hint-text {
+            display: none;
+            margin-top: 0.35rem;
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            background: #FFF7ED;
+            padding: 0.4rem 0.6rem;
+            border-radius: 6px;
+            color: #9A3412;
+        }
+
+        .hint-text.show {
+            display: block;
+        }
+
+        /* TERMINAL SIMULADA */
+        .terminal-wrapper {
+            background: var(--term-bg);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-lg);
+            border: 1px solid #313244;
+            overflow: hidden;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            min-height: 540px;
+        }
+
+        .term-toolbar {
+            background: var(--term-header);
+            padding: 0.65rem 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid #313244;
+        }
+
+        .term-toolbar-left {
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+        }
+
+        .term-reset-btn {
+            background: rgba(255, 255, 255, 0.08);
+            color: #CBD5E1;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            padding: 0.3rem 0.65rem;
+            border-radius: 6px;
+            font-size: 0.78rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .term-reset-btn:hover {
+            background: var(--ubuntu-orange);
+            color: #FFFFFF;
+            border-color: var(--ubuntu-orange);
+        }
+
+        .terminal-output {
+            padding: 1rem;
+            font-family: var(--font-mono);
+            font-size: 0.9rem;
+            color: var(--term-text);
+            flex-grow: 1;
+            overflow-y: auto;
+            max-height: 440px;
+            white-space: pre-wrap;
+            word-break: break-word;
+            line-height: 1.5;
+        }
+
+        .term-line {
+            margin-bottom: 0.35rem;
+        }
+
+        .prompt-user {
+            color: var(--term-green);
+            font-weight: 700;
+        }
+
+        .prompt-path {
+            color: var(--term-blue);
+            font-weight: 700;
+        }
+
+        .out-dir {
+            color: var(--term-blue);
+            font-weight: 700;
+        }
+
+        .out-exec {
+            color: var(--term-green);
+            font-weight: 700;
+        }
+
+        .out-err {
+            color: var(--term-red);
+        }
+
+        .out-info {
+            color: var(--term-yellow);
+        }
+
+        .terminal-input-row {
+            display: flex;
+            align-items: center;
+            padding: 0.75rem 1rem;
+            background: #181825;
+            border-top: 1px solid #313244;
+            font-family: var(--font-mono);
+            font-size: 0.92rem;
+            gap: 0.4rem;
+        }
+
+        .terminal-input {
+            background: transparent;
+            border: none;
+            color: #FFFFFF;
+            font-family: var(--font-mono);
+            font-size: 0.92rem;
+            flex-grow: 1;
+            outline: none;
+            width: 100%;
+        }
+
+        .quick-cmds {
+            background: #11111B;
+            padding: 0.55rem 1rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.4rem;
+            border-top: 1px solid #313244;
+        }
+
+        .quick-cmd-chip {
+            background: #313244;
+            color: #CDD6F4;
+            border: none;
+            border-radius: 5px;
+            padding: 0.25rem 0.55rem;
+            font-family: var(--font-mono);
+            font-size: 0.76rem;
+            cursor: pointer;
+        }
+
+        .quick-cmd-chip:hover {
+            background: var(--ubuntu-orange);
+            color: #FFFFFF;
+        }
+
+        /* EDITOR SIMULADO GNU NANO DENTRO DEL TERMINAL */
+        .nano-overlay {
+            position: absolute;
+            inset: 0;
+            background: #11111B;
+            color: #F8FAFC;
+            font-family: var(--font-mono);
+            display: none;
+            flex-direction: column;
+            z-index: 20;
+        }
+
+        .nano-overlay.active {
+            display: flex;
+        }
+
+        .nano-header {
+            background: #E2E8F0;
+            color: #0F172A;
+            padding: 0.35rem 0.85rem;
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            font-weight: 700;
+        }
+
+        .nano-textarea {
+            flex-grow: 1;
+            background: #11111B;
+            color: #F8FAFC;
+            border: none;
+            padding: 0.85rem;
+            font-family: var(--font-mono);
+            font-size: 0.92rem;
+            resize: none;
+            outline: none;
+            line-height: 1.5;
+        }
+
+        .nano-status {
+            background: #E2E8F0;
+            color: #0F172A;
+            text-align: center;
+            font-size: 0.8rem;
+            font-weight: 700;
+            padding: 0.2rem;
+            min-height: 1.5rem;
+        }
+
+        .nano-footer {
+            background: #181825;
+            padding: 0.6rem 0.85rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid #313244;
+        }
+
+        .nano-btn {
+            background: var(--ubuntu-orange);
+            color: #FFFFFF;
+            border: none;
+            padding: 0.4rem 0.85rem;
+            border-radius: 6px;
+            font-family: var(--font-mono);
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .nano-btn.cancel {
+            background: #475569;
+        }
+
+        /* ==========================================================================
+           FOOTER Y NOTIFICACIÓN TOAST
+           ========================================================================== */
+        footer {
+            background: var(--ubuntu-dark-aubergine);
+            color: #CBD5E1;
+            text-align: center;
+            padding: 2rem 1.25rem;
+            font-size: 0.9rem;
+            margin-top: 3rem;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 1.25rem;
+            right: 1.25rem;
+            background: #0F172A;
+            color: #FFFFFF;
+            padding: 0.7rem 1.1rem;
+            border-radius: 8px;
+            border-left: 4px solid var(--ubuntu-orange);
+            box-shadow: var(--shadow-lg);
+            font-size: 0.88rem;
+            opacity: 0;
+            transform: translateY(15px);
+            pointer-events: none;
+            transition: all 0.25s ease;
+            z-index: 200;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* ==========================================================================
+           DISEÑO ADAPTATIVO (MÓVIL Y TABLET)
+           ========================================================================== */
+        @media (max-width: 900px) {
+            .hero-inner,
+            .fhs-layout,
+            .lab-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .path-comparison {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- NAVEGACIÓN SUPERIOR -->
+    <nav class="navbar" aria-label="Navegación principal">
+        <div class="nav-container">
+            <a href="#inicio" class="brand">
+                <span class="brand-badge">ubuntu:~$</span>
+                <span>Guía Linux para Principiantes</span>
+            </a>
+            <ul class="nav-links">
+                <li><a href="#historia">1. Historia</a></li>
+                <li><a href="#estructura">2. Sistema de Archivos</a></li>
+                <li><a href="#comandos">3. Comandos</a></li>
+                <li><a href="#cuestionario">4. Cuestionario</a></li>
+                <li><a href="#laboratorio" class="nav-cta">5. Terminal Práctica</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- PORTADA / HERO -->
+    <header id="inicio" class="hero">
+        <div class="hero-inner">
+            <div>
+                <span class="hero-tag">Edición Ubuntu LTS • Nivel Principiante</span>
+                <h1>Domina los Comandos Básicos de Linux desde Cero</h1>
+                <p>
+                    Aprende qué es Linux, cómo se organiza su sistema de archivos y domina las herramientas esenciales de línea de comandos que todo administrador de sistemas utiliza a diario en servidores Ubuntu.
+                </p>
+                <div class="hero-actions">
+                    <a href="#laboratorio" class="btn btn-primary">Abrir Terminal Interactiva</a>
+                    <a href="#historia" class="btn btn-outline-light">Comenzar Lectura</a>
+                </div>
+            </div>
+            <div class="hero-terminal-preview" aria-hidden="true">
+                <div class="term-topbar">
+                    <span class="dot dot-red"></span>
+                    <span class="dot dot-yellow"></span>
+                    <span class="dot dot-green"></span>
+                    <span class="term-title">ubuntu@servidor-web: ~</span>
+                </div>
+                <div class="hero-term-body">
+                    <div><span class="prompt-user">ubuntu@servidor</span>:<span class="prompt-path">~</span>$ pwd</div>
+                    <div>/home/ubuntu</div>
+                    <div style="margin-top: 0.4rem;"><span class="prompt-user">ubuntu@servidor</span>:<span class="prompt-path">~</span>$ ls -lh</div>
+                    <div>drwxr-xr-x 2 ubuntu ubuntu 4.0K nov 29 10:00 <span class="out-dir">proyectos</span></div>
+                    <div>-rw-r--r-- 1 ubuntu ubuntu  420 nov 29 10:02 notas_admin.txt</div>
+                    <div style="margin-top: 0.4rem;"><span class="prompt-user">ubuntu@servidor</span>:<span class="prompt-path">~</span>$ tail -n 2 /var/log/syslog</div>
+                    <div class="out-info">Nov 29 10:03:11 servidor systemd[1]: Started Nginx Server.</div>
+                    <div class="out-info">Nov 29 10:04:00 servidor CRON[1420]: Sistema saludable.</div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+
+        <!-- ======================================================================
+             SECCIÓN 1: INTRODUCCIÓN E HISTORIA DE LINUX Y UBUNTU
+             ====================================================================== -->
+        <section id="historia" class="section-block">
+            <div class="section-header">
+                <span class="section-step">Módulo 01 • Fundamentos</span>
+                <h2>Introducción e Historia de Linux y Ubuntu</h2>
+                <p>De un proyecto universitario en 1991 al motor principal de los servidores en la nube.</p>
+            </div>
+
+            <div class="grid-3">
+                <article class="card">
+                    <h3>🐧 ¿Qué es Linux y cómo nació?</h3>
+                    <p>
+                        En <strong>1991</strong>, un estudiante finlandés llamado <strong>Linus Torvalds</strong> comenzó a desarrollar un núcleo (<em>kernel</em>) de sistema operativo gratuito como pasatiempo, inspirado en MINIX y UNIX.
+                    </p>
+                    <p>
+                        Al combinarse con las herramientas libres del proyecto <strong>GNU</strong> (iniciado por Richard Stallman en 1983), nació el ecosistema <strong>GNU/Linux</strong>: un sistema operativo libre, de código abierto (<em>Open Source</em>), estable y seguro donde cualquier persona puede estudiar, modificar y distribuir el código.
+                    </p>
+                </article>
+
+                <article class="card">
+                    <h3>🟠 ¿Qué es Ubuntu?</h3>
+                    <p>
+                        Como Linux es solo el núcleo, distintas organizaciones empaquetan el kernel junto con programas y gestores de paquetes formando <strong>distribuciones</strong> (distros).
+                    </p>
+                    <p>
+                        <strong>Ubuntu</strong> fue lanzada en <strong>2004</strong> por la empresa <strong>Canonical</strong> (fundada por Mark Shuttleworth), basándose en la robusta distribución <em>Debian</em>. Sus versiones <strong>LTS</strong> (<em>Long Term Support</em>) reciben soporte técnico y actualizaciones de seguridad durante 5 años, convirtiéndolo en el estándar de facto en servidores cloud y administración de sistemas.
+                    </p>
+                </article>
+
+                <article class="card">
+                    <h3>💻 La Terminal y el Shell (Bash)</h3>
+                    <p>
+                        En administración de sistemas, la mayoría de servidores no tienen interfaz gráfica para ahorrar memoria y aumentar la seguridad. Todo se gestiona mediante la <strong>Terminal</strong>.
+                    </p>
+                    <p>
+                        Dentro de la terminal se ejecuta un intérprete de comandos llamado <strong>Shell</strong>; en Ubuntu el predeterminado es <strong>Bash</strong> (<em>Bourne Again SHell</em>). Bash traduce las órdenes que escribes en instrucciones directas para el sistema operativo.
+                    </p>
+                </article>
+            </div>
+
+            <div class="callout">
+                <strong>💡 Regla de oro en Linux:</strong> Linux distingue estrictamente entre <strong>mayúsculas y minúsculas</strong> (<em>case-sensitive</em>). Para el sistema, <span class="inline-code">Informe.txt</span>, <span class="inline-code">informe.txt</span> e <span class="inline-code">INFORME.TXT</span> son tres archivos completamente diferentes.
+            </div>
+        </section>
+
+        <!-- ======================================================================
+             SECCIÓN 2: ESTRUCTURA DEL SISTEMA DE ARCHIVOS (FHS)
+             ====================================================================== -->
+        <section id="estructura" class="section-block">
+            <div class="section-header">
+                <span class="section-step">Módulo 02 • Jerarquía de Directorios</span>
+                <h2>Estructura del Sistema de Archivos de Linux</h2>
+                <p>En Linux no existen letras de unidad como <code>C:\</code> o <code>D:\</code>. Todo cuelga de un único directorio raíz.</p>
+            </div>
+
+            <div class="fhs-layout">
+                <!-- Selector interactivo del árbol -->
+                <div class="fhs-tree" role="region" aria-label="Explorador de directorios estándar de Linux">
+                    <div class="fhs-tree-header">Haz clic en un directorio para inspeccionar su función:</div>
+                    <button type="button" class="dir-btn active" data-dir="/">
+                        <span>📁 /</span>
+                        <span class="dir-badge">Directorio Raíz</span>
+                    </button>
+                    <button type="button" class="dir-btn" data-dir="/home">
+                        <span>├── 📁 /home</span>
+                        <span class="dir-badge">Usuarios</span>
+                    </button>
+                    <button type="button" class="dir-btn" data-dir="/etc">
+                        <span>├── 📁 /etc</span>
+                        <span class="dir-badge">Configuración</span>
+                    </button>
+                    <button type="button" class="dir-btn" data-dir="/var">
+                        <span>├── 📁 /var</span>
+                        <span class="dir-badge">Logs y datos</span>
+                    </button>
+                    <button type="button" class="dir-btn" data-dir="/bin">
+                        <span>├── 📁 /bin y /usr/bin</span>
+                        <span class="dir-badge">Comandos</span>
+                    </button>
+                    <button type="button" class="dir-btn" data-dir="/tmp">
+                        <span>├── 📁 /tmp</span>
+                        <span class="dir-badge">Temporales</span>
+                    </button>
+                    <button type="button" class="dir-btn" data-dir="/root">
+                        <span>└── 📁 /root</span>
+                        <span class="dir-badge">Superusuario</span>
+                    </button>
+                </div>
+
+                <!-- Panel descriptivo del directorio seleccionado -->
+                <div class="fhs-detail-card">
+                    <div id="fhs-path" class="fhs-path-title">/ (Directorio Raíz)</div>
+                    <p id="fhs-desc">
+                        Es el punto de partida absoluto de todo el sistema de archivos en Linux, organizado como un árbol invertido. Todos los discos, carpetas y dispositivos parten desde esta barra inclinada.
+                    </p>
+                    <div style="margin-top: 0.75rem; font-size: 0.9rem;">
+                        <strong>Ejemplo típico:</strong> <span id="fhs-example" class="inline-code">cd /</span>
+                    </div>
+
+                    <div class="path-comparison">
+                        <div class="path-box">
+                            <h4>📍 Rutas Absolutas</h4>
+                            <p style="font-size: 0.88rem; color: var(--text-muted);">
+                                Siempre comienzan por la raíz <span class="inline-code">/</span> e indican la ubicación exacta sin importar dónde te encuentres.<br>
+                                Ejemplo: <span class="inline-code">/home/ubuntu/proyectos</span>
+                            </p>
+                        </div>
+                        <div class="path-box">
+                            <h4>🧭 Rutas Relativas</h4>
+                            <p style="font-size: 0.88rem; color: var(--text-muted);">
+                                Parten desde tu directorio actual. Usan <span class="inline-code">.</span> (carpeta actual), <span class="inline-code">..</span> (carpeta padre) y <span class="inline-code">~</span> (tu carpeta personal).<br>
+                                Ejemplo: <span class="inline-code">../documentos</span>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================================
+             SECCIÓN 3: COMANDOS BÁSICOS PARA ADMINISTRADORES
+             ====================================================================== -->
+        <section id="comandos" class="section-block">
+            <div class="section-header">
+                <span class="section-step">Módulo 03 • Referencia Práctica</span>
+                <h2>Comandos Esenciales de Administración</h2>
+                <p>Filtra por categoría y copia los ejemplos para probarlos en la terminal.</p>
+            </div>
+
+            <!-- Filtros por categoría -->
+            <div class="filter-bar" role="tablist" aria-label="Filtrar comandos por categoría">
+                <button type="button" class="filter-btn active" data-filter="all">Todos los comandos</button>
+                <button type="button" class="filter-btn" data-filter="nav">Navegación y Listado</button>
+                <button type="button" class="filter-btn" data-filter="files">Archivos y Carpetas</button>
+                <button type="button" class="filter-btn" data-filter="view">Lectura y Búsqueda</button>
+                <button type="button" class="filter-btn" data-filter="sys">Sistema y Ayuda</button>
+            </div>
+
+            <div class="cmd-grid">
+                <!-- pwd -->
+                <div class="cmd-card" data-category="nav">
+                    <div>
+                        <div class="cmd-top">
+                            <span class="cmd-name">pwd</span>
+                            <span class="cmd-cat-tag">Navegación</span>
+                        </div>
+                        <p class="cmd-desc"><em>Print Working Directory</em>. Muestra la ruta absoluta del directorio en el que te encuentras actualmente.</p>
+                    </div>
+                    <div class="code-snippet">
+                        <code>pwd</code>
+                        <button type="button" class="copy-btn" data-copy="pwd">Copiar</button>
+                    </div>
+                </div>
+
+                <!-- cd -->
+                <div class="cmd-card" data-category="nav">
+                    <div>
+                        <div class="cmd-top">
+                            <span class="cmd-name">cd</span>
+                            <span class="cmd-cat-tag">Navegación</span>
+                        </div>
+                        <p class="cmd-desc"><em>Change Directory</em>. Permite moverte entre directorios del sistema.</p>
+                        <ul class="cmd-flags">
+                            <li><span class="inline-code">cd /</span> — Ir al directorio raíz del sistema.</li>
+                            <li><span class="inline-code">cd ..</span> — Subir un nivel hacia el directorio padre.</li>
+                            <li><span class="inline-code">cd ~</span> o <span class="inline-code">cd</span> — Volver a tu carpeta personal.</li>
+                            <li><span class="inline-code">cd -</span> — Regresar al directorio anterior donde estabas.</li>
+                        </ul>
+                    </div>
+                    <div class="code-snippet">
+                        <code>cd /var/log</code>
+                        <button type="button" class="copy-btn" data-copy="cd /var/log">Copiar</button>
+                    </div>
+                </div>
+
+                <!-- ls -->
+                <div class="cmd-card" data-category="nav">
+                    <div>
+                        <div class="cmd-top">
+                            <span class="cmd-name">ls</span>
+                            <span class="cmd-cat-tag">Listado</span>
+                        </div>
+                        <p class="cmd-desc"><em>List</em>. Muestra los archivos y subdirectorios contenidos en una carpeta.</p>
+                        <ul class="cmd-flags">
+                            <li><span class="inline-code">ls -l</span> — Formato largo (permisos, propietario, tamaño y fecha).</li>
+                            <li><span class="inline-code">ls -a</span> — Muestra archivos ocultos (los que empiezan por <span class="inline-code">.</span>).</li>
+                            <li><span class="inline-code">ls -la</span> — Combina formato detallado + archivos ocultos.</li>
+                            <li><span class="inline-code">ls -lh</span> — Tamaños legibles para humanos (KB, MB, GB).</li>
+                            <li><span class="inline-code">ls -t</span> — Ordena por fecha de modificación más reciente.</li>
+                        </ul>
+                    </div>
+                    <div class="code-snippet">
+                        <code>ls -lah</code>
+                        <button type="button" class="copy-btn" data-copy="ls -lah">Copiar</button>
+                    </div>
+                </div>
+
+                <!-- mkdir -->
+                <div class="cmd-card" data-category="files">
+                    <div>
+                        <div class="cmd-top">
+                            <span class="cmd-name">mkdir</span>
+                            <span class="cmd-cat-tag">Directorios</span>
+                        </div>
+                        <p class="cmd-desc"><em>Make Directory</em>. Crea uno o varios directorios nuevos.</p>
+                        <ul class="cmd-flags">
+                            <li><span class="inline-code">mkdir -p ruta/anidada</span> — Crea toda la jerarquía de carpetas padres si no existen.</li>
+                        </ul>
+                    </div>
+                    <div class="code-snippet">
+                        <code>mkdir -p proyectos/servidor/logs</code>
+                        <button type="button" class="copy-btn" data-copy="mkdir -p proyectos/servidor/logs">Copiar</button>
+                    </div>
+                </div>
+
+                <!-- touch -->
+                <div class="cmd-card" data-category="files">
+                    <div>
+                        <div class="cmd-top">
+                            <span class="cmd-name">touch</span>
+                            <span class="cmd-cat-tag">Archivos</span>
+                        </div>
+                        <p class="cmd-desc">Crea un archivo vacío rápidamente o actualiza la fecha y hora de modificación de un archivo existente.</p>
+                    </div>
+                    <div class="code-snippet">
+                        <code>touch notas.txt</code>
+                        <button type="button" class="copy-btn" data-copy="touch notas.txt">Copiar</button>
+                    </div>
+                </div>
+
+                <!-- cp -->
+                <div class="cmd-card" data-category="files">
+                    <div>
+                        <div class="cmd-top">
+                            <span class="cmd-name">cp</span>
+                            <span class="cmd-cat-tag">Archivos</span>
+                        </div>
+                        <p class="cmd-desc"><em>Copy</em>. Copia archivos o directorios de un origen a un destino.</p>
+                        <ul class="cmd-flags">
+                            <li><span class="inline-code">cp -r origen destino</span> — Copia recursiva (obligatoria para copiar carpetas con su contenido).</li>
+                        </ul>
+                    </div>
+                    <div class="code-snippet">
+                        <code>cp notas.txt notas_respaldo.txt</code>
+                        <button type="button" class="copy-btn" data-copy="cp notas.txt notas_respaldo.txt">Copiar</button>
+                    </div>
+                </div>
+
+                <!-- mv -->
+                <div class="cmd-card" data-category="files">
+                    <div>
+                        <div class="cmd-top">
+                            <span class="cmd-name">mv</span>
+                            <span class="cmd-cat-tag">Archivos</span>
+                        </div>
+                        <p class="cmd-desc"><em>Move</em>. Sirve tanto para <strong>mover</strong> archivos/carpetas a otra ruta como para <strong>renombrarlos</strong> en el mismo lugar.</p>
+                    </div>
+                    <div class="code-snippet">
+                        <code>mv viejo.txt nuevo.txt</code>
+                        <button type="button" class="copy-btn" data-copy="mv viejo.txt nuevo.txt">Copiar</button>
+                    </div>
+                </div>
+
+                <!-- rm y rmdir -->
+                <div class="cmd-card" data-category="files">
+                    <div>
+                        <div class="cmd-top">
+                            <span class="cmd-name">rm / rmdir</span>
+                            <span class="cmd-cat-tag">Eliminación</span>
+                        </div>
+                        <p class="cmd-desc">Elimina archivos o directorios de forma permanente (en terminal no existe papelera de reciclaje).</p>
+                        <ul class="cmd-flags">
+                            <li><span class="inline-code">rmdir carpeta</span> — Elimina únicamente carpetas vacías.</li>
+                            <li><span class="inline-code">rm -i archivo</span> — Pide confirmación antes de borrar.</li>
+                            <li><span class="inline-code">rm -r carpeta</span> — Borra un directorio y todo su contenido recursivamente.</li>
+                        </ul>
+                    </div>
+                    <div class="code-snippet">
+                        <code>rm -i archivo_obsoleto.txt</code>
+                        <button type="button" class="copy-btn" data-copy="rm -i archivo_obsoleto.txt">Copiar</button>
+                    </div>
+                </div>
+
+                <!-- cat -->
+                <div class="cmd-card" data-category="view">
+                    <div>
+                        <div class="cmd-top">
+                            <span class="cmd-name">cat</span>
+                            <span class="cmd-cat-tag">Visualización</span>
+                        </div>
+                        <p class="cmd-desc"><em>Concatenate</em>. Imprime el contenido completo de un archivo de texto directamente en pantalla. Ideal para archivos cortos.</p>
+                        <ul class="cmd-flags">
+                            <li><span class="inline-code">cat -n archivo</span> — Muestra el contenido numerando cada línea.</li>
+                        </ul>
+                    </div>
+                    <div class="code-snippet">
+                        <code>cat /etc/hostname</code>
+                        <button type="button" class="copy-btn" data-copy="cat /etc/hostname">Copiar</button>
+                    </div>
+                </div>
+
+                <!-- head y tail -->
+                <div class="cmd-card" data-category="view">
+                    <div>
+                        <div class="cmd-top">
+                            <span class="cmd-name">head / tail</span>
+                            <span class="cmd-cat-tag">Visualización</span>
+                        </div>
+                        <p class="cmd-desc">Muestran respectivamente las primeras 10 líneas (<span class="inline-code">head</span>) o las últimas 10 líneas (<span class="inline-code">tail</span>) de un archivo.</p>
+                        <ul class="cmd-flags">
+                            <li><span class="inline-code">head -n 5 archivo</span> — Muestra solo las primeras 5 líneas.</li>
+                            <li><span class="inline-code">tail -n 5 archivo</span> — Muestra solo las últimas 5 líneas.</li>
+                            <li><span class="inline-code">tail -f /var/log/syslog</span> — Monitoriza un log en tiempo real mientras crece.</li>
+                        </ul>
+                    </div>
+                    <div class="code-snippet">
+                        <code>tail -n 3 /var/log/syslog</code>
+                        <button type="button" class="copy-btn" data-copy="tail -n 3 /var/log/syslog">Copiar</button>
+                    </div>
+                </div>
+
+                <!-- less -->
+                <div class="cmd-card" data-category="view">
+                    <div>
+                        <div class="cmd-top">
+                            <span class="cmd-name">less</span>
+                            <span class="cmd-cat-tag">Visualización</span>
+                        </div>
+                        <p class="cmd-desc">Paginador interactivo para leer archivos muy extensos página por página sin saturar la pantalla. Se sale pulsando la tecla <kbd>q</kbd>.</p>
+                    </div>
+                    <div class="code-snippet">
+                        <code>less /var/log/syslog</code>
+                        <button type="button" class="copy-btn" data-copy="less /var/log/syslog">Copiar</button>
+                    </div>
+                </div>
+
+                <!-- grep y find -->
+                <div class="cmd-card" data-category="view">
+                    <div>
+                        <div class="cmd-top">
+                            <span class="cmd-name">grep / find</span>
+                            <span class="cmd-cat-tag">Búsqueda</span>
+                        </div>
+                        <p class="cmd-desc">Herramientas imprescindibles para localizar información rápidamente.</p>
+                        <ul class="cmd-flags">
+                            <li><span class="inline-code">grep -i "error" log.txt</span> — Busca texto dentro de archivos ignorando mayúsculas.</li>
+                            <li><span class="inline-code">find /home -name "*.txt"</span> — Busca archivos por nombre dentro de una ruta.</li>
+                        </ul>
+                    </div>
+                    <div class="code-snippet">
+                        <code>grep -i "error" /var/log/syslog</code>
+                        <button type="button" class="copy-btn" data-copy="grep -i &quot;error&quot; /var/log/syslog">Copiar</button>
+                    </div>
+                </div>
+
+                <!-- man, history, clear -->
+                <div class="cmd-card" data-category="sys">
+                    <div>
+                        <div class="cmd-top">
+                            <span class="cmd-name">man / history / clear</span>
+                            <span class="cmd-cat-tag">Utilidades</span>
+                        </div>
+                        <p class="cmd-desc">Comandos auxiliares esenciales durante una sesión de trabajo.</p>
+                        <ul class="cmd-flags">
+                            <li><span class="inline-code">man ls</span> — Abre el manual oficial detallado de cualquier comando.</li>
+                            <li><span class="inline-code">history</span> — Lista los últimos comandos ejecutados.</li>
+                            <li><span class="inline-code">clear</span> — Limpia la pantalla de la terminal (atajo: <kbd>Ctrl</kbd>+<kbd>L</kbd>).</li>
+                        </ul>
+                    </div>
+                    <div class="code-snippet">
+                        <code>man grep</code>
+                        <button type="button" class="copy-btn" data-copy="man grep">Copiar</button>
+                    </div>
+                </div>
+
+                <!-- df y uname -->
+                <div class="cmd-card" data-category="sys">
+                    <div>
+                        <div class="cmd-top">
+                            <span class="cmd-name">df -h / uname -a</span>
+                            <span class="cmd-cat-tag">Diagnóstico</span>
+                        </div>
+                        <p class="cmd-desc">Comandos rápidos para comprobar el estado básico del servidor Ubuntu.</p>
+                        <ul class="cmd-flags">
+                            <li><span class="inline-code">df -h</span> — Muestra el espacio libre y usado en los discos en formato legible.</li>
+                            <li><span class="inline-code">uname -a</span> — Muestra información del kernel Linux y arquitectura del sistema.</li>
+                        </ul>
+                    </div>
+                    <div class="code-snippet">
+                        <code>df -h</code>
+                        <button type="button" class="copy-btn" data-copy="df -h">Copiar</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bloque dedicado a NANO -->
+            <div class="nano-box">
+                <h3 style="color: var(--ubuntu-dark-aubergine); margin-bottom: 0.4rem;">📝 Edición de Archivos en Terminal con GNU nano</h3>
+                <p style="font-size: 0.95rem; color: var(--text-muted);">
+                    <strong>nano</strong> es el editor de texto en consola más amigable para principiantes y viene preinstalado en Ubuntu. Para abrir un archivo existente o crear uno nuevo, escribe <span class="inline-code">nano nombre_archivo.txt</span>. En la parte inferior verás una barra de ayuda donde el símbolo <span class="inline-code">^</span> representa la tecla <kbd>Ctrl</kbd>.
+                </p>
+                <div class="nano-shortcuts">
+                    <div class="shortcut-item"><kbd>Ctrl</kbd> + <kbd>O</kbd> <span>Guardar cambios (<em>Write Out</em>)</span></div>
+                    <div class="shortcut-item"><kbd>Enter</kbd> <span>Confirmar el nombre del archivo</span></div>
+                    <div class="shortcut-item"><kbd>Ctrl</kbd> + <kbd>X</kbd> <span>Salir del editor nano</span></div>
+                    <div class="shortcut-item"><kbd>Ctrl</kbd> + <kbd>W</kbd> <span>Buscar texto dentro del archivo</span></div>
+                </div>
+            </div>
+
+            <div class="callout callout-danger">
+                <strong>⚠️ Precaución administrativa:</strong> Nunca ejecutes <span class="inline-code">rm -rf /</span> ni borres carpetas sin verificar antes tu ubicación con <span class="inline-code">pwd</span>. En Linux, el comando <span class="inline-code">rm</span> no envía los archivos a ninguna papelera; los elimina inmediatamente.
+            </div>
+        </section>
+
+        <!-- ======================================================================
+             SECCIÓN 4: CUESTIONARIO TEÓRICO (8 PREGUNTAS)
+             ====================================================================== -->
+        <section id="cuestionario" class="section-block">
+            <div class="section-header">
+                <span class="section-step">Módulo 04 • Autoevaluación</span>
+                <h2>Cuestionario Teórico (8 Preguntas)</h2>
+                <p>Pon a prueba lo aprendido en la guía. Selecciona una respuesta para cada pregunta y verifica tu puntuación.</p>
+            </div>
+
+            <div class="quiz-container" id="quiz-form">
+                <!-- Las 8 preguntas se renderizan dinámicamente desde JavaScript -->
+                <div id="quiz-questions-list"></div>
+
+                <div class="quiz-footer">
+                    <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+                        <button type="button" id="btn-verify-quiz" class="btn btn-primary">Verificar Respuestas</button>
+                        <button type="button" id="btn-reset-quiz" class="btn btn-secondary">Reiniciar Cuestionario</button>
+                    </div>
+                    <div id="quiz-score" class="quiz-score-banner" role="status" aria-live="polite"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================================
+             SECCIÓN 5: LABORATORIO INTERACTIVO (TERMINAL UBUNTU SIMULADA)
+             ====================================================================== -->
+        <section id="laboratorio" class="section-block">
+            <div class="section-header">
+                <span class="section-step">Módulo 05 • Práctica Guiada</span>
+                <h2>Laboratorio Interactivo: Terminal Ubuntu</h2>
+                <p>Completa los 7 ejercicios prácticos escribiendo comandos reales en esta terminal simulada con sistema de archivos en memoria.</p>
+            </div>
+
+            <div class="lab-grid">
+                <!-- Panel de Ejercicios Guiados -->
+                <aside class="exercises-panel">
+                    <div class="progress-header">
+                        <strong style="font-size: 0.95rem;">Progreso de Ejercicios</strong>
+                        <span id="ex-counter" style="font-weight: 700; color: var(--ubuntu-orange); font-size: 0.92rem;">0 / 7 completados</span>
+                    </div>
+                    <div class="progress-bar-bg">
+                        <div id="ex-progress-fill" class="progress-bar-fill"></div>
+                    </div>
+
+                    <div class="exercise-list" id="exercise-list">
+                        <!-- Ejercicio 1 -->
+                        <div class="exercise-item" id="ex-1">
+                            <div class="ex-top">
+                                <div class="ex-check">✓</div>
+                                <div>
+                                    <div class="ex-title">1. Ubicación y archivos ocultos</div>
+                                    <div class="ex-desc">Comprueba tu directorio actual con <span class="inline-code">pwd</span> y lista todos los archivos incluidos los ocultos usando <span class="inline-code">ls -la</span>.</div>
+                                    <button type="button" class="hint-toggle" data-hint="hint-1">Ver pista</button>
+                                    <div class="hint-text" id="hint-1">Escribe: pwd (pulsa Enter) y luego: ls -la</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Ejercicio 2 -->
+                        <div class="exercise-item" id="ex-2">
+                            <div class="ex-top">
+                                <div class="ex-check">✓</div>
+                                <div>
+                                    <div class="ex-title">2. Explorar la raíz y regresar a casa</div>
+                                    <div class="ex-desc">Navega al directorio raíz (<span class="inline-code">cd /</span>), lista su contenido (<span class="inline-code">ls</span>) y regresa a tu carpeta personal (<span class="inline-code">cd ~</span>).</div>
+                                    <button type="button" class="hint-toggle" data-hint="hint-2">Ver pista</button>
+                                    <div class="hint-text" id="hint-2">Ejecuta en orden: cd / → ls → cd ~</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Ejercicio 3 -->
+                        <div class="exercise-item" id="ex-3">
+                            <div class="ex-top">
+                                <div class="ex-check">✓</div>
+                                <div>
+                                    <div class="ex-title">3. Crear jerarquía de directorios</div>
+                                    <div class="ex-desc">Desde tu carpeta personal, crea la estructura <span class="inline-code">proyectos/servidor</span> y entra dentro de ella.</div>
+                                    <button type="button" class="hint-toggle" data-hint="hint-3">Ver pista</button>
+                                    <div class="hint-text" id="hint-3">Ejecuta: mkdir -p proyectos/servidor && cd proyectos/servidor</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Ejercicio 4 -->
+                        <div class="exercise-item" id="ex-4">
+                            <div class="ex-top">
+                                <div class="ex-check">✓</div>
+                                <div>
+                                    <div class="ex-title">4. Crear y editar notas.txt</div>
+                                    <div class="ex-desc">Dentro de <span class="inline-code">proyectos/servidor</span>, crea <span class="inline-code">notas.txt</span> y guarda texto dentro usando <span class="inline-code">nano notas.txt</span> (o <span class="inline-code">echo "Hola" > notas.txt</span>).</div>
+                                    <button type="button" class="hint-toggle" data-hint="hint-4">Ver pista</button>
+                                    <div class="hint-text" id="hint-4">Escribe: nano notas.txt, escribe algo y pulsa Guardar y Salir.</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Ejercicio 5 -->
+                        <div class="exercise-item" id="ex-5">
+                            <div class="ex-top">
+                                <div class="ex-check">✓</div>
+                                <div>
+                                    <div class="ex-title">5. Leer el archivo con cat</div>
+                                    <div class="ex-desc">Visualiza en pantalla el contenido que guardaste en <span class="inline-code">notas.txt</span>.</div>
+                                    <button type="button" class="hint-toggle" data-hint="hint-5">Ver pista</button>
+                                    <div class="hint-text" id="hint-5">Escribe: cat notas.txt</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Ejercicio 6 -->
+                        <div class="exercise-item" id="ex-6">
+                            <div class="ex-top">
+                                <div class="ex-check">✓</div>
+                                <div>
+                                    <div class="ex-title">6. Inspeccionar registros del sistema</div>
+                                    <div class="ex-desc">Lee las primeras 3 líneas y las últimas 3 líneas del archivo <span class="inline-code">/var/log/syslog</span>.</div>
+                                    <button type="button" class="hint-toggle" data-hint="hint-6">Ver pista</button>
+                                    <div class="hint-text" id="hint-6">Ejecuta: head -n 3 /var/log/syslog y tail -n 3 /var/log/syslog</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Ejercicio 7 -->
+                        <div class="exercise-item" id="ex-7">
+                            <div class="ex-top">
+                                <div class="ex-check">✓</div>
+                                <div>
+                                    <div class="ex-title">7. Copia de seguridad y verificación</div>
+                                    <div class="ex-desc">Copia <span class="inline-code">notas.txt</span> a <span class="inline-code">notas_respaldo.txt</span> y verifica los permisos con <span class="inline-code">ls -l</span>.</div>
+                                    <button type="button" class="hint-toggle" data-hint="hint-7">Ver pista</button>
+                                    <div class="hint-text" id="hint-7">Ejecuta: cp notas.txt notas_respaldo.txt y luego ls -l</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </aside>
+
+                <!-- Consola Terminal Simulada -->
+                <div class="terminal-wrapper" id="terminal-box">
+                    <div class="term-toolbar">
+                        <div class="term-toolbar-left">
+                            <span class="dot dot-red"></span>
+                            <span class="dot dot-yellow"></span>
+                            <span class="dot dot-green"></span>
+                            <span class="term-title" id="term-window-title">ubuntu@servidor-practica: ~</span>
+                        </div>
+                        <button type="button" id="btn-reset-fs" class="term-reset-btn" title="Restaurar archivos y reiniciar ejercicios">Reiniciar Entorno</button>
+                    </div>
+
+                    <div class="terminal-output" id="terminal-output" aria-live="polite"></div>
+
+                    <form class="terminal-input-row" id="terminal-form" autocomplete="off">
+                        <span id="terminal-prompt"><span class="prompt-user">ubuntu@servidor-practica</span>:<span class="prompt-path">~</span>$</span>
+                        <input type="text" id="terminal-input" class="terminal-input" placeholder="Escribe un comando (ej. help, pwd, ls -la)..." aria-label="Entrada de comandos de terminal">
+                    </form>
+
+                    <!-- Atajos rápidos táctiles / clic -->
+                    <div class="quick-cmds" aria-label="Comandos rápidos">
+                        <button type="button" class="quick-cmd-chip" data-insert="pwd">pwd</button>
+                        <button type="button" class="quick-cmd-chip" data-insert="ls -la">ls -la</button>
+                        <button type="button" class="quick-cmd-chip" data-insert="cd /">cd /</button>
+                        <button type="button" class="quick-cmd-chip" data-insert="cd ~">cd ~</button>
+                        <button type="button" class="quick-cmd-chip" data-insert="mkdir -p proyectos/servidor">mkdir -p proyectos/servidor</button>
+                        <button type="button" class="quick-cmd-chip" data-insert="nano notas.txt">nano notas.txt</button>
+                        <button type="button" class="quick-cmd-chip" data-insert="cat notas.txt">cat notas.txt</button>
+                        <button type="button" class="quick-cmd-chip" data-insert="clear">clear</button>
+                    </div>
+
+                    <!-- Editor GNU nano simulado integrado -->
+                    <div class="nano-overlay" id="nano-overlay" role="dialog" aria-label="Editor de texto GNU nano">
+                        <div class="nano-header">
+                            <span>GNU nano 7.2</span>
+                            <span id="nano-filename">Archivo: notas.txt</span>
+                            <span id="nano-modified-flag"></span>
+                        </div>
+                        <textarea id="nano-textarea" class="nano-textarea" spellcheck="false" placeholder="Escribe aquí el contenido del archivo..."></textarea>
+                        <div class="nano-status" id="nano-status">[ Atajos: Ctrl+O Guardar | Ctrl+X Salir ]</div>
+                        <div class="nano-footer">
+                            <div style="font-size: 0.78rem; color: #94A3B8;">
+                                <strong>^O</strong> Guardar &nbsp;&nbsp; <strong>^X</strong> Salir
+                            </div>
+                            <div style="display: flex; gap: 0.5rem;">
+                                <button type="button" id="nano-save-btn" class="nano-btn">Guardar (Ctrl+O)</button>
+                                <button type="button" id="nano-exit-btn" class="nano-btn cancel">Salir (Ctrl+X)</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer>
+        <p><strong>Guía Interactiva de Comandos Básicos de Linux (Ubuntu)</strong> — Material educativo de introducción a la administración de sistemas.</p>
+    </footer>
+
+    <!-- Notificación Toast -->
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <script>
+        /* ==========================================================================
+           1. UTILIDADES GENERALES (TOAST Y COPIADO AL PORTAPAPELES)
+           ========================================================================== */
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            clearTimeout(window.toastTimer);
+            window.toastTimer = setTimeout(() => {
+                toast.classList.remove('show');
+            }, 2500);
+        }
+
+        // Copiar comandos al portapapeles usando execCommand para máxima compatibilidad en iframes
+        document.querySelectorAll('.copy-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const textToCopy = btn.getAttribute('data-copy');
+                const tempInput = document.createElement('textarea');
+                tempInput.value = textToCopy;
+                document.body.appendChild(tempInput);
+                tempInput.select();
+                try {
+                    document.execCommand('copy');
+                    showToast(`Comando copiado: ${textToCopy}`);
+                } catch (err) {
+                    showToast('No se pudo copiar automáticamente.');
+                }
+                document.body.removeChild(tempInput);
+            });
+        });
+
+        /* ==========================================================================
+           2. EXPLORADOR INTERACTIVO DEL SISTEMA DE ARCHIVOS (FHS)
+           ========================================================================== */
+        const fhsData = {
+            '/': {
+                title: '/ (Directorio Raíz)',
+                desc: 'Es el punto de partida absoluto de todo el sistema de archivos en Linux, organizado como un árbol invertido. Todos los discos, carpetas y dispositivos parten desde esta barra inclinada.',
+                example: 'cd / && ls'
+            },
+            '/home': {
+                title: '/home (Directorios Personales de Usuarios)',
+                desc: 'Contiene las carpetas personales de cada usuario del sistema (por ejemplo, /home/ubuntu). Aquí es donde guardas tus documentos, proyectos, scripts y configuraciones personales.',
+                example: 'cd /home/ubuntu'
+            },
+            '/etc': {
+                title: '/etc (Archivos de Configuración del Sistema)',
+                desc: 'Almacena los archivos de configuración global del sistema operativo y de los servicios instalados (como redes, servidores web o tareas programadas). Casi todos son archivos de texto plano.',
+                example: 'cat /etc/hostname'
+            },
+            '/var': {
+                title: '/var (Archivos Variables y Registros / Logs)',
+                desc: 'Contiene datos que cambian constantemente durante el funcionamiento del sistema: bases de datos, colas de correo y, muy especialmente, los registros de eventos del sistema en /var/log.',
+                example: 'tail -n 5 /var/log/syslog'
+            },
+            '/bin': {
+                title: '/bin y /usr/bin (Binarios y Comandos Esenciales)',
+                desc: 'Aquí residen los programas ejecutables y comandos básicos que utilizan tanto los usuarios como el sistema (como ls, cp, mv, cat o nano).',
+                example: 'ls /bin'
+            },
+            '/tmp': {
+                title: '/tmp (Archivos Temporales)',
+                desc: 'Espacio de almacenamiento temporal accesible para aplicaciones y usuarios. Su contenido suele eliminarse automáticamente cada vez que el servidor se reinicia.',
+                example: 'cd /tmp'
+            },
+            '/root': {
+                title: '/root (Carpeta Personal del Superusuario)',
+                desc: 'Es el directorio personal exclusivo del administrador supremo del sistema (el usuario root). No está dentro de /home para garantizar su disponibilidad incluso si /home falla.',
+                example: '/root'
+            }
+        };
+
+        document.querySelectorAll('.dir-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.dir-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                const key = btn.getAttribute('data-dir');
+                const info = fhsData[key];
+                if (info) {
+                    document.getElementById('fhs-path').textContent = info.title;
+                    document.getElementById('fhs-desc').textContent = info.desc;
+                    document.getElementById('fhs-example').textContent = info.example;
+                }
+            });
+        });
+
+        /* ==========================================================================
+           3. FILTRADO DE TARJETAS DE COMANDOS
+           ========================================================================== */
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                const category = btn.getAttribute('data-filter');
+
+                document.querySelectorAll('.cmd-card').forEach(card => {
+                    if (category === 'all' || card.getAttribute('data-category') === category) {
+                        card.classList.remove('hidden');
+                    } else {
+                        card.classList.add('hidden');
+                    }
+                });
+            });
+        });
+
+        /* ==========================================================================
+           4. CUESTIONARIO TEÓRICO DE 8 PREGUNTAS
+           ========================================================================== */
+        const quizQuestions = [
+            {
+                q: '1. ¿Quién creó el núcleo (kernel) Linux en 1991 y qué empresa lanzó Ubuntu en 2004?',
+                options: [
+                    'Richard Stallman creó Linux y Red Hat lanzó Ubuntu.',
+                    'Linus Torvalds creó Linux y Canonical lanzó Ubuntu.',
+                    'Ken Thompson creó Linux y Debian lanzó Ubuntu.',
+                    'Mark Shuttleworth creó Linux y Microsoft lanzó Ubuntu.'
+                ],
+                correct: 1,
+                explanation: 'Linus Torvalds desarrolló el kernel Linux en 1991, y Canonical (fundada por Mark Shuttleworth) lanzó Ubuntu en 2004 basándose en Debian.'
+            },
+            {
+                q: '2. En la estructura del sistema de archivos de Linux, ¿qué directorio almacena los archivos de configuración global del sistema y los servicios?',
+                options: [
+                    '/var',
+                    '/bin',
+                    '/etc',
+                    '/tmp'
+                ],
+                correct: 2,
+                explanation: 'El directorio /etc contiene los archivos de configuración del sistema (como /etc/hostname o configuraciones de red y servidores).'
+            },
+            {
+                q: '3. ¿Qué ocurre si ejecutas el comando "cd .." en la terminal?',
+                options: [
+                    'Te lleva directamente al directorio raíz (/).',
+                    'Te lleva a tu directorio personal (/home/ubuntu).',
+                    'Subes un nivel hacia el directorio padre del directorio actual.',
+                    'Muestra los archivos ocultos de la carpeta actual.'
+                ],
+                correct: 2,
+                explanation: 'Los dos puntos (..) representan el directorio inmediatamente superior (directorio padre) en una ruta relativa.'
+            },
+            {
+                q: '4. ¿Qué combinación de opciones de "ls" muestra un listado detallado incluyendo los archivos ocultos (los que empiezan por punto)?',
+                options: [
+                    'ls -lh',
+                    'ls -la',
+                    'ls -t',
+                    'ls -R'
+                ],
+                correct: 1,
+                explanation: 'La opción -l activa el formato detallado (largo) y la opción -a incluye todos los archivos ocultos que comienzan por punto.'
+            },
+            {
+                q: '5. Necesitas crear la ruta completa "proyectos/cliente/web" de una sola vez, aunque las carpetas "proyectos" y "cliente" aún no existan. ¿Qué comando debes usar?',
+                options: [
+                    'touch -r proyectos/cliente/web',
+                    'mkdir -p proyectos/cliente/web',
+                    'cp -r proyectos/cliente/web',
+                    'mkdir -a proyectos/cliente/web'
+                ],
+                correct: 1,
+                explanation: 'La bandera -p (parents) en mkdir crea automáticamente todos los directorios intermedios necesarios sin dar error.'
+            },
+            {
+                q: '6. ¿Qué comando te permite monitorizar en tiempo real las últimas líneas que se van añadiendo a un registro como /var/log/syslog?',
+                options: [
+                    'head -n 10 /var/log/syslog',
+                    'cat -n /var/log/syslog',
+                    'tail -f /var/log/syslog',
+                    'touch /var/log/syslog'
+                ],
+                correct: 2,
+                explanation: 'tail -f (follow) mantiene el archivo abierto y muestra en vivo cada nueva línea registrada en el log.'
+            },
+            {
+                q: '7. Dentro del editor de texto GNU nano, ¿qué combinación de teclas se utiliza para guardar los cambios realizados en un archivo?',
+                options: [
+                    'Ctrl + S',
+                    'Ctrl + O (seguido de Enter)',
+                    'Ctrl + Q',
+                    'Esc + W'
+                ],
+                correct: 1,
+                explanation: 'En GNU nano, Ctrl + O (Write Out) guarda el archivo en disco y Ctrl + X cierra el editor.'
+            },
+            {
+                q: '8. ¿Cuál es la diferencia fundamental entre los comandos "cp" y "mv"?',
+                options: [
+                    '"cp" solo funciona con carpetas y "mv" solo con archivos.',
+                    '"cp" duplica el archivo manteniendo el original, mientras que "mv" lo traslada o lo renombra.',
+                    '"mv" envía los archivos a la papelera de reciclaje y "cp" los comprime.',
+                    'No hay diferencia; ambos son alias del mismo comando.'
+                ],
+                correct: 1,
+                explanation: 'cp (copy) crea una copia independiente en el destino, mientras que mv (move) cambia la ubicación del elemento o modifica su nombre.'
+            }
+        ];
+
+        function renderQuiz() {
+            const container = document.getElementById('quiz-questions-list');
+            container.innerHTML = '';
+
+            quizQuestions.forEach((item, qIndex) => {
+                const qDiv = document.createElement('div');
+                qDiv.className = 'quiz-question';
+                qDiv.id = `quiz-q-${qIndex}`;
+
+                let optionsHtml = '';
+                item.options.forEach((optText, oIndex) => {
+                    optionsHtml += `
+                        <label class="quiz-option-label">
+                            <input type="radio" name="question-${qIndex}" value="${oIndex}">
+                            <span>${optText}</span>
+                        </label>
+                    `;
+                });
+
+                qDiv.innerHTML = `
+                    <div class="quiz-q-title">${item.q}</div>
+                    <div class="quiz-options">${optionsHtml}</div>
+                    <div class="quiz-feedback" id="quiz-fb-${qIndex}"></div>
+                `;
+                container.appendChild(qDiv);
+            });
+        }
+
+        document.getElementById('btn-verify-quiz').addEventListener('click', () => {
+            let score = 0;
+            let unanswered = 0;
+
+            quizQuestions.forEach((item, qIndex) => {
+                const selected = document.querySelector(`input[name="question-${qIndex}"]:checked`);
+                const card = document.getElementById(`quiz-q-${qIndex}`);
+                const fb = document.getElementById(`quiz-fb-${qIndex}`);
+
+                card.classList.remove('correct', 'incorrect');
+                fb.classList.add('show');
+
+                if (!selected) {
+                    unanswered++;
+                    card.classList.add('incorrect');
+                    fb.style.color = 'var(--error)';
+                    fb.textContent = `⚠️ Sin responder. Respuesta correcta: ${item.options[item.correct]}. (${item.explanation})`;
+                } else {
+                    const ansVal = parseInt(selected.value, 10);
+                    if (ansVal === item.correct) {
+                        score++;
+                        card.classList.add('correct');
+                        fb.style.color = 'var(--success)';
+                        fb.textContent = `✅ ¡Correcto! ${item.explanation}`;
+                    } else {
+                        card.classList.add('incorrect');
+                        fb.style.color = 'var(--error)';
+                        fb.textContent = `❌ Incorrecto. ${item.explanation}`;
+                    }
+                }
+            });
+
+            const scoreBanner = document.getElementById('quiz-score');
+            scoreBanner.classList.add('show');
+            if (score === 8) {
+                scoreBanner.style.background = 'var(--success-bg)';
+                scoreBanner.style.color = '#14532D';
+                scoreBanner.textContent = `🏆 ¡Excelente! Puntuación perfecta: ${score} / 8`;
+            } else if (score >= 5) {
+                scoreBanner.style.background = '#FEF3C7';
+                scoreBanner.style.color = '#78350F';
+                scoreBanner.textContent = `👍 ¡Buen trabajo! Has acertado ${score} de 8 preguntas.`;
+            } else {
+                scoreBanner.style.background = 'var(--error-bg)';
+                scoreBanner.style.color = '#7F1D1D';
+                scoreBanner.textContent = `📚 Has obtenido ${score} / 8. Repasa las explicaciones e inténtalo de nuevo.`;
+            }
+        });
+
+        document.getElementById('btn-reset-quiz').addEventListener('click', () => {
+            renderQuiz();
+            const scoreBanner = document.getElementById('quiz-score');
+            scoreBanner.classList.remove('show');
+            scoreBanner.textContent = '';
+            showToast('Cuestionario reiniciado.');
+        });
+
+        renderQuiz();
+
+        /* ==========================================================================
+           5. SIMULADOR DE TERMINAL UBUNTU, SISTEMA DE ARCHIVOS VIRTUAL Y EJERCICIOS
+           ========================================================================== */
+        const HOME_DIR = '/home/ubuntu';
+        let currentPath = HOME_DIR;
+        let previousPath = HOME_DIR;
+        let commandHistory = [];
+        let historyIndex = -1;
+        let virtualFS = {};
+
+        // Estado de progreso de los 7 ejercicios
+        let progressState = {
+            ex1_pwd: false,
+            ex1_lsla: false,
+            ex2_cdRoot: false,
+            ex2_lsRoot: false,
+            ex2_cdHome: false,
+            ex3_dirCreatedAndEntered: false,
+            ex4_fileSaved: false,
+            ex5_catNotes: false,
+            ex6_headSyslog: false,
+            ex6_tailSyslog: false,
+            ex7_copied: false,
+            ex7_listed: false
+        };
+
+        // Inicializar sistema de archivos virtual estilo Ubuntu
+        function initVirtualFS() {
+            currentPath = HOME_DIR;
+            previousPath = HOME_DIR;
+            virtualFS = {
+                '/': { type: 'dir', perms: 'drwxr-xr-x', owner: 'root', date: 'nov 10 09:00' },
+                '/bin': { type: 'dir', perms: 'drwxr-xr-x', owner: 'root', date: 'nov 10 09:00' },
+                '/bin/bash': { type: 'file', perms: '-rwxr-xr-x', owner: 'root', date: 'nov 10 09:00', content: '[Binario ejecutabe ELF: GNU Bash]' },
+                '/bin/ls': { type: 'file', perms: '-rwxr-xr-x', owner: 'root', date: 'nov 10 09:00', content: '[Binario ejecutable ELF: ls]' },
+                '/etc': { type: 'dir', perms: 'drwxr-xr-x', owner: 'root', date: 'nov 15 11:20' },
+                '/etc/hostname': { type: 'file', perms: '-rw-r--r--', owner: 'root', date: 'nov 15 11:20', content: 'servidor-practica\n' },
+                '/etc/os-release': { type: 'file', perms: '-rw-r--r--', owner: 'root', date: 'nov 10 09:00', content: 'PRETTY_NAME="Ubuntu 24.04.1 LTS"\nNAME="Ubuntu"\nVERSION_ID="24.04"\n' },
+                '/home': { type: 'dir', perms: 'drwxr-xr-x', owner: 'root', date: 'nov 10 09:05' },
+                '/home/ubuntu': { type: 'dir', perms: 'drwxr-xr-x', owner: 'ubuntu', date: 'nov 29 09:30' },
+                '/home/ubuntu/.bashrc': { type: 'file', perms: '-rw-r--r--', owner: 'ubuntu', date: 'nov 10 09:05', content: '# ~/.bashrc: ejecutado por bash(1) para shells interactivos.\nexport PS1="\\u@\\h:\\w\\$ "\n' },
+                '/home/ubuntu/.profile': { type: 'file', perms: '-rw-r--r--', owner: 'ubuntu', date: 'nov 10 09:05', content: '# ~/.profile: configuración de entorno del usuario ubuntu.\n' },
+                '/home/ubuntu/bienvenida.txt': { type: 'file', perms: '-rw-r--r--', owner: 'ubuntu', date: 'nov 29 09:35', content: '¡Bienvenido al laboratorio práctico de Ubuntu!\nEscribe "help" para ver los comandos disponibles en este simulador.\n' },
+                '/tmp': { type: 'dir', perms: 'drwxrwxrwt', owner: 'root', date: 'nov 29 08:00' },
+                '/var': { type: 'dir', perms: 'drwxr-xr-x', owner: 'root', date: 'nov 10 09:00' },
+                '/var/log': { type: 'dir', perms: 'drwxr-xr-x', owner: 'root', date: 'nov 29 08:00' },
+                '/var/log/syslog': {
+                    type: 'file',
+                    perms: '-rw-r-----',
+                    owner: 'syslog',
+                    date: 'nov 29 10:04',
+                    content: [
+                        'Nov 29 08:00:01 servidor-practica systemd[1]: Starting Daily apt download activities...',
+                        'Nov 29 08:15:22 servidor-practica kernel: [    0.000000] Linux version 6.8.0-45-generic (Ubuntu)',
+                        'Nov 29 08:30:10 servidor-practica sshd[912]: Server listening on 0.0.0.0 port 22.',
+                        'Nov 29 09:05:44 servidor-practica cron[1045]: (root) CMD (command -v debian-sa1 > /dev/null)',
+                        'Nov 29 09:42:18 servidor-practica nginx[1201]: Servicio web iniciado correctamente.',
+                        'Nov 29 10:01:05 servidor-practica systemd[1]: Reached target Multi-User System.',
+                        'Nov 29 10:04:00 servidor-practica healthcheck[1502]: Estado del servidor: OK (Carga CPU: 0.12).'
+                    ].join('\n')
+                },
+                '/root': { type: 'dir', perms: 'drwx------', owner: 'root', date: 'nov 10 09:00' }
+            };
+        }
+
+        // Resolver rutas relativas y absolutas
+        function resolvePath(inputPath) {
+            if (!inputPath || inputPath === '~') return HOME_DIR;
+            let raw = inputPath;
+            if (raw.startsWith('~/')) {
+                raw = HOME_DIR + raw.slice(1);
+            } else if (!raw.startsWith('/')) {
+                raw = (currentPath === '/' ? '' : currentPath) + '/' + raw;
+            }
+
+            const parts = raw.split('/');
+            const stack = [];
+            for (const part of parts) {
+                if (part === '' || part === '.') continue;
+                if (part === '..') {
+                    stack.pop();
+                } else {
+                    stack.push(part);
+                }
+            }
+            return '/' + stack.join('/');
+        }
+
+        function formatPromptPath(path) {
+            if (path === HOME_DIR) return '~';
+            if (path.startsWith(HOME_DIR + '/')) return '~' + path.slice(HOME_DIR.length);
+            return path;
+        }
+
+        function updatePromptUI() {
+            const shortPath = formatPromptPath(currentPath);
+            document.getElementById('terminal-prompt').innerHTML =
+                `<span class="prompt-user">ubuntu@servidor-practica</span>:<span class="prompt-path">${shortPath}</span>$`;
+            document.getElementById('term-window-title').textContent =
+                `ubuntu@servidor-practica: ${shortPath}`;
+        }
+
+        const termOutput = document.getElementById('terminal-output');
+        const termInput = document.getElementById('terminal-input');
+
+        function appendOutput(htmlContent) {
+            const div = document.createElement('div');
+            div.className = 'term-line';
+            div.innerHTML = htmlContent;
+            termOutput.appendChild(div);
+            termOutput.scrollTop = termOutput.scrollHeight;
+        }
+
+        function escapeHtml(text) {
+            return text
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+        }
+
+        function printWelcomeBanner() {
+            termOutput.innerHTML = '';
+            appendOutput(`<span class="out-info">Ubuntu 24.04.1 LTS (GNU/Linux 6.8.0-45-generic x86_64)</span>`);
+            appendOutput(`Bienvenido a la terminal interactiva de prácticas. Escribe <span class="out-exec">help</span> para ver los comandos soportados.\n`);
+        }
+
+        // Actualizar UI de los 7 ejercicios
+        function updateExercisesUI() {
+            const checks = [
+                progressState.ex1_pwd && progressState.ex1_lsla,
+                progressState.ex2_cdRoot && progressState.ex2_lsRoot && progressState.ex2_cdHome,
+                progressState.ex3_dirCreatedAndEntered,
+                progressState.ex4_fileSaved,
+                progressState.ex5_catNotes,
+                progressState.ex6_headSyslog && progressState.ex6_tailSyslog,
+                progressState.ex7_copied && progressState.ex7_listed
+            ];
+
+            let completedCount = 0;
+            checks.forEach((isDone, idx) => {
+                const el = document.getElementById(`ex-${idx + 1}`);
+                if (isDone) {
+                    completedCount++;
+                    if (!el.classList.contains('done')) {
+                        el.classList.add('done');
+                        showToast(`🎉 ¡Ejercicio ${idx + 1} completado!`);
+                    }
+                } else {
+                    el.classList.remove('done');
+                }
+            });
+
+            document.getElementById('ex-counter').textContent = `${completedCount} / 7 completados`;
+            document.getElementById('ex-progress-fill').style.width = `${(completedCount / 7) * 100}%`;
+        }
+
+        /* ==========================================================================
+           EDITOR SIMULADO GNU NANO
+           ========================================================================== */
+        let nanoTargetFilePath = null;
+        const nanoOverlay = document.getElementById('nano-overlay');
+        const nanoTextarea = document.getElementById('nano-textarea');
+        const nanoFilenameLabel = document.getElementById('nano-filename');
+        const nanoStatus = document.getElementById('nano-status');
+
+        function openNanoEditor(filePath, fileNameDisplay) {
+            nanoTargetFilePath = filePath;
+            nanoFilenameLabel.textContent = `Archivo: ${fileNameDisplay}`;
+            nanoTextarea.value = virtualFS[filePath] ? virtualFS[filePath].content : '';
+            nanoStatus.textContent = '[ Editando archivo — Pulsa Ctrl+O para Guardar o Ctrl+X para Salir ]';
+            nanoOverlay.classList.add('active');
+            nanoTextarea.focus();
+        }
+
+        function saveNanoFile() {
+            if (!nanoTargetFilePath) return;
+            const content = nanoTextarea.value;
+            virtualFS[nanoTargetFilePath] = {
+                type: 'file',
+                perms: '-rw-r--r--',
+                owner: 'ubuntu',
+                date: 'nov 29 10:15',
+                content: content
+            };
+            nanoStatus.textContent = `[ Escritas ${content.split('\n').length} líneas en ${nanoTargetFilePath} ]`;
+
+            // Verificar Ejercicio 4
+            if (nanoTargetFilePath === '/home/ubuntu/proyectos/servidor/notas.txt' && content.trim().length > 0) {
+                progressState.ex4_fileSaved = true;
+                updateExercisesUI();
+            }
+        }
+
+        function closeNanoEditor() {
+            nanoOverlay.classList.remove('active');
+            nanoTargetFilePath = null;
+            termInput.focus();
+        }
+
+        document.getElementById('nano-save-btn').addEventListener('click', saveNanoFile);
+        document.getElementById('nano-exit-btn').addEventListener('click', closeNanoEditor);
+
+        nanoTextarea.addEventListener('keydown', (e) => {
+            if (e.ctrlKey && (e.key === 'o' || e.key === 'O')) {
+                e.preventDefault();
+                saveNanoFile();
+            } else if (e.ctrlKey && (e.key === 'x' || e.key === 'X')) {
+                e.preventDefault();
+                closeNanoEditor();
+            }
+        });
+
+        /* ==========================================================================
+           INTÉRPRETE DE COMANDOS BASH SIMULADO
+           ========================================================================== */
+        function executeCommand(rawInput) {
+            const trimmed = rawInput.trim();
+            const promptSnapshot = `<span class="prompt-user">ubuntu@servidor-practica</span>:<span class="prompt-path">${formatPromptPath(currentPath)}</span>$ ${escapeHtml(rawInput)}`;
+            appendOutput(promptSnapshot);
+
+            if (!trimmed) return;
+
+            commandHistory.push(trimmed);
+            historyIndex = commandHistory.length;
+
+            // Soporte para encadenar con && (por ejemplo: mkdir -p proyectos/servidor && cd proyectos/servidor)
+            if (trimmed.includes('&&')) {
+                const subCommands = trimmed.split('&&');
+                for (const sub of subCommands) {
+                    runSingleCommand(sub.trim());
+                }
+                return;
+            }
+
+            runSingleCommand(trimmed);
+        }
+
+        function runSingleCommand(cmdLine) {
+            // Soporte para redirección simple echo "texto" > archivo o >> archivo
+            const redirectMatch = cmdLine.match(/^echo\s+(.+?)\s*(>>|>)\s*(\S+)$/);
+            if (redirectMatch) {
+                let text = redirectMatch[1].trim();
+                if ((text.startsWith('"') && text.endsWith('"')) || (text.startsWith("'") && text.endsWith("'"))) {
+                    text = text.slice(1, -1);
+                }
+                const op = redirectMatch[2];
+                const targetPath = resolvePath(redirectMatch[3]);
+                const parentDir = targetPath.substring(0, targetPath.lastIndexOf('/')) || '/';
+
+                if (!virtualFS[parentDir] || virtualFS[parentDir].type !== 'dir') {
+                    appendOutput(`<span class="out-err">bash: ${escapeHtml(redirectMatch[3])}: No existe el archivo o el directorio</span>`);
+                    return;
+                }
+
+                const existing = (op === '>>' && virtualFS[targetPath]) ? virtualFS[targetPath].content : '';
+                virtualFS[targetPath] = {
+                    type: 'file',
+                    perms: '-rw-r--r--',
+                    owner: 'ubuntu',
+                    date: 'nov 29 10:15',
+                    content: existing + text + '\n'
+                };
+
+                if (targetPath === '/home/ubuntu/proyectos/servidor/notas.txt' && text.trim().length > 0) {
+                    progressState.ex4_fileSaved = true;
+                    updateExercisesUI();
+                }
+                return;
+            }
+
+            // Tokenizar argumentos respetando comillas
+            const tokens = [];
+            const regex = /[^\s"']+|"([^"]*)"|'([^']*)'/g;
+            let match;
+            while ((match = regex.exec(cmdLine)) !== null) {
+                tokens.push(match[1] !== undefined ? match[1] : (match[2] !== undefined ? match[2] : match[0]));
+            }
+
+            const cmd = tokens[0];
+            const args = tokens.slice(1);
+
+            switch (cmd) {
+                case 'help':
+                    appendOutput(
+                        `<span class="out-info">Comandos disponibles en el simulador:</span>\n` +
+                        `  pwd, cd [ruta], ls [-l] [-a] [-la] [-lh], mkdir [-p] [dir],\n` +
+                        `  touch [archivo], nano [archivo], cat [archivo], head [-n N] [archivo],\n` +
+                        `  tail [-n N] [archivo], cp [origen] [destino], mv [origen] [destino],\n` +
+                        `  rm [-r] [ruta], grep [patrón] [archivo], echo "texto" > [archivo],\n` +
+                        `  uname -a, df -h, history, clear`
+                    );
+                    break;
+
+                case 'clear':
+                    termOutput.innerHTML = '';
+                    break;
+
+                case 'pwd':
+                    appendOutput(escapeHtml(currentPath));
+                    progressState.ex1_pwd = true;
+                    updateExercisesUI();
+                    break;
+
+                case 'cd': {
+                    const targetArg = args[0] || '~';
+                    if (targetArg === '-') {
+                        const temp = currentPath;
+                        currentPath = previousPath;
+                        previousPath = temp;
+                        updatePromptUI();
+                        appendOutput(escapeHtml(currentPath));
+                        break;
+                    }
+                    const resolved = resolvePath(targetArg);
+                    if (!virtualFS[resolved]) {
+                        appendOutput(`<span class="out-err">bash: cd: ${escapeHtml(targetArg)}: No existe el archivo o el directorio</span>`);
+                    } else if (virtualFS[resolved].type !== 'dir') {
+                        appendOutput(`<span class="out-err">bash: cd: ${escapeHtml(targetArg)}: No es un directorio</span>`);
+                    } else {
+                        previousPath = currentPath;
+                        currentPath = resolved;
+                        updatePromptUI();
+
+                        // Comprobaciones de ejercicios
+                        if (currentPath === '/') {
+                            progressState.ex2_cdRoot = true;
+                        }
+                        if (currentPath === HOME_DIR && progressState.ex2_cdRoot && progressState.ex2_lsRoot) {
+                            progressState.ex2_cdHome = true;
+                        }
+                        if (currentPath === '/home/ubuntu/proyectos/servidor') {
+                            progressState.ex3_dirCreatedAndEntered = true;
+                        }
+                        updateExercisesUI();
+                    }
+                    break;
+                }
+
+                case 'ls': {
+                    let showAll = false;
+                    let longFormat = false;
+                    let humanFormat = false;
+                    let targetArg = null;
+
+                    for (const arg of args) {
+                        if (arg.startsWith('-')) {
+                            if (arg.includes('a')) showAll = true;
+                            if (arg.includes('l')) longFormat = true;
+                            if (arg.includes('h')) humanFormat = true;
+                        } else {
+                            targetArg = arg;
+                        }
+                    }
+
+                    const targetPath = targetArg ? resolvePath(targetArg) : currentPath;
+                    const entry = virtualFS[targetPath];
+
+                    if (!entry) {
+                        appendOutput(`<span class="out-err">ls: no se puede acceder a '${escapeHtml(targetArg || '')}': No existe el archivo o el directorio</span>`);
+                        break;
+                    }
+
+                    // Si el objetivo es un archivo único
+                    if (entry.type === 'file') {
+                        const fileName = targetPath.split('/').pop();
+                        if (longFormat) {
+                            const size = humanFormat ? `${entry.content.length}B` : entry.content.length;
+                            appendOutput(`${entry.perms} 1 ${entry.owner} ${entry.owner} ${String(size).padStart(5, ' ')} ${entry.date} ${escapeHtml(fileName)}`);
+                        } else {
+                            appendOutput(escapeHtml(fileName));
+                        }
+                        break;
+                    }
+
+                    // Listar hijos directos de targetPath
+                    const prefix = targetPath === '/' ? '/' : targetPath + '/';
+                    const children = [];
+
+                    if (showAll) {
+                        children.push({ name: '.', meta: entry });
+                        children.push({ name: '..', meta: virtualFS['/'] });
+                    }
+
+                    Object.keys(virtualFS).sort().forEach(path => {
+                        if (path === targetPath || !path.startsWith(prefix)) return;
+                        const rest = path.slice(prefix.length);
+                        if (!rest.includes('/')) {
+                            if (!showAll && rest.startsWith('.')) return;
+                            children.push({ name: rest, meta: virtualFS[path] });
+                        }
+                    });
+
+                    if (longFormat) {
+                        if (children.length === 0) {
+                            appendOutput('total 0');
+                        } else {
+                            const lines = children.map(c => {
+                                const isDir = c.meta.type === 'dir';
+                                const rawSize = isDir ? 4096 : (c.meta.content ? c.meta.content.length : 0);
+                                const sizeStr = humanFormat ? (isDir ? '4.0K' : `${rawSize}B`) : String(rawSize);
+                                const styledName = isDir ? `<span class="out-dir">${escapeHtml(c.name)}</span>` : escapeHtml(c.name);
+                                return `${c.meta.perms} 1 ${c.meta.owner.padEnd(6, ' ')} ${c.meta.owner.padEnd(6, ' ')} ${sizeStr.padStart(5, ' ')} ${c.meta.date} ${styledName}`;
+                            });
+                            appendOutput(lines.join('\n'));
+                        }
+                    } else {
+                        const names = children.map(c =>
+                            c.meta.type === 'dir' ? `<span class="out-dir">${escapeHtml(c.name)}</span>` : escapeHtml(c.name)
+                        );
+                        if (names.length > 0) appendOutput(names.join('   '));
+                    }
+
+                    // Verificar ejercicios
+                    if (showAll && longFormat) {
+                        progressState.ex1_lsla = true;
+                    }
+                    if (targetPath === '/' && progressState.ex2_cdRoot) {
+                        progressState.ex2_lsRoot = true;
+                    }
+                    if (longFormat && currentPath === '/home/ubuntu/proyectos/servidor' && progressState.ex7_copied) {
+                        progressState.ex7_listed = true;
+                    }
+                    updateExercisesUI();
+                    break;
+                }
+
+                case 'mkdir': {
+                    let recursive = false;
+                    const dirs = [];
+                    for (const arg of args) {
+                        if (arg === '-p') recursive = true;
+                        else if (!arg.startsWith('-')) dirs.push(arg);
+                    }
+
+                    if (dirs.length === 0) {
+                        appendOutput(`<span class="out-err">mkdir: falta un operando</span>`);
+                        break;
+                    }
+
+                    for (const d of dirs) {
+                        const target = resolvePath(d);
+                        if (virtualFS[target]) {
+                            if (!recursive) {
+                                appendOutput(`<span class="out-err">mkdir: no se puede crear el directorio «${escapeHtml(d)}»: El archivo ya existe</span>`);
+                            }
+                            continue;
+                        }
+
+                        if (recursive) {
+                            const parts = target.split('/').filter(Boolean);
+                            let build = '';
+                            for (const part of parts) {
+                                build += '/' + part;
+                                if (!virtualFS[build]) {
+                                    virtualFS[build] = { type: 'dir', perms: 'drwxr-xr-x', owner: 'ubuntu', date: 'nov 29 10:10' };
+                                }
+                            }
+                        } else {
+                            const parent = target.substring(0, target.lastIndexOf('/')) || '/';
+                            if (!virtualFS[parent] || virtualFS[parent].type !== 'dir') {
+                                appendOutput(`<span class="out-err">mkdir: no se puede crear el directorio «${escapeHtml(d)}»: No existe el archivo o el directorio</span>`);
+                            } else {
+                                virtualFS[target] = { type: 'dir', perms: 'drwxr-xr-x', owner: 'ubuntu', date: 'nov 29 10:10' };
+                            }
+                        }
+                    }
+                    break;
+                }
+
+                case 'touch': {
+                    if (args.length === 0) {
+                        appendOutput(`<span class="out-err">touch: falta un operando de archivo</span>`);
+                        break;
+                    }
+                    for (const f of args) {
+                        const target = resolvePath(f);
+                        const parent = target.substring(0, target.lastIndexOf('/')) || '/';
+                        if (!virtualFS[parent] || virtualFS[parent].type !== 'dir') {
+                            appendOutput(`<span class="out-err">touch: no se puede efectuar ` + "`touch`" + ` sobre «${escapeHtml(f)}»: No existe el archivo o el directorio</span>`);
+                        } else if (!virtualFS[target]) {
+                            virtualFS[target] = { type: 'file', perms: '-rw-r--r--', owner: 'ubuntu', date: 'nov 29 10:12', content: '' };
+                        } else {
+                            virtualFS[target].date = 'nov 29 10:12';
+                        }
+                    }
+                    break;
+                }
+
+                case 'nano': {
+                    if (!args[0]) {
+                        appendOutput(`<span class="out-err">nano: indica el nombre del archivo (ej. nano notas.txt)</span>`);
+                        break;
+                    }
+                    const target = resolvePath(args[0]);
+                    const parent = target.substring(0, target.lastIndexOf('/')) || '/';
+                    if (!virtualFS[parent] || virtualFS[parent].type !== 'dir') {
+                        appendOutput(`<span class="out-err">Error al abrir ${escapeHtml(args[0])}: El directorio no existe</span>`);
+                        break;
+                    }
+                    if (virtualFS[target] && virtualFS[target].type === 'dir') {
+                        appendOutput(`<span class="out-err">«${escapeHtml(args[0])}» es un directorio</span>`);
+                        break;
+                    }
+                    openNanoEditor(target, args[0]);
+                    break;
+                }
+
+                case 'cat': {
+                    if (!args[0]) {
+                        appendOutput(`<span class="out-err">cat: falta el nombre del archivo</span>`);
+                        break;
+                    }
+                    const target = resolvePath(args[0]);
+                    const entry = virtualFS[target];
+                    if (!entry) {
+                        appendOutput(`<span class="out-err">cat: ${escapeHtml(args[0])}: No existe el archivo o el directorio</span>`);
+                    } else if (entry.type === 'dir') {
+                        appendOutput(`<span class="out-err">cat: ${escapeHtml(args[0])}: Es un directorio</span>`);
+                    } else {
+                        appendOutput(escapeHtml(entry.content || '(archivo vacío)'));
+                        if (target === '/home/ubuntu/proyectos/servidor/notas.txt') {
+                            progressState.ex5_catNotes = true;
+                            updateExercisesUI();
+                        }
+                    }
+                    break;
+                }
+
+                case 'head':
+                case 'tail': {
+                    let numLines = 10;
+                    let fileArg = null;
+
+                    for (let i = 0; i < args.length; i++) {
+                        if (args[i] === '-n' && args[i + 1]) {
+                            numLines = parseInt(args[i + 1], 10) || 10;
+                            i++;
+                        } else if (args[i].startsWith('-n')) {
+                            numLines = parseInt(args[i].slice(2), 10) || 10;
+                        } else if (!args[i].startsWith('-')) {
+                            fileArg = args[i];
+                        }
+                    }
+
+                    if (!fileArg) {
+                        appendOutput(`<span class="out-err">${cmd}: falta el archivo</span>`);
+                        break;
+                    }
+
+                    const target = resolvePath(fileArg);
+                    const entry = virtualFS[target];
+                    if (!entry || entry.type !== 'file') {
+                        appendOutput(`<span class="out-err">${cmd}: no se puede abrir «${escapeHtml(fileArg)}» para lectura</span>`);
+                        break;
+                    }
+
+                    const lines = entry.content.split('\n').filter((l, idx, arr) => !(idx === arr.length - 1 && l === ''));
+                    const sliced = cmd === 'head' ? lines.slice(0, numLines) : lines.slice(-numLines);
+                    appendOutput(escapeHtml(sliced.join('\n')));
+
+                    if (target === '/var/log/syslog') {
+                        if (cmd === 'head') progressState.ex6_headSyslog = true;
+                        if (cmd === 'tail') progressState.ex6_tailSyslog = true;
+                        updateExercisesUI();
+                    }
+                    break;
+                }
+
+                case 'cp': {
+                    const cleanArgs = args.filter(a => !a.startsWith('-'));
+                    if (cleanArgs.length < 2) {
+                        appendOutput(`<span class="out-err">cp: falta el archivo de destino</span>`);
+                        break;
+                    }
+                    const srcPath = resolvePath(cleanArgs[0]);
+                    let destPath = resolvePath(cleanArgs[1]);
+
+                    if (!virtualFS[srcPath]) {
+                        appendOutput(`<span class="out-err">cp: no se puede efectuar ` + "`stat`" + ` sobre «${escapeHtml(cleanArgs[0])}»: No existe el archivo</span>`);
+                        break;
+                    }
+
+                    if (virtualFS[destPath] && virtualFS[destPath].type === 'dir') {
+                        const baseName = srcPath.split('/').pop();
+                        destPath = (destPath === '/' ? '' : destPath) + '/' + baseName;
+                    }
+
+                    virtualFS[destPath] = {
+                        ...virtualFS[srcPath],
+                        date: 'nov 29 10:18'
+                    };
+
+                    if (srcPath === '/home/ubuntu/proyectos/servidor/notas.txt' && destPath === '/home/ubuntu/proyectos/servidor/notas_respaldo.txt') {
+                        progressState.ex7_copied = true;
+                        updateExercisesUI();
+                    }
+                    break;
+                }
+
+                case 'mv': {
+                    if (args.length < 2) {
+                        appendOutput(`<span class="out-err">mv: falta el operando de destino</span>`);
+                        break;
+                    }
+                    const srcPath = resolvePath(args[0]);
+                    let destPath = resolvePath(args[1]);
+
+                    if (!virtualFS[srcPath]) {
+                        appendOutput(`<span class="out-err">mv: no se puede efectuar ` + "`stat`" + ` sobre «${escapeHtml(args[0])}»: No existe el archivo</span>`);
+                        break;
+                    }
+
+                    if (virtualFS[destPath] && virtualFS[destPath].type === 'dir') {
+                        const baseName = srcPath.split('/').pop();
+                        destPath = (destPath === '/' ? '' : destPath) + '/' + baseName;
+                    }
+
+                    virtualFS[destPath] = { ...virtualFS[srcPath] };
+                    delete virtualFS[srcPath];
+                    break;
+                }
+
+                case 'rm': {
+                    let recursive = false;
+                    const targets = [];
+                    for (const a of args) {
+                        if (a.startsWith('-') && a.includes('r')) recursive = true;
+                        else if (!a.startsWith('-')) targets.push(a);
+                    }
+
+                    if (targets.length === 0) {
+                        appendOutput(`<span class="out-err">rm: falta un operando</span>`);
+                        break;
+                    }
+
+                    for (const t of targets) {
+                        const targetPath = resolvePath(t);
+                        if (targetPath === '/' || targetPath === HOME_DIR) {
+                            appendOutput(`<span class="out-err">rm: operación denegada por seguridad sobre ${escapeHtml(targetPath)}</span>`);
+                            continue;
+                        }
+                        const entry = virtualFS[targetPath];
+                        if (!entry) {
+                            appendOutput(`<span class="out-err">rm: no se puede borrar «${escapeHtml(t)}»: No existe el archivo o el directorio</span>`);
+                        } else if (entry.type === 'dir' && !recursive) {
+                            appendOutput(`<span class="out-err">rm: no se puede borrar «${escapeHtml(t)}»: Es un directorio (usa -r)</span>`);
+                        } else {
+                            Object.keys(virtualFS).forEach(k => {
+                                if (k === targetPath || k.startsWith(targetPath + '/')) {
+                                    delete virtualFS[k];
+                                }
+                            });
+                        }
+                    }
+                    break;
+                }
+
+                case 'grep': {
+                    const cleanArgs = args.filter(a => !a.startsWith('-'));
+                    const ignoreCase = args.some(a => a.startsWith('-') && a.includes('i'));
+                    if (cleanArgs.length < 2) {
+                        appendOutput(`<span class="out-err">Uso: grep [-i] "patrón" archivo</span>`);
+                        break;
+                    }
+                    const pattern = cleanArgs[0];
+                    const targetPath = resolvePath(cleanArgs[1]);
+                    const entry = virtualFS[targetPath];
+                    if (!entry || entry.type !== 'file') {
+                        appendOutput(`<span class="out-err">grep: ${escapeHtml(cleanArgs[1])}: No existe el archivo</span>`);
+                        break;
+                    }
+                    const lines = entry.content.split('\n').filter(line => {
+                        return ignoreCase
+                            ? line.toLowerCase().includes(pattern.toLowerCase())
+                            : line.includes(pattern);
+                    });
+                    if (lines.length > 0) {
+                        appendOutput(escapeHtml(lines.join('\n')));
+                    }
+                    break;
+                }
+
+                case 'echo':
+                    appendOutput(escapeHtml(args.join(' ')));
+                    break;
+
+                case 'uname':
+                    appendOutput('Linux servidor-practica 6.8.0-45-generic #45-Ubuntu SMP x86_64 GNU/Linux');
+                    break;
+
+                case 'df':
+                    appendOutput(
+                        'S.ficheros     Tamaño Usados  Disp Uso% Montado en\n' +
+                        '/dev/nvme0n1p2    50G   8,4G   39G  18% /\n' +
+                        'tmpfs            2,0G      0  2,0G   0% /dev/shm'
+                    );
+                    break;
+
+                case 'history':
+                    appendOutput(commandHistory.map((c, idx) => `  ${idx + 1}  ${escapeHtml(c)}`).join('\n'));
+                    break;
+
+                case 'man':
+                    if (!args[0]) {
+                        appendOutput('¿Qué página de manual deseas consultar? Ejemplo: man ls');
+                    } else {
+                        appendOutput(`<span class="out-info">MANUAL RÁPIDO (${escapeHtml(args[0])}):</span> Consulta la sección 3 de esta guía superior para ver opciones detalladas y ejemplos de uso.`);
+                    }
+                    break;
+
+                default:
+                    appendOutput(`<span class="out-err">${escapeHtml(cmd)}: orden no encontrada. Escribe 'help' para ver los comandos disponibles.</span>`);
+            }
+        }
+
+        // Eventos del formulario de terminal
+        document.getElementById('terminal-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const val = termInput.value;
+            termInput.value = '';
+            executeCommand(val);
+        });
+
+        // Navegación por historial de comandos con flechas Arriba/Abajo
+        termInput.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                if (historyIndex > 0) {
+                    historyIndex--;
+                    termInput.value = commandHistory[historyIndex];
+                }
+            } else if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                if (historyIndex < commandHistory.length - 1) {
+                    historyIndex++;
+                    termInput.value = commandHistory[historyIndex];
+                } else {
+                    historyIndex = commandHistory.length;
+                    termInput.value = '';
+                }
+            }
+        });
+
+        // Enfocar input al hacer clic en cualquier zona de la terminal
+        termOutput.addEventListener('click', () => {
+            termInput.focus();
+        });
+
+        // Botones de comandos rápidos
+        document.querySelectorAll('.quick-cmd-chip').forEach(chip => {
+            chip.addEventListener('click', () => {
+                const cmdText = chip.getAttribute('data-insert');
+                termInput.value = cmdText;
+                termInput.focus();
+            });
+        });
+
+        // Botones de pistas en los ejercicios
+        document.querySelectorAll('.hint-toggle').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const hintEl = document.getElementById(btn.getAttribute('data-hint'));
+                hintEl.classList.toggle('show');
+            });
+        });
+
+        // Reiniciar entorno del laboratorio
+        document.getElementById('btn-reset-fs').addEventListener('click', () => {
+            initVirtualFS();
+            updatePromptUI();
+            printWelcomeBanner();
+            Object.keys(progressState).forEach(k => { progressState[k] = false; });
+            updateExercisesUI();
+            closeNanoEditor();
+            showToast('Entorno virtual y ejercicios reiniciados.');
+        });
+
+        // Inicialización al cargar la página
+        initVirtualFS();
+        updatePromptUI();
+        printWelcomeBanner();
+    </script>
+</body>
+</html>
