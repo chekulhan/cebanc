@@ -52,7 +52,7 @@ Este modelo de procesamiento asíncrono mejora el rendimiento de las aplicacione
 
 ## Docker
 
-Una vez que tenemos la imagen de Redis, vamos a ejecutar el programa de *redis-cli*.
+Una vez que tenemos la imagen de Redis, vamos a ejecutar el programa de *redis-cli*. Estamos ejecutando directamente el programa de terminal de redis: redis-cli
 
 ```
 docker run -d --name redis-lab -p 6379:6379 redis:7-alpine
@@ -75,6 +75,18 @@ $ SET students "Jon"
 $ GET "students"
 $ SET students "Maria"
 $ GET "students"
+
+$ SET student:1 '{"id":1,"name":"Jon","age":20,"course":"DAM"}'
+
+$ GET student:1
+$ SET student:1 '{"id":1,"name":"Jon","age":21,"course":"DAM"}'     # modificamos sus datos       # modificamos la edad
+
+$ SET student:2 '{"id":2,"name":"Ane","age":21,"course":"DAM"}'
+
+$ SET student:3 '{"id":3,"name":"Mikel","age":19,"course":"IA"}'
+
+$ KEYS student:*     # conseguir todos los alumnos - no hay una forma de conseguir todos los datos de golpe, como una consulta de MongoDB o SQL. Hay que ir, uno al uno
+
 ```
 
 Ejemplo comandos para crear una clave y valor:
