@@ -1,0 +1,1619 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Desafío de Control de Acceso: Modelo AAA y Modelos de Autorización (DAC, RBAC, ABAC)</title>
+    <!-- Carga de Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Carga de fuente Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Carga de iconos Lucide -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+        .fade-in {
+            animation: fadeIn 0.35s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Estilos de impresión para el resumen de resultados */
+        @media print {
+            .no-print { display: none !important; }
+            body { background-color: white; }
+            .print-area { box-shadow: none !important; border: 1px solid #cbd5e1 !important; }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Barra Superior de Navegación y Gamificación -->
+    <header class="bg-slate-900 text-white shadow-lg sticky top-0 z-40 no-print">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex flex-col md:flex-row items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="bg-indigo-600 p-2 rounded-xl shadow-inner">
+                    <i data-lucide="shield-check" class="w-6 h-6 text-white"></i>
+                </div>
+                <div>
+                    <span class="text-xs uppercase tracking-wider text-indigo-300 font-semibold block">TechSecure S.A. · Laboratorio Interactivo</span>
+                    <h1 class="text-base sm:text-lg font-bold leading-tight">Desafío de Control de Acceso: AAA, DAC, RBAC y ABAC</h1>
+                </div>
+            </div>
+
+            <!-- Indicadores de Progreso y Puntuación -->
+            <div class="flex items-center gap-4 w-full md:w-auto justify-between md:justify-end">
+                <div class="flex items-center gap-2 bg-slate-800 px-3 py-1.5 rounded-xl border border-slate-700">
+                    <i data-lucide="award" class="w-4 h-4 text-amber-400"></i>
+                    <span class="text-xs text-slate-300">Puntos:</span>
+                    <span id="scoreDisplay" class="font-bold text-amber-400 text-sm">0</span>
+                </div>
+                <div class="flex flex-col w-36 sm:w-44">
+                    <div class="flex justify-between text-xs mb-1">
+                        <span class="text-slate-300">Progreso</span>
+                        <span id="progressText" class="font-semibold text-indigo-300">0%</span>
+                    </div>
+                    <div class="w-full bg-slate-700 h-2 rounded-full overflow-hidden">
+                        <div id="progressBar" class="bg-gradient-to-r from-indigo-500 to-emerald-400 h-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pestañas de Navegación entre Fases -->
+        <nav class="bg-slate-800 border-t border-slate-700 overflow-x-auto">
+            <div class="max-w-6xl mx-auto px-4 flex space-x-1 py-2 text-xs sm:text-sm" id="navTabs">
+                <!-- Generado dinámicamente por JS -->
+            </div>
+        </nav>
+    </header>
+
+    <!-- Contenedor Principal -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 py-6 sm:py-8">
+        <!-- Mensaje Toast / Notificación -->
+        <div id="toastBox" class="hidden fixed bottom-5 right-5 z-50 max-w-sm bg-slate-900 text-white px-4 py-3 rounded-xl shadow-2xl border border-slate-700 flex items-center gap-3 fade-in no-print">
+            <i id="toastIcon" data-lucide="info" class="w-5 h-5 text-indigo-400 shrink-0"></i>
+            <p id="toastMessage" class="text-sm font-medium"></p>
+        </div>
+
+        <!-- VISTAS DE LAS FASES -->
+
+        <!-- FASE 0: INTRODUCCIÓN AL MARCO AAA -->
+        <section id="step-0" class="step-section fade-in space-y-6">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-6">
+                    <div>
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 mb-2">
+                            <i data-lucide="building-2" class="w-3.5 h-3.5"></i> Bienvenida a TechSecure S.A.
+                        </span>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">El Marco AAA y el Control de Acceso</h2>
+                        <p class="text-slate-600 mt-2 max-w-3xl">
+                            Acabas de incorporarte al equipo de ciberseguridad de <strong>TechSecure S.A.</strong> Tu misión hoy es comprender y poner a prueba cómo protegemos los documentos confidenciales de la empresa antes de superar la certificación interna.
+                        </p>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 shrink-0 text-center">
+                        <p class="text-xs text-slate-500 uppercase font-semibold">Recorrido</p>
+                        <p class="text-lg font-bold text-slate-800">3 Estaciones + Quiz</p>
+                        <p class="text-xs text-indigo-600 font-medium">100% Práctico</p>
+                    </div>
+                </div>
+
+                <!-- Paso previo: Identificación -->
+                <div class="mt-6 bg-amber-50 border border-amber-200 rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center gap-4">
+                    <div class="bg-amber-100 text-amber-700 p-3 rounded-xl shrink-0">
+                        <i data-lucide="user-check" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-bold uppercase tracking-wider bg-amber-200 text-amber-900 px-2 py-0.5 rounded-md">¡OJO! Paso previo a AAA</span>
+                            <h3 class="font-bold text-slate-900 text-base sm:text-lg">Identificación: ¿Quién dices que eres?</h3>
+                        </div>
+                        <p class="text-sm text-slate-700 mt-1">
+                            Antes de demostrar nada, el usuario declara su identidad frente al sistema. Por ejemplo: <strong>introducir tu nombre de usuario o correo electrónico</strong> en una pantalla de inicio de sesión.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Tarjetas de las 3 A -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mt-6">
+                    <!-- A1: Authentication -->
+                    <div class="bg-gradient-to-b from-blue-50/70 to-white border border-blue-200 rounded-2xl p-5 flex flex-col justify-between shadow-sm">
+                        <div>
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="w-9 h-9 rounded-xl bg-blue-600 text-white font-extrabold flex items-center justify-center text-lg">A</span>
+                                <span class="text-xs font-semibold text-blue-700 bg-blue-100 px-2.5 py-1 rounded-full">Authentication</span>
+                            </div>
+                            <h3 class="text-lg font-bold text-slate-900">Autenticación</h3>
+                            <p class="text-sm font-semibold text-blue-700 mt-1">¿Cómo demuestras que eres quien dices ser?</p>
+                            <p class="text-sm text-slate-600 mt-2">Verifica la identidad declarada mediante credenciales válidas.</p>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-blue-100">
+                            <p class="text-xs font-semibold text-slate-500 uppercase mb-1.5">Ejemplos habituales:</p>
+                            <ul class="text-xs text-slate-700 space-y-1">
+                                <li class="flex items-center gap-1.5"><i data-lucide="key-round" class="w-3.5 h-3.5 text-blue-600"></i> Contraseñas o claves SSH</li>
+                                <li class="flex items-center gap-1.5"><i data-lucide="smartphone" class="w-3.5 h-3.5 text-blue-600"></i> Teléfonos móviles (código OTP)</li>
+                                <li class="flex items-center gap-1.5"><i data-lucide="fingerprint" class="w-3.5 h-3.5 text-blue-600"></i> Biometría (huella dactilar, Face ID)</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- A2: Authorization -->
+                    <div class="bg-gradient-to-b from-indigo-50/70 to-white border border-indigo-200 rounded-2xl p-5 flex flex-col justify-between shadow-sm">
+                        <div>
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="w-9 h-9 rounded-xl bg-indigo-600 text-white font-extrabold flex items-center justify-center text-lg">A</span>
+                                <span class="text-xs font-semibold text-indigo-700 bg-indigo-100 px-2.5 py-1 rounded-full">Authorization</span>
+                            </div>
+                            <h3 class="text-lg font-bold text-slate-900">Autorización</h3>
+                            <p class="text-sm font-semibold text-indigo-700 mt-1">¿A qué recursos puedes acceder y qué puedes hacer?</p>
+                            <p class="text-sm text-slate-600 mt-2">Una vez autenticado, determina tus permisos mediante 3 modelos principales:</p>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-indigo-100 space-y-1.5">
+                            <div class="text-xs bg-white border border-indigo-100 rounded-lg px-2.5 py-1.5">
+                                <strong class="text-indigo-700">DAC:</strong> El propietario decide quién tiene acceso.
+                            </div>
+                            <div class="text-xs bg-white border border-indigo-100 rounded-lg px-2.5 py-1.5">
+                                <strong class="text-indigo-700">RBAC:</strong> Los permisos dependen del rol del usuario.
+                            </div>
+                            <div class="text-xs bg-white border border-indigo-100 rounded-lg px-2.5 py-1.5">
+                                <strong class="text-indigo-700">ABAC:</strong> Dependen de atributos y condiciones.
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- A3: Accounting -->
+                    <div class="bg-gradient-to-b from-emerald-50/70 to-white border border-emerald-200 rounded-2xl p-5 flex flex-col justify-between shadow-sm">
+                        <div>
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="w-9 h-9 rounded-xl bg-emerald-600 text-white font-extrabold flex items-center justify-center text-lg">A</span>
+                                <span class="text-xs font-semibold text-emerald-700 bg-emerald-100 px-2.5 py-1 rounded-full">Accounting</span>
+                            </div>
+                            <h3 class="text-lg font-bold text-slate-900">Registro de Actividad</h3>
+                            <p class="text-sm font-semibold text-emerald-700 mt-1">¿Qué has hecho?</p>
+                            <p class="text-sm text-slate-600 mt-2">Audita y registra las acciones realizadas, archivos abiertos, hora de conexión y cambios efectuados.</p>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-emerald-100">
+                            <p class="text-xs font-semibold text-slate-500 uppercase mb-1.5">Ejemplo de Log:</p>
+                            <div class="bg-slate-900 text-emerald-400 font-mono text-[11px] p-2.5 rounded-lg leading-relaxed">
+                                [10:14:02] USER: alice<br>
+                                ACTION: READ /finanzas/salarios.xlsx<br>
+                                STATUS: ALLOWED (200 OK)
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Ingreso opcional de nombre del estudiante -->
+                <div class="mt-8 pt-6 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div class="w-full sm:w-80">
+                        <label for="studentName" class="block text-xs font-semibold text-slate-600 mb-1">Tu nombre o alias (para tu diploma final):</label>
+                        <input type="text" id="studentName" placeholder="Ej. Alex García" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <button onclick="completeIntro()" class="w-full sm:w-auto bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-6 py-3 rounded-xl shadow-md hover:shadow-lg transition flex items-center justify-center gap-2">
+                        <span>Comenzar Estación 1: DAC</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- FASE 1: ESTACIÓN 1 - DAC -->
+        <section id="step-1" class="step-section hidden fade-in space-y-6">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-purple-600 bg-purple-50 px-2.5 py-1 rounded-full">Estación 1 de 3</span>
+                        <h2 class="text-2xl font-extrabold text-slate-900 mt-1">DAC: Control de Acceso Discrecional</h2>
+                        <p class="text-sm text-slate-600 mt-1"><em>Discretionary Access Control</em> — <strong>"El propietario decide quién tiene acceso"</strong> (Ej. Un compañero comparte una carpeta contigo en Google Drive).</p>
+                    </div>
+                    <div class="bg-purple-50 border border-purple-200 px-3.5 py-2 rounded-xl text-xs text-purple-900">
+                        <strong>Tu rol actual:</strong> Propietario de los documentos
+                    </div>
+                </div>
+
+                <!-- Instrucciones del caso práctico -->
+                <div class="mt-5 bg-slate-50 border border-slate-200 rounded-xl p-4">
+                    <h3 class="font-bold text-slate-800 text-sm flex items-center gap-2">
+                        <i data-lucide="clipboard-list" class="w-4 h-4 text-purple-600"></i>
+                        Reto Práctico: Reparte los permisos como propietario
+                    </h3>
+                    <p class="text-xs sm:text-sm text-slate-600 mt-1">
+                        Has creado 3 documentos confidenciales. Como <strong>propietario</strong>, tienes total discreción para decidir qué puede hacer cada compañero, siguiendo estas necesidades de tu equipo:
+                    </p>
+                    <ul class="mt-2 grid grid-cols-1 md:grid-cols-3 gap-2 text-xs text-slate-700">
+                        <li class="bg-white p-2.5 rounded-lg border border-slate-200">
+                            <strong>1. Salarios:</strong> Muy confidencial. Solo el <em>Gerente</em> puede leerlo; el resto debe tener <em>Sin acceso</em>.
+                        </li>
+                        <li class="bg-white p-2.5 rounded-lg border border-slate-200">
+                            <strong>2. Plan de Proyecto:</strong> El <em>Gerente</em> y el <em>Desarrollador</em> necesitan <em>Modificar</em>; el <em>Profesor</em> solo <em>Lectura</em>; el <em>Becario</em> <em>Sin acceso</em>.
+                        </li>
+                        <li class="bg-white p-2.5 rounded-lg border border-slate-200">
+                            <strong>3. Eventos de Empresa:</strong> Información abierta. Todos (<em>Gerente, Profesor, Desarrollador y Becario</em>) deben tener permiso de <em>Lectura</em>.
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Tabla interactiva de asignación DAC -->
+                <div class="mt-6 overflow-x-auto">
+                    <table class="w-full text-left border-collapse rounded-xl overflow-hidden border border-slate-200">
+                        <thead>
+                            <tr class="bg-slate-100 text-slate-700 text-xs uppercase">
+                                <th class="p-3.5 border-b border-slate-200">Usuario / Compañero</th>
+                                <th class="p-3.5 border-b border-slate-200">
+                                    <div class="flex items-center gap-1.5"><i data-lucide="banknote" class="w-4 h-4 text-rose-600"></i> Salarios</div>
+                                </th>
+                                <th class="p-3.5 border-b border-slate-200">
+                                    <div class="flex items-center gap-1.5"><i data-lucide="folder-kanban" class="w-4 h-4 text-indigo-600"></i> Plan de Proyecto</div>
+                                </th>
+                                <th class="p-3.5 border-b border-slate-200">
+                                    <div class="flex items-center gap-1.5"><i data-lucide="calendar-heart" class="w-4 h-4 text-emerald-600"></i> Eventos de Empresa</div>
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody id="dacTableBody" class="divide-y divide-slate-200 text-sm bg-white">
+                            <!-- Rellenado dinámicamente -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+                    <button onclick="checkDacPolicy()" class="bg-purple-600 hover:bg-purple-700 text-white font-semibold px-5 py-2.5 rounded-xl text-sm transition flex items-center gap-2 shadow-sm">
+                        <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                        <span>Aplicar y Comprobar Permisos del Propietario</span>
+                    </button>
+                    <span id="dacFeedback" class="text-sm font-medium"></span>
+                </div>
+
+                <!-- Mini Simulador de Prueba DAC -->
+                <div class="mt-6 bg-indigo-50/60 border border-indigo-200 rounded-xl p-4">
+                    <h4 class="text-sm font-bold text-indigo-950 flex items-center gap-2">
+                        <i data-lucide="play-circle" class="w-4 h-4 text-indigo-600"></i>
+                        Simulador en vivo: Prueba las reglas que acabas de configurar
+                    </h4>
+                    <p class="text-xs text-slate-600 mt-0.5 mb-3">Selecciona un usuario, un documento y una acción para comprobar qué ocurre en tiempo real con tus permisos actuales.</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+                        <select id="simDacUser" class="bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs sm:text-sm">
+                            <option value="manager">Gerente (Manager)</option>
+                            <option value="teacher">Profesor (Teacher)</option>
+                            <option value="developer">Desarrollador (Developer)</option>
+                            <option value="intern">Becario (Intern)</option>
+                        </select>
+                        <select id="simDacDoc" class="bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs sm:text-sm">
+                            <option value="salarios">Doc: Salarios</option>
+                            <option value="proyecto">Doc: Plan de Proyecto</option>
+                            <option value="eventos">Doc: Eventos de Empresa</option>
+                        </select>
+                        <select id="simDacAction" class="bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs sm:text-sm">
+                            <option value="read">Intentar Leer</option>
+                            <option value="write">Intentar Modificar</option>
+                        </select>
+                        <button onclick="runDacSimulation()" class="bg-slate-800 hover:bg-slate-900 text-white font-semibold rounded-xl px-4 py-2 text-xs sm:text-sm transition">
+                            Simular Intento
+                        </button>
+                    </div>
+                    <div id="simDacResult" class="mt-3 hidden p-3 rounded-xl text-xs sm:text-sm font-medium"></div>
+                </div>
+
+                <!-- Pregunta de Reflexión Obligatoria Estación 1 -->
+                <div class="mt-6 pt-6 border-t border-slate-200">
+                    <h3 class="font-bold text-slate-900 text-base flex items-center gap-2">
+                        <i data-lucide="help-circle" class="w-5 h-5 text-purple-600"></i>
+                        Pregunta de Reflexión (Estación 1): ¿Quién decide qué usuarios pueden acceder a los documentos en el modelo DAC?
+                    </h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-3" id="dacReflectionOptions">
+                        <button onclick="answerDacReflection(0, this)" class="reflection-btn text-left p-3.5 rounded-xl border border-slate-200 hover:border-purple-400 bg-white text-sm transition">
+                            <strong>A)</strong> El departamento de recursos humanos según el contrato.
+                        </button>
+                        <button onclick="answerDacReflection(1, this)" class="reflection-btn text-left p-3.5 rounded-xl border border-slate-200 hover:border-purple-400 bg-white text-sm transition">
+                            <strong>B)</strong> El propietario (dueño) del recurso o documento a su discreción.
+                        </button>
+                        <button onclick="answerDacReflection(2, this)" class="reflection-btn text-left p-3.5 rounded-xl border border-slate-200 hover:border-purple-400 bg-white text-sm transition">
+                            <strong>C)</strong> Un reloj interno según la hora del día.
+                        </button>
+                    </div>
+                    <p id="dacReflectionFeedback" class="mt-2.5 text-sm font-medium"></p>
+                </div>
+
+                <div class="mt-6 flex justify-end">
+                    <button id="btnNext1" onclick="goToStep(2)" disabled class="disabled:opacity-40 disabled:cursor-not-allowed bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-6 py-2.5 rounded-xl text-sm transition flex items-center gap-2">
+                        <span>Avanzar a Estación 2: RBAC</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- FASE 2: ESTACIÓN 2 - RBAC -->
+        <section id="step-2" class="step-section hidden fade-in space-y-6">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-blue-600 bg-blue-50 px-2.5 py-1 rounded-full">Estación 2 de 3</span>
+                        <h2 class="text-2xl font-extrabold text-slate-900 mt-1">RBAC: Control de Acceso Basado en Roles</h2>
+                        <p class="text-sm text-slate-600 mt-1"><em>Role-Based Access Control</em> — <strong>"Los permisos dependen del rol o puesto del usuario"</strong> (Ej. Un profesor puede poner notas, pero un alumno no).</p>
+                    </div>
+                    <div class="bg-blue-50 border border-blue-200 px-3.5 py-2 rounded-xl text-xs text-blue-900">
+                        <strong>Pregunta clave:</strong> ¿Qué puesto tienes?
+                    </div>
+                </div>
+
+                <!-- Matriz Oficial de Roles -->
+                <div class="mt-5">
+                    <h3 class="text-sm font-bold text-slate-800 mb-2 flex items-center gap-2">
+                        <i data-lucide="table" class="w-4 h-4 text-blue-600"></i>
+                        Matriz Oficial de Permisos por Rol de TechSecure S.A.
+                    </h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-center border-collapse rounded-xl overflow-hidden border border-slate-200 text-sm">
+                            <thead>
+                                <tr class="bg-slate-800 text-white text-xs uppercase">
+                                    <th class="p-3 text-left">Rol / Puesto</th>
+                                    <th class="p-3">Ver documentos</th>
+                                    <th class="p-3">Editar documentos</th>
+                                    <th class="p-3">Gestionar usuarios</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-200 bg-white">
+                                <tr>
+                                    <td class="p-3 text-left font-bold text-slate-900 flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> Administrador</td>
+                                    <td class="p-3"><span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">Sí</span></td>
+                                    <td class="p-3"><span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">Sí</span></td>
+                                    <td class="p-3"><span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">Sí</span></td>
+                                </tr>
+                                <tr>
+                                    <td class="p-3 text-left font-bold text-slate-900 flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span> Gerente (Manager)</td>
+                                    <td class="p-3"><span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">Sí</span></td>
+                                    <td class="p-3"><span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">Sí</span></td>
+                                    <td class="p-3"><span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-100 text-rose-800">No</span></td>
+                                </tr>
+                                <tr>
+                                    <td class="p-3 text-left font-bold text-slate-900 flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span> Empleado (Employee)</td>
+                                    <td class="p-3"><span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">Sí</span></td>
+                                    <td class="p-3"><span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-100 text-rose-800">No</span></td>
+                                    <td class="p-3"><span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-100 text-rose-800">No</span></td>
+                                </tr>
+                                <tr>
+                                    <td class="p-3 text-left font-bold text-slate-900 flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> Becario (Intern)</td>
+                                    <td class="p-3"><span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">Limitado</span></td>
+                                    <td class="p-3"><span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-100 text-rose-800">No</span></td>
+                                    <td class="p-3"><span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-100 text-rose-800">No</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Reto Interactivo RBAC: Tarjetas de decisión -->
+                <div class="mt-6">
+                    <h3 class="text-sm font-bold text-slate-800 mb-3 flex items-center gap-2">
+                        <i data-lucide="user-cog" class="w-4 h-4 text-blue-600"></i>
+                        Reto Práctico: Evalúa cada solicitud según la tarjeta de rol del usuario
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="rbacCardsContainer">
+                        <!-- Generado por JS -->
+                    </div>
+                    <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+                        <button onclick="checkRbacChallenge()" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-5 py-2.5 rounded-xl text-sm transition flex items-center gap-2 shadow-sm">
+                            <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                            <span>Verificar Decisiones RBAC</span>
+                        </button>
+                        <span id="rbacFeedback" class="text-sm font-medium"></span>
+                    </div>
+                </div>
+
+                <!-- Pregunta de Reflexión Obligatoria Estación 2 -->
+                <div class="mt-6 pt-6 border-t border-slate-200">
+                    <h3 class="font-bold text-slate-900 text-base flex items-center gap-2">
+                        <i data-lucide="help-circle" class="w-5 h-5 text-blue-600"></i>
+                        Pregunta de Reflexión (Estación 2): ¿El usuario decide sus propios permisos manualmente, o vienen determinados por su rol?
+                    </h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3" id="rbacReflectionOptions">
+                        <button onclick="answerRbacReflection(0, this)" class="reflection-btn text-left p-3.5 rounded-xl border border-slate-200 hover:border-blue-400 bg-white text-sm transition">
+                            <strong>A)</strong> El propio usuario elige qué botones activar en su perfil cada mañana.
+                        </button>
+                        <button onclick="answerRbacReflection(1, this)" class="reflection-btn text-left p-3.5 rounded-xl border border-slate-200 hover:border-blue-400 bg-white text-sm transition">
+                            <strong>B)</strong> Vienen determinados automáticamente por el rol o puesto que ocupa en la organización.
+                        </button>
+                    </div>
+                    <p id="rbacReflectionFeedback" class="mt-2.5 text-sm font-medium"></p>
+                </div>
+
+                <div class="mt-6 flex justify-between">
+                    <button onclick="goToStep(1)" class="text-slate-600 hover:text-slate-900 font-medium px-4 py-2 rounded-xl text-sm">
+                        ← Anterior
+                    </button>
+                    <button id="btnNext2" onclick="goToStep(3)" disabled class="disabled:opacity-40 disabled:cursor-not-allowed bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-6 py-2.5 rounded-xl text-sm transition flex items-center gap-2">
+                        <span>Avanzar a Estación 3: ABAC</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- FASE 3: ESTACIÓN 3 - ABAC -->
+        <section id="step-3" class="step-section hidden fade-in space-y-6">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-full">Estación 3 de 3</span>
+                        <h2 class="text-2xl font-extrabold text-slate-900 mt-1">ABAC: Control de Acceso Basado en Atributos</h2>
+                        <p class="text-sm text-slate-600 mt-1"><em>Attribute-Based Access Control</em> — <strong>"Los permisos dependen de atributos y condiciones dinámicas"</strong> (Ej. Solo puedes acceder si estás conectado desde la empresa).</p>
+                    </div>
+                    <div class="bg-emerald-50 border border-emerald-200 px-3.5 py-2 rounded-xl text-xs text-emerald-900">
+                        <strong>Pregunta clave:</strong> ¿Qué condiciones cumples?
+                    </div>
+                </div>
+
+                <!-- Política ABAC Activa -->
+                <div class="mt-5 bg-slate-900 text-white rounded-2xl p-5">
+                    <div class="flex items-center gap-2 text-emerald-400 text-xs font-bold uppercase tracking-wider mb-2">
+                        <i data-lucide="cpu" class="w-4 h-4"></i> Política Dinámica del Servidor Financiero (Deben cumplirse las 3 reglas)
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
+                        <div class="bg-slate-800 border border-slate-700 rounded-xl p-3 flex items-center gap-3">
+                            <i data-lucide="briefcase" class="w-5 h-5 text-emerald-400 shrink-0"></i>
+                            <div>
+                                <span class="text-xs text-slate-400 block">Atributo Usuario</span>
+                                <strong>Depto: Finanzas</strong>
+                            </div>
+                        </div>
+                        <div class="bg-slate-800 border border-slate-700 rounded-xl p-3 flex items-center gap-3">
+                            <i data-lucide="laptop" class="w-5 h-5 text-emerald-400 shrink-0"></i>
+                            <div>
+                                <span class="text-xs text-slate-400 block">Atributo Entorno</span>
+                                <strong>Dispositivo: PC de empresa</strong>
+                            </div>
+                        </div>
+                        <div class="bg-slate-800 border border-slate-700 rounded-xl p-3 flex items-center gap-3">
+                            <i data-lucide="clock" class="w-5 h-5 text-emerald-400 shrink-0"></i>
+                            <div>
+                                <span class="text-xs text-slate-400 block">Atributo Contextual</span>
+                                <strong>Horario: 08:00 – 18:00</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Reto: Evaluar las 4 tarjetas de usuario -->
+                <div class="mt-6">
+                    <h3 class="text-sm font-bold text-slate-800 mb-3 flex items-center gap-2">
+                        <i data-lucide="scan-line" class="w-4 h-4 text-emerald-600"></i>
+                        Reto Práctico: Decide si cada usuario obtiene acceso y selecciona el motivo exacto
+                    </h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse rounded-xl overflow-hidden border border-slate-200 text-sm">
+                            <thead>
+                                <tr class="bg-slate-100 text-slate-700 text-xs uppercase">
+                                    <th class="p-3">Usuario</th>
+                                    <th class="p-3">Departamento</th>
+                                    <th class="p-3">Dispositivo</th>
+                                    <th class="p-3">Hora</th>
+                                    <th class="p-3">¿Acceso?</th>
+                                    <th class="p-3">Motivo de la decisión</th>
+                                </tr>
+                            </thead>
+                            <tbody id="abacTableBody" class="divide-y divide-slate-200 bg-white">
+                                <!-- Generado por JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+                        <button onclick="checkAbacChallenge()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-5 py-2.5 rounded-xl text-sm transition flex items-center gap-2 shadow-sm">
+                            <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                            <span>Comprobar Evaluación ABAC</span>
+                        </button>
+                        <span id="abacFeedback" class="text-sm font-medium"></span>
+                    </div>
+                </div>
+
+                <!-- Mini-Simulador Interactivo: Prueba tus propios atributos -->
+                <div class="mt-6 bg-emerald-50/70 border border-emerald-200 rounded-2xl p-5">
+                    <h4 class="text-sm font-bold text-emerald-950 flex items-center gap-2">
+                        <i data-lucide="sliders" class="w-4 h-4 text-emerald-600"></i>
+                        Laboratorio ABAC en tiempo real: Prueba tus propios atributos
+                    </h4>
+                    <p class="text-xs text-slate-600 mt-0.5 mb-3">Modifica las variables de contexto y observa cómo el motor ABAC evalúa cada condición al instante:</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Departamento:</label>
+                            <select id="simAbacDept" onchange="updateAbacSandbox()" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm">
+                                <option value="Finanzas">Finanzas</option>
+                                <option value="Marketing">Marketing</option>
+                                <option value="Desarrollo">Desarrollo</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Dispositivo:</label>
+                            <select id="simAbacDevice" onchange="updateAbacSandbox()" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm">
+                                <option value="PC de empresa">PC de empresa</option>
+                                <option value="Portátil personal">Portátil personal</option>
+                                <option value="Móvil público">Móvil público</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Hora de conexión (<span id="simAbacHourLabel" class="font-bold text-emerald-700">11:00</span>):</label>
+                            <input type="range" id="simAbacHour" min="0" max="23" value="11" oninput="updateAbacSandbox()" class="w-full accent-emerald-600 mt-2">
+                        </div>
+                    </div>
+                    <div id="simAbacSandboxOutput" class="mt-4 p-3.5 rounded-xl bg-white border border-emerald-200 text-sm">
+                        <!-- Actualizado en tiempo real -->
+                    </div>
+                </div>
+
+                <!-- Pregunta de Reflexión Obligatoria Estación 3 -->
+                <div class="mt-6 pt-6 border-t border-slate-200">
+                    <h3 class="font-bold text-slate-900 text-base flex items-center gap-2">
+                        <i data-lucide="help-circle" class="w-5 h-5 text-emerald-600"></i>
+                        Pregunta de Reflexión (Estación 3): ¿El acceso depende solo de quién eres, o también de las condiciones y el contexto?
+                    </h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3" id="abacReflectionOptions">
+                        <button onclick="answerAbacReflection(0, this)" class="reflection-btn text-left p-3.5 rounded-xl border border-slate-200 hover:border-emerald-400 bg-white text-sm transition">
+                            <strong>A)</strong> Depende exclusivamente de tu nombre de usuario, sin importar desde dónde te conectes.
+                        </button>
+                        <button onclick="answerAbacReflection(1, this)" class="reflection-btn text-left p-3.5 rounded-xl border border-slate-200 hover:border-emerald-400 bg-white text-sm transition">
+                            <strong>B)</strong> También depende de las condiciones y atributos (departamento, dispositivo, ubicación, horario).
+                        </button>
+                    </div>
+                    <p id="abacReflectionFeedback" class="mt-2.5 text-sm font-medium"></p>
+                </div>
+
+                <div class="mt-6 flex justify-between">
+                    <button onclick="goToStep(2)" class="text-slate-600 hover:text-slate-900 font-medium px-4 py-2 rounded-xl text-sm">
+                        ← Anterior
+                    </button>
+                    <button id="btnNext3" onclick="goToStep(4)" disabled class="disabled:opacity-40 disabled:cursor-not-allowed bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-6 py-2.5 rounded-xl text-sm transition flex items-center gap-2">
+                        <span>Avanzar a Tabla Comparativa Final</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- FASE 4: TABLA COMPARATIVA FINAL (RETO DE SÍNTESIS) -->
+        <section id="step-4" class="step-section hidden fade-in space-y-6">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8">
+                <div class="border-b border-slate-100 pb-4">
+                    <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-full">Reto de Síntesis</span>
+                    <h2 class="text-2xl font-extrabold text-slate-900 mt-1">Tabla Comparativa Final de Modelos</h2>
+                    <p class="text-sm text-slate-600 mt-1">Antes de desbloquear el examen de certificación de 10 preguntas, completa correctamente la tabla resumen seleccionando qué determina el acceso y la pregunta clave de cada modelo.</p>
+                </div>
+
+                <div class="mt-6 overflow-x-auto">
+                    <table class="w-full text-left border-collapse rounded-xl overflow-hidden border border-slate-200 text-sm">
+                        <thead>
+                            <tr class="bg-slate-800 text-white text-xs uppercase">
+                                <th class="p-3.5">Modelo</th>
+                                <th class="p-3.5">¿Qué determina el acceso?</th>
+                                <th class="p-3.5">Pregunta clave</th>
+                                <th class="p-3.5">Ejemplo sencillo</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-200 bg-white">
+                            <tr>
+                                <td class="p-3.5">
+                                    <strong class="text-purple-700 block">DAC</strong>
+                                    <span class="text-xs text-slate-500">Control de acceso discrecional</span>
+                                </td>
+                                <td class="p-3.5">
+                                    <select id="compDacDet" class="w-full border border-slate-300 rounded-xl p-2.5 text-sm bg-slate-50">
+                                        <option value="">-- Selecciona --</option>
+                                        <option value="role">El rol o puesto del usuario</option>
+                                        <option value="owner">El propietario del recurso</option>
+                                        <option value="attr">Atributos del usuario, recurso y contexto</option>
+                                    </select>
+                                </td>
+                                <td class="p-3.5">
+                                    <select id="compDacQ" class="w-full border border-slate-300 rounded-xl p-2.5 text-sm bg-slate-50">
+                                        <option value="">-- Selecciona --</option>
+                                        <option value="q_cond">¿Qué condiciones cumples?</option>
+                                        <option value="q_role">¿Qué puesto tienes?</option>
+                                        <option value="q_owner">¿Quién te da permiso?</option>
+                                    </select>
+                                </td>
+                                <td class="p-3.5 text-xs text-slate-600">Un compañero comparte una carpeta contigo.</td>
+                            </tr>
+                            <tr>
+                                <td class="p-3.5">
+                                    <strong class="text-blue-700 block">RBAC</strong>
+                                    <span class="text-xs text-slate-500">Control basado en roles</span>
+                                </td>
+                                <td class="p-3.5">
+                                    <select id="compRbacDet" class="w-full border border-slate-300 rounded-xl p-2.5 text-sm bg-slate-50">
+                                        <option value="">-- Selecciona --</option>
+                                        <option value="role">El rol o puesto del usuario</option>
+                                        <option value="owner">El propietario del recurso</option>
+                                        <option value="attr">Atributos del usuario, recurso y contexto</option>
+                                    </select>
+                                </td>
+                                <td class="p-3.5">
+                                    <select id="compRbacQ" class="w-full border border-slate-300 rounded-xl p-2.5 text-sm bg-slate-50">
+                                        <option value="">-- Selecciona --</option>
+                                        <option value="q_cond">¿Qué condiciones cumples?</option>
+                                        <option value="q_role">¿Qué puesto tienes?</option>
+                                        <option value="q_owner">¿Quién te da permiso?</option>
+                                    </select>
+                                </td>
+                                <td class="p-3.5 text-xs text-slate-600">Un profesor puede poner notas, pero un alumno no.</td>
+                            </tr>
+                            <tr>
+                                <td class="p-3.5">
+                                    <strong class="text-emerald-700 block">ABAC</strong>
+                                    <span class="text-xs text-slate-500">Control basado en atributos</span>
+                                </td>
+                                <td class="p-3.5">
+                                    <select id="compAbacDet" class="w-full border border-slate-300 rounded-xl p-2.5 text-sm bg-slate-50">
+                                        <option value="">-- Selecciona --</option>
+                                        <option value="role">El rol o puesto del usuario</option>
+                                        <option value="owner">El propietario del recurso</option>
+                                        <option value="attr">Atributos del usuario, recurso y contexto</option>
+                                    </select>
+                                </td>
+                                <td class="p-3.5">
+                                    <select id="compAbacQ" class="w-full border border-slate-300 rounded-xl p-2.5 text-sm bg-slate-50">
+                                        <option value="">-- Selecciona --</option>
+                                        <option value="q_cond">¿Qué condiciones cumples?</option>
+                                        <option value="q_role">¿Qué puesto tienes?</option>
+                                        <option value="q_owner">¿Quién te da permiso?</option>
+                                    </select>
+                                </td>
+                                <td class="p-3.5 text-xs text-slate-600">Solo puedes acceder si estás conectado desde la empresa.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="mt-5 flex flex-wrap items-center justify-between gap-3">
+                    <button onclick="checkComparisonTable()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-5 py-2.5 rounded-xl text-sm transition flex items-center gap-2 shadow-sm">
+                        <i data-lucide="check-square" class="w-4 h-4"></i>
+                        <span>Validar Tabla Comparativa</span>
+                    </button>
+                    <span id="compFeedback" class="text-sm font-medium"></span>
+                </div>
+
+                <div class="mt-6 pt-4 border-t border-slate-100 flex justify-between">
+                    <button onclick="goToStep(3)" class="text-slate-600 hover:text-slate-900 font-medium px-4 py-2 rounded-xl text-sm">
+                        ← Anterior
+                    </button>
+                    <button id="btnNext4" onclick="goToStep(5)" disabled class="disabled:opacity-40 disabled:cursor-not-allowed bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-6 py-2.5 rounded-xl text-sm transition flex items-center gap-2 shadow-md">
+                        <span>Desbloquear Cuestionario Final (10 Preguntas)</span>
+                        <i data-lucide="graduation-cap" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- FASE 5: CUESTIONARIO FINAL DE 10 PREGUNTAS -->
+        <section id="step-5" class="step-section hidden fade-in space-y-6">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8 print-area">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-5">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-amber-700 bg-amber-100 px-2.5 py-1 rounded-full">Evaluación Final</span>
+                        <h2 class="text-2xl font-extrabold text-slate-900 mt-1">Cuestionario de Certificación: AAA y Control de Acceso</h2>
+                        <p class="text-sm text-slate-600 mt-1">Responde a las 10 preguntas de opción múltiple para obtener tu calificación y el desglose detallado de cada concepto.</p>
+                    </div>
+                    <div id="quizHeaderBadge" class="hidden bg-indigo-50 border border-indigo-200 px-4 py-2.5 rounded-xl text-center">
+                        <span class="text-xs text-indigo-600 font-semibold block">Nota Final</span>
+                        <span id="quizFinalScore" class="text-2xl font-extrabold text-indigo-900">0 / 10</span>
+                    </div>
+                </div>
+
+                <!-- Contenedor de las 10 preguntas -->
+                <div id="quizContainer" class="mt-6 space-y-6">
+                    <!-- Generado dinámicamente por JS -->
+                </div>
+
+                <!-- Botones de acción del Quiz -->
+                <div class="mt-8 pt-6 border-t border-slate-200 flex flex-wrap items-center justify-between gap-4 no-print">
+                    <button onclick="submitQuiz()" id="btnSubmitQuiz" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-7 py-3 rounded-xl shadow-md hover:shadow-lg transition flex items-center gap-2">
+                        <i data-lucide="send" class="w-4 h-4"></i>
+                        <span>Corregir Cuestionario (10 Preguntas)</span>
+                    </button>
+
+                    <div id="quizPostActions" class="hidden flex flex-wrap items-center gap-3">
+                        <button onclick="resetQuiz()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold px-4 py-2.5 rounded-xl text-sm transition flex items-center gap-2">
+                            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                            <span>Reintentar Cuestionario</span>
+                        </button>
+                        <button onclick="window.print()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-4 py-2.5 rounded-xl text-sm transition flex items-center gap-2">
+                            <i data-lucide="printer" class="w-4 h-4"></i>
+                            <span>Imprimir / Guardar PDF de Resultados</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Tarjeta de Diploma / Resumen al finalizar -->
+                <div id="certificateCard" class="hidden mt-8 bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white rounded-2xl p-6 sm:p-8 border border-indigo-500/30 shadow-xl">
+                    <div class="flex flex-col sm:flex-row items-center justify-between gap-4 border-b border-white/10 pb-4">
+                        <div class="flex items-center gap-3">
+                            <div class="p-3 bg-amber-400/20 border border-amber-400/40 rounded-2xl">
+                                <i data-lucide="award" class="w-8 h-8 text-amber-400"></i>
+                            </div>
+                            <div>
+                                <p class="text-xs uppercase tracking-widest text-indigo-300 font-semibold">Certificado de Completitud · TechSecure S.A.</p>
+                                <h3 id="certStudentName" class="text-xl sm:text-2xl font-extrabold text-white">Estudiante de Ciberseguridad</h3>
+                            </div>
+                        </div>
+                        <div class="text-center sm:text-right">
+                            <span class="text-xs text-slate-300 block">Calificación obtenida</span>
+                            <span id="certGrade" class="text-3xl font-extrabold text-emerald-400">10/10</span>
+                        </div>
+                    </div>
+                    <p id="certSummaryText" class="mt-4 text-sm text-slate-200 leading-relaxed"></p>
+                    <div class="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+                        <div class="bg-white/10 rounded-xl p-2.5 text-center">
+                            <span class="text-indigo-300 block">Marco AAA</span>
+                            <strong class="text-white">Completado</strong>
+                        </div>
+                        <div class="bg-white/10 rounded-xl p-2.5 text-center">
+                            <span class="text-purple-300 block">Estación 1: DAC</span>
+                            <strong class="text-white">Superada</strong>
+                        </div>
+                        <div class="bg-white/10 rounded-xl p-2.5 text-center">
+                            <span class="text-blue-300 block">Estación 2: RBAC</span>
+                            <strong class="text-white">Superada</strong>
+                        </div>
+                        <div class="bg-white/10 rounded-xl p-2.5 text-center">
+                            <span class="text-emerald-300 block">Estación 3: ABAC</span>
+                            <strong class="text-white">Superada</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Pie de página -->
+    <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-500 no-print">
+        Recurso interactivo de Seguridad Informática · Modelo AAA y Control de Acceso (DAC, RBAC, ABAC)
+    </footer>
+
+    <script>
+        // =========================================================================
+        // ESTADO GLOBAL DE LA APLICACIÓN
+        // =========================================================================
+        const state = {
+            currentStep: 0,
+            unlockedStep: 0,
+            score: 0,
+            completedSteps: [false, false, false, false, false, false],
+            dacPolicyDone: false,
+            dacReflectionDone: false,
+            rbacChallengeDone: false,
+            rbacReflectionDone: false,
+            abacChallengeDone: false,
+            abacReflectionDone: false,
+            compDone: false,
+            quizSubmitted: false
+        };
+
+        const stepsMeta = [
+            { id: 0, label: 'Inicio: AAA', icon: 'shield' },
+            { id: 1, label: '1. DAC', icon: 'user-check' },
+            { id: 2, label: '2. RBAC', icon: 'users' },
+            { id: 3, label: '3. ABAC', icon: 'sliders' },
+            { id: 4, label: 'Tabla Final', icon: 'table' },
+            { id: 5, label: 'Quiz (10)', icon: 'help-circle' }
+        ];
+
+        // =========================================================================
+        // DATOS DE LAS ESTACIONES Y DEL CUESTIONARIO
+        // =========================================================================
+        const dacUsers = [
+            { id: 'manager', name: 'Gerente (Manager)', roleHint: 'Dirección' },
+            { id: 'teacher', name: 'Profesor / Formador (Teacher)', roleHint: 'Formación' },
+            { id: 'developer', name: 'Desarrollador (Developer)', roleHint: 'Ingeniería' },
+            { id: 'intern', name: 'Becario (Intern)', roleHint: 'Prácticas' }
+        ];
+
+        // Solución esperada en Estación 1 (DAC)
+        const dacExpected = {
+            manager:   { salarios: 'read', proyecto: 'write', eventos: 'read' },
+            teacher:   { salarios: 'none', proyecto: 'read',  eventos: 'read' },
+            developer: { salarios: 'none', proyecto: 'write', eventos: 'read' },
+            intern:    { salarios: 'none', proyecto: 'none',  eventos: 'read' }
+        };
+
+        // Retos Estación 2 (RBAC)
+        const rbacCases = [
+            {
+                id: 'rbac1',
+                user: 'Laura (Becaria / Intern)',
+                action: 'Quiere editar el documento "Plan de Proyecto".',
+                expected: 'deny',
+                explanation: 'Denegado: En la matriz RBAC, el rol Becario tiene "No" en Editar documentos.'
+            },
+            {
+                id: 'rbac2',
+                user: 'Carlos (Empleado / Employee)',
+                action: 'Intenta crear y gestionar cuentas de nuevos usuarios.',
+                expected: 'deny',
+                explanation: 'Denegado: Solo el rol Administrador tiene permiso para Gestionar usuarios.'
+            },
+            {
+                id: 'rbac3',
+                user: 'Marta (Gerente / Manager)',
+                action: 'Solicita editar un documento de operaciones.',
+                expected: 'allow',
+                explanation: 'Permitido: El rol Gerente tiene permiso "Sí" en Editar documentos.'
+            },
+            {
+                id: 'rbac4',
+                user: 'Diego (Becario / Intern)',
+                action: 'Intenta visualizar documentos con acceso limitado.',
+                expected: 'allow',
+                explanation: 'Permitido: El rol Becario dispone de visualización "Limitado" para consultar recursos básicos.'
+            }
+        ];
+
+        // Retos Estación 3 (ABAC)
+        const abacUsers = [
+            {
+                id: 'alice',
+                name: 'Alice',
+                dept: 'Finanzas',
+                device: 'PC de empresa',
+                time: '10:00',
+                expectedAccess: 'yes',
+                expectedReason: 'ok'
+            },
+            {
+                id: 'bob',
+                name: 'Bob',
+                dept: 'Marketing',
+                device: 'PC de empresa',
+                time: '10:00',
+                expectedAccess: 'no',
+                expectedReason: 'dept'
+            },
+            {
+                id: 'charlie',
+                name: 'Charlie',
+                dept: 'Finanzas',
+                device: 'Portátil personal',
+                time: '10:00',
+                expectedAccess: 'no',
+                expectedReason: 'device'
+            },
+            {
+                id: 'david',
+                name: 'David',
+                dept: 'Finanzas',
+                device: 'PC de empresa',
+                time: '22:00',
+                expectedAccess: 'no',
+                expectedReason: 'time'
+            }
+        ];
+
+        // Cuestionario Final de 10 preguntas
+        const quizQuestions = [
+            {
+                q: '1. ¿Qué significan exactamente las siglas del marco de seguridad AAA?',
+                options: [
+                    'Authentication (Autenticación), Authorization (Autorización) y Accounting (Registro de actividad).',
+                    'Access (Acceso), Antivirus (Antivirus) y Audit (Auditoría).',
+                    'Administration (Administración), Authentication (Autenticación) y Alert (Alerta).',
+                    'Authorization (Autorización), Availability (Disponibilidad) y Account (Cuenta).'
+                ],
+                correct: 0,
+                explanation: 'AAA corresponde a Authentication (¿Quién eres?), Authorization (¿Qué puedes hacer?) y Accounting (¿Qué has hecho?).'
+            },
+            {
+                q: '2. ¿Cuál es la diferencia fundamental entre Identificación y Autenticación?',
+                options: [
+                    'Son exactamente lo mismo; ambos consisten en escribir la contraseña.',
+                    'La identificación es el paso previo donde dices quién eres (ej. usuario o correo), y la autenticación es demostrar que realmente eres esa persona.',
+                    'La autenticación ocurre antes de que el usuario escriba su nombre de usuario.',
+                    'La identificación solo se usa en redes Wi-Fi y la autenticación en bases de datos.'
+                ],
+                correct: 1,
+                explanation: '¡Ojo! Primero te identificas declarando tu identidad (usuario/correo) y después te autenticas demostrando que es tuya.'
+            },
+            {
+                q: '3. ¿Cuál de los siguientes grupos contiene exclusivamente ejemplos válidos de métodos de Autenticación?',
+                options: [
+                    'Nombre de usuario, dirección IP pública y carpeta compartida.',
+                    'Contraseña, código de verificación recibido en el teléfono móvil y biometría (huella dactilar o Face ID).',
+                    'Permiso de lectura, permiso de escritura y rol de administrador.',
+                    'Registro de logs, historial de navegación y hora de cierre de sesión.'
+                ],
+                correct: 1,
+                explanation: 'Para demostrar tu identidad (autenticación) se emplean algo que sabes (contraseña), algo que tienes (móvil/OTP) o algo que eres (biometría).'
+            },
+            {
+                q: '4. Dentro del marco AAA, ¿a qué pregunta clave responde la fase de Autorización (Authorization)?',
+                options: [
+                    '¿Quién dices que eres?',
+                    '¿Cómo demuestras tu identidad?',
+                    '¿A qué recursos puedes acceder y qué acciones puedes realizar?',
+                    '¿Qué hiciste ayer entre las 10:00 y las 12:00?'
+                ],
+                correct: 2,
+                explanation: 'Una vez autenticado el usuario, la Autorización determina a qué recursos puede acceder y qué operaciones tiene permitidas.'
+            },
+            {
+                q: '5. ¿Cuál es la función principal del componente Accounting (Registro de actividad)?',
+                options: [
+                    'Bloquear las contraseñas débiles antes de crear una cuenta.',
+                    'Registrar qué ha hecho el usuario (auditoría, recursos accedidos, tiempos y acciones realizadas).',
+                    'Asignar automáticamente el rol de gerente a los nuevos empleados.',
+                    'Cifrar el disco duro mediante BitLocker o LUKS.'
+                ],
+                correct: 1,
+                explanation: 'Accounting responde a "¿Qué has hecho?", guardando registros (logs) esenciales para auditoría e investigación de incidentes.'
+            },
+            {
+                q: '6. En el modelo DAC (Control de Acceso Discrecional), ¿quién decide qué usuarios tienen acceso a un archivo y cuál es su pregunta clave?',
+                options: [
+                    'El departamento de TI según el horario; "¿Qué condiciones cumples?".',
+                    'El propietario (dueño) del recurso; "¿Quién te da permiso?".',
+                    'Una matriz fija de puestos de trabajo; "¿Qué puesto tienes?".',
+                    'El fabricante de la placa base desde la BIOS; "¿Tienes Secure Boot?".'
+                ],
+                correct: 1,
+                explanation: 'En DAC (Discretionary Access Control), el propietario del recurso decide a su discreción quién accede (ej. compartir una carpeta con un compañero).'
+            },
+            {
+                q: '7. ¿Qué caracteriza al modelo RBAC (Control de Acceso Basado en Roles)?',
+                options: [
+                    'Los permisos dependen del rol o puesto del usuario ("¿Qué puesto tienes?"), por ejemplo: un profesor puede poner notas y un alumno no.',
+                    'Cada empleado decide libremente quién puede leer los salarios de la empresa.',
+                    'El acceso cambia cada hora según la temperatura del servidor.',
+                    'No existen roles; todos los usuarios son administradores.'
+                ],
+                correct: 0,
+                explanation: 'En RBAC los permisos están asociados a roles predefinidos (Administrador, Gerente, Profesor, Alumno) y no los decide el usuario manualmente.'
+            },
+            {
+                q: '8. ¿Qué pregunta clave define al modelo ABAC (Control de Acceso Basado en Atributos)?',
+                options: [
+                    '¿Quién es el dueño de la carpeta?',
+                    '¿Cuál es tu contraseña maestra?',
+                    '¿Qué condiciones cumples? (evaluando atributos del usuario, del recurso y del contexto).',
+                    '¿Cuántos archivos has borrado hoy?'
+                ],
+                correct: 2,
+                explanation: 'ABAC evalúa atributos y condiciones dinámicas, como pertenecer a un departamento, usar un equipo corporativo o estar en horario laboral.'
+            },
+            {
+                q: '9. Caso práctico: David pertenece al departamento de Finanzas y usa su PC de empresa, pero intenta abrir un informe confidencial a las 22:00 (fuera del horario 08:00-18:00) y el sistema le deniega el paso. ¿Qué modelo está aplicando esa regla?',
+                options: [
+                    'DAC, porque el propietario borró el archivo.',
+                    'ABAC, porque el acceso depende de condiciones y atributos contextuales como el horario.',
+                    'Identificación, porque David escribió mal su correo.',
+                    'Accounting, porque solo está guardando un log.'
+                ],
+                correct: 1,
+                explanation: 'Aunque David tiene el departamento y el dispositivo correctos, el modelo ABAC evalúa también la condición contextual de la hora (22:00 fuera de rango).'
+            },
+            {
+                q: '10. Secuencia completa: 1) Elena escribe "elena@techsecure.com", 2) aprueba la notificación en su móvil con Face ID, 3) el sistema le deja editar documentos porque su rol es "Gerente", y 4) queda guardado que modificó "Plan.pdf" a las 11:05. ¿Qué orden de conceptos representa esta secuencia?',
+                options: [
+                    '1. Autenticación → 2. Identificación → 3. Accounting → 4. Autorización',
+                    '1. Identificación → 2. Autenticación → 3. Autorización (RBAC) → 4. Accounting',
+                    '1. Autorización → 2. Accounting → 3. Identificación → 4. Autenticación',
+                    '1. DAC → 2. ABAC → 3. RBAC → 4. Identificación'
+                ],
+                correct: 1,
+                explanation: 'Primero se identifica (correo), luego se autentica (móvil + Face ID), después se autoriza según su rol RBAC (Gerente) y finalmente se registra la acción (Accounting).'
+            }
+        ];
+
+        // =========================================================================
+        // INICIALIZACIÓN Y RENDERIZADO DE INTERFAZ
+        // =========================================================================
+        function initApp() {
+            renderNavTabs();
+            renderDacTable();
+            renderRbacCards();
+            renderAbacTable();
+            updateAbacSandbox();
+            renderQuiz();
+            lucide.createIcons();
+        }
+
+        function showToast(msg, type = 'info') {
+            const box = document.getElementById('toastBox');
+            const text = document.getElementById('toastMessage');
+            const icon = document.getElementById('toastIcon');
+
+            text.textContent = msg;
+            box.classList.remove('hidden', 'border-emerald-500', 'border-rose-500', 'border-slate-700');
+            if (type === 'success') {
+                box.classList.add('border-emerald-500');
+                icon.setAttribute('data-lucide', 'check-circle');
+                icon.className = 'w-5 h-5 text-emerald-400 shrink-0';
+            } else if (type === 'error') {
+                box.classList.add('border-rose-500');
+                icon.setAttribute('data-lucide', 'alert-circle');
+                icon.className = 'w-5 h-5 text-rose-400 shrink-0';
+            } else {
+                box.classList.add('border-slate-700');
+                icon.setAttribute('data-lucide', 'info');
+                icon.className = 'w-5 h-5 text-indigo-400 shrink-0';
+            }
+            lucide.createIcons();
+
+            clearTimeout(window.toastTimer);
+            window.toastTimer = setTimeout(() => {
+                box.classList.add('hidden');
+            }, 3500);
+        }
+
+        function updateProgress() {
+            const completedCount = state.completedSteps.filter(Boolean).length;
+            const pct = Math.round((completedCount / stepsMeta.length) * 100);
+            document.getElementById('progressBar').style.width = pct + '%';
+            document.getElementById('progressText').textContent = pct + '%';
+            document.getElementById('scoreDisplay').textContent = state.score;
+            renderNavTabs();
+        }
+
+        function addPoints(pts) {
+            state.score += pts;
+            updateProgress();
+        }
+
+        function renderNavTabs() {
+            const nav = document.getElementById('navTabs');
+            nav.innerHTML = stepsMeta.map(step => {
+                const isActive = state.currentStep === step.id;
+                const isUnlocked = step.id <= state.unlockedStep;
+                const isDone = state.completedSteps[step.id];
+
+                let classes = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-medium whitespace-nowrap transition ';
+                if (isActive) {
+                    classes += 'bg-indigo-600 text-white shadow';
+                } else if (isUnlocked) {
+                    classes += 'text-slate-200 hover:bg-slate-700 cursor-pointer';
+                } else {
+                    classes += 'text-slate-500 cursor-not-allowed opacity-60';
+                }
+
+                return `
+                    <button onclick="${isUnlocked ? `goToStep(${step.id})` : `showToast('Completa la fase actual para desbloquear esta sección', 'info')`}" class="${classes}">
+                        <i data-lucide="${isDone ? 'check-circle-2' : step.icon}" class="w-3.5 h-3.5 ${isDone && !isActive ? 'text-emerald-400' : ''}"></i>
+                        <span>${step.label}</span>
+                    </button>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        function goToStep(stepId) {
+            if (stepId > state.unlockedStep) return;
+            state.currentStep = stepId;
+            document.querySelectorAll('.step-section').forEach(sec => sec.classList.add('hidden'));
+            document.getElementById(`step-${stepId}`).classList.remove('hidden');
+            renderNavTabs();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // =========================================================================
+        // FASE 0: INTRODUCCIÓN
+        // =========================================================================
+        function completeIntro() {
+            if (!state.completedSteps[0]) {
+                state.completedSteps[0] = true;
+                state.unlockedStep = Math.max(state.unlockedStep, 1);
+                addPoints(50);
+                showToast('¡Bienvenido/a a TechSecure S.A.! +50 pts', 'success');
+            }
+            goToStep(1);
+        }
+
+        // =========================================================================
+        // FASE 1: DAC
+        // =========================================================================
+        function renderDacTable() {
+            const tbody = document.getElementById('dacTableBody');
+            tbody.innerHTML = dacUsers.map(u => `
+                <tr class="hover:bg-slate-50">
+                    <td class="p-3.5">
+                        <strong class="text-slate-900 block">${u.name}</strong>
+                        <span class="text-xs text-slate-500">${u.roleHint}</span>
+                    </td>
+                    ${['salarios', 'proyecto', 'eventos'].map(doc => `
+                        <td class="p-3.5">
+                            <select id="dac_${u.id}_${doc}" class="w-full border border-slate-300 rounded-xl px-2.5 py-2 text-xs sm:text-sm bg-white focus:ring-2 focus:ring-purple-500 focus:outline-none">
+                                <option value="none">Sin acceso</option>
+                                <option value="read">Lectura</option>
+                                <option value="write">Modificar</option>
+                            </select>
+                        </td>
+                    `).join('')}
+                </tr>
+            `).join('');
+        }
+
+        function checkDacPolicy() {
+            let allCorrect = true;
+            let errors = 0;
+
+            dacUsers.forEach(u => {
+                ['salarios', 'proyecto', 'eventos'].forEach(doc => {
+                    const sel = document.getElementById(`dac_${u.id}_${doc}`);
+                    const expected = dacExpected[u.id][doc];
+                    if (sel.value === expected) {
+                        sel.classList.remove('border-rose-500', 'bg-rose-50');
+                        sel.classList.add('border-emerald-500', 'bg-emerald-50');
+                    } else {
+                        allCorrect = false;
+                        errors++;
+                        sel.classList.remove('border-emerald-500', 'bg-emerald-50');
+                        sel.classList.add('border-rose-500', 'bg-rose-50');
+                    }
+                });
+            });
+
+            const fb = document.getElementById('dacFeedback');
+            if (allCorrect) {
+                fb.textContent = '¡Excelente! Como propietario has configurado todos los permisos DAC correctamente.';
+                fb.className = 'text-sm font-semibold text-emerald-700';
+                if (!state.dacPolicyDone) {
+                    state.dacPolicyDone = true;
+                    addPoints(100);
+                    showToast('¡Permisos DAC aplicados correctamente! +100 pts', 'success');
+                }
+                checkStep1Complete();
+            } else {
+                fb.textContent = `Revisa ${errors} casilla(s) marcada(s) en rojo según las indicaciones de arriba.`;
+                fb.className = 'text-sm font-semibold text-rose-600';
+                showToast('Hay algunos permisos que no coinciden con las indicaciones', 'error');
+            }
+        }
+
+        function runDacSimulation() {
+            const user = document.getElementById('simDacUser').value;
+            const doc = document.getElementById('simDacDoc').value;
+            const action = document.getElementById('simDacAction').value;
+            const perm = document.getElementById(`dac_${user}_${doc}`).value;
+
+            const userName = dacUsers.find(u => u.id === user).name;
+            const docNames = { salarios: 'Salarios', proyecto: 'Plan de Proyecto', eventos: 'Eventos de Empresa' };
+            const resBox = document.getElementById('simDacResult');
+            resBox.classList.remove('hidden', 'bg-emerald-100', 'text-emerald-900', 'bg-rose-100', 'text-rose-900');
+
+            let allowed = false;
+            if (action === 'read' && (perm === 'read' || perm === 'write')) allowed = true;
+            if (action === 'write' && perm === 'write') allowed = true;
+
+            if (allowed) {
+                resBox.classList.add('bg-emerald-100', 'text-emerald-900');
+                resBox.innerHTML = `✅ <strong>ACCESO CONCEDIDO:</strong> El propietario otorgó permiso de <em>${perm === 'write' ? 'Modificar' : 'Lectura'}</em> a <strong>${userName}</strong> sobre <strong>${docNames[doc]}</strong>.`;
+            } else {
+                resBox.classList.add('bg-rose-100', 'text-rose-900');
+                resBox.innerHTML = `⛔ <strong>ACCESO DENEGADO:</strong> El permiso actual de <strong>${userName}</strong> sobre <strong>${docNames[doc]}</strong> es <em>"${perm === 'none' ? 'Sin acceso' : 'Solo Lectura'}"</em>.`;
+            }
+        }
+
+        function answerDacReflection(idx, btn) {
+            const container = document.getElementById('dacReflectionOptions');
+            container.querySelectorAll('button').forEach(b => {
+                b.classList.remove('border-emerald-500', 'bg-emerald-50', 'border-rose-500', 'bg-rose-50');
+            });
+
+            const fb = document.getElementById('dacReflectionFeedback');
+            if (idx === 1) {
+                btn.classList.add('border-emerald-500', 'bg-emerald-50');
+                fb.textContent = '¡Correcto! En DAC (Control de Acceso Discrecional), el propietario del recurso tiene la discreción total para dar o quitar acceso.';
+                fb.className = 'mt-2.5 text-sm font-semibold text-emerald-700';
+                if (!state.dacReflectionDone) {
+                    state.dacReflectionDone = true;
+                    addPoints(50);
+                }
+                checkStep1Complete();
+            } else {
+                btn.classList.add('border-rose-500', 'bg-rose-50');
+                fb.textContent = 'Incorrecto. Piensa en quién acaba de repartir los permisos en la tabla superior.';
+                fb.className = 'mt-2.5 text-sm font-semibold text-rose-600';
+            }
+        }
+
+        function checkStep1Complete() {
+            if (state.dacPolicyDone && state.dacReflectionDone) {
+                state.completedSteps[1] = true;
+                state.unlockedStep = Math.max(state.unlockedStep, 2);
+                document.getElementById('btnNext1').disabled = false;
+                updateProgress();
+            }
+        }
+
+        // =========================================================================
+        // FASE 2: RBAC
+        // =========================================================================
+        function renderRbacCards() {
+            const container = document.getElementById('rbacCardsContainer');
+            container.innerHTML = rbacCases.map(c => `
+                <div id="card_${c.id}" class="border border-slate-200 rounded-xl p-4 bg-slate-50/70 flex flex-col justify-between gap-3">
+                    <div>
+                        <span class="inline-block text-xs font-bold text-blue-700 bg-blue-100 px-2.5 py-0.5 rounded-md mb-1.5">${c.user}</span>
+                        <p class="text-sm font-medium text-slate-800">${c.action}</p>
+                    </div>
+                    <div>
+                        <div class="flex gap-2">
+                            <label class="flex-1 cursor-pointer">
+                                <input type="radio" name="${c.id}" value="allow" class="peer hidden">
+                                <div class="text-center py-2 px-3 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-700 peer-checked:bg-emerald-600 peer-checked:text-white peer-checked:border-emerald-600 transition">
+                                    ✓ Permitir
+                                </div>
+                            </label>
+                            <label class="flex-1 cursor-pointer">
+                                <input type="radio" name="${c.id}" value="deny" class="peer hidden">
+                                <div class="text-center py-2 px-3 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-700 peer-checked:bg-rose-600 peer-checked:text-white peer-checked:border-rose-600 transition">
+                                    ✕ Denegar
+                                </div>
+                            </label>
+                        </div>
+                        <p id="exp_${c.id}" class="hidden text-xs mt-2 font-medium"></p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function checkRbacChallenge() {
+            let allAnswered = true;
+            let allCorrect = true;
+
+            rbacCases.forEach(c => {
+                const selected = document.querySelector(`input[name="${c.id}"]:checked`);
+                const card = document.getElementById(`card_${c.id}`);
+                const exp = document.getElementById(`exp_${c.id}`);
+
+                if (!selected) {
+                    allAnswered = false;
+                    allCorrect = false;
+                    return;
+                }
+
+                exp.classList.remove('hidden', 'text-emerald-700', 'text-rose-600');
+                card.classList.remove('border-emerald-500', 'border-rose-500');
+
+                if (selected.value === c.expected) {
+                    card.classList.add('border-emerald-500');
+                    exp.classList.add('text-emerald-700');
+                    exp.textContent = '✓ ' + c.explanation;
+                } else {
+                    allCorrect = false;
+                    card.classList.add('border-rose-500');
+                    exp.classList.add('text-rose-600');
+                    exp.textContent = '✕ Revisa la tabla superior: ' + c.explanation;
+                }
+            });
+
+            const fb = document.getElementById('rbacFeedback');
+            if (!allAnswered) {
+                fb.textContent = 'Por favor, selecciona Permitir o Denegar en las 4 tarjetas.';
+                fb.className = 'text-sm font-semibold text-amber-600';
+                return;
+            }
+
+            if (allCorrect) {
+                fb.textContent = '¡Perfecto! Has aplicado correctamente la matriz RBAC.';
+                fb.className = 'text-sm font-semibold text-emerald-700';
+                if (!state.rbacChallengeDone) {
+                    state.rbacChallengeDone = true;
+                    addPoints(100);
+                    showToast('¡Reto RBAC superado! +100 pts', 'success');
+                }
+                checkStep2Complete();
+            } else {
+                fb.textContent = 'Alguna decisión no coincide con la tabla de roles. Revisa las explicaciones.';
+                fb.className = 'text-sm font-semibold text-rose-600';
+            }
+        }
+
+        function answerRbacReflection(idx, btn) {
+            const container = document.getElementById('rbacReflectionOptions');
+            container.querySelectorAll('button').forEach(b => {
+                b.classList.remove('border-emerald-500', 'bg-emerald-50', 'border-rose-500', 'bg-rose-50');
+            });
+
+            const fb = document.getElementById('rbacReflectionFeedback');
+            if (idx === 1) {
+                btn.classList.add('border-emerald-500', 'bg-emerald-50');
+                fb.textContent = '¡Exacto! En RBAC, los permisos están ligados al rol (puesto) que desempeña la persona en la empresa.';
+                fb.className = 'mt-2.5 text-sm font-semibold text-emerald-700';
+                if (!state.rbacReflectionDone) {
+                    state.rbacReflectionDone = true;
+                    addPoints(50);
+                }
+                checkStep2Complete();
+            } else {
+                btn.classList.add('border-rose-500', 'bg-rose-50');
+                fb.textContent = 'Incorrecto. En RBAC los usuarios heredan los permisos predefinidos de su rol.';
+                fb.className = 'mt-2.5 text-sm font-semibold text-rose-600';
+            }
+        }
+
+        function checkStep2Complete() {
+            if (state.rbacChallengeDone && state.rbacReflectionDone) {
+                state.completedSteps[2] = true;
+                state.unlockedStep = Math.max(state.unlockedStep, 3);
+                document.getElementById('btnNext2').disabled = false;
+                updateProgress();
+            }
+        }
+
+        // =========================================================================
+        // FASE 3: ABAC
+        // =========================================================================
+        function renderAbacTable() {
+            const tbody = document.getElementById('abacTableBody');
+            tbody.innerHTML = abacUsers.map(u => `
+                <tr id="abac_row_${u.id}" class="hover:bg-slate-50">
+                    <td class="p-3 font-bold text-slate-900">${u.name}</td>
+                    <td class="p-3"><span class="px-2 py-0.5 rounded-md text-xs font-medium bg-slate-100">${u.dept}</span></td>
+                    <td class="p-3"><span class="px-2 py-0.5 rounded-md text-xs font-medium bg-slate-100">${u.device}</span></td>
+                    <td class="p-3 font-mono text-xs font-semibold">${u.time}</td>
+                    <td class="p-3">
+                        <select id="abac_acc_${u.id}" class="border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs sm:text-sm bg-white">
+                            <option value="">-- Elegir --</option>
+                            <option value="yes">Sí</option>
+                            <option value="no">No</option>
+                        </select>
+                    </td>
+                    <td class="p-3">
+                        <select id="abac_rsn_${u.id}" class="w-full border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs sm:text-sm bg-white">
+                            <option value="">-- Seleccionar motivo --</option>
+                            <option value="ok">Cumple todas las condiciones</option>
+                            <option value="dept">Departamento incorrecto</option>
+                            <option value="device">Dispositivo personal no autorizado</option>
+                            <option value="time">Fuera del horario laboral</option>
+                        </select>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function checkAbacChallenge() {
+            let allCorrect = true;
+            abacUsers.forEach(u => {
+                const acc = document.getElementById(`abac_acc_${u.id}`);
+                const rsn = document.getElementById(`abac_rsn_${u.id}`);
+                const row = document.getElementById(`abac_row_${u.id}`);
+
+                row.classList.remove('bg-emerald-50/70', 'bg-rose-50/70');
+                if (acc.value === u.expectedAccess && rsn.value === u.expectedReason) {
+                    row.classList.add('bg-emerald-50/70');
+                } else {
+                    allCorrect = false;
+                    row.classList.add('bg-rose-50/70');
+                }
+            });
+
+            const fb = document.getElementById('abacFeedback');
+            if (allCorrect) {
+                fb.textContent = '¡Impecable! Has evaluado todas las condiciones y atributos ABAC con precisión.';
+                fb.className = 'text-sm font-semibold text-emerald-700';
+                if (!state.abacChallengeDone) {
+                    state.abacChallengeDone = true;
+                    addPoints(100);
+                    showToast('¡Reto ABAC completado! +100 pts', 'success');
+                }
+                checkStep3Complete();
+            } else {
+                fb.textContent = 'Revisa las filas marcadas en rojo: verifica tanto el Sí/No como el motivo exacto.';
+                fb.className = 'text-sm font-semibold text-rose-600';
+            }
+        }
+
+        function updateAbacSandbox() {
+            const dept = document.getElementById('simAbacDept').value;
+            const device = document.getElementById('simAbacDevice').value;
+            const hour = parseInt(document.getElementById('simAbacHour').value, 10);
+            const hourStr = (hour < 10 ? '0' : '') + hour + ':00';
+            document.getElementById('simAbacHourLabel').textContent = hourStr;
+
+            const condDept = dept === 'Finanzas';
+            const condDev = device === 'PC de empresa';
+            const condTime = hour >= 8 && hour <= 18;
+            const granted = condDept && condDev && condTime;
+
+            const out = document.getElementById('simAbacSandboxOutput');
+            out.innerHTML = `
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div class="flex flex-wrap gap-2 text-xs">
+                        <span class="px-2.5 py-1 rounded-lg font-semibold ${condDept ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
+                            ${condDept ? '✓' : '✕'} Depto: ${dept}
+                        </span>
+                        <span class="px-2.5 py-1 rounded-lg font-semibold ${condDev ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
+                            ${condDev ? '✓' : '✕'} Equipo: ${device}
+                        </span>
+                        <span class="px-2.5 py-1 rounded-lg font-semibold ${condTime ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
+                            ${condTime ? '✓' : '✕'} Hora: ${hourStr}
+                        </span>
+                    </div>
+                    <div class="font-bold text-sm ${granted ? 'text-emerald-700' : 'text-rose-600'}">
+                        ${granted ? '🔓 ACCESO CONCEDIDO' : '🔒 ACCESO BLOQUEADO'}
+                    </div>
+                </div>
+            `;
+        }
+
+        function answerAbacReflection(idx, btn) {
+            const container = document.getElementById('abacReflectionOptions');
+            container.querySelectorAll('button').forEach(b => {
+                b.classList.remove('border-emerald-500', 'bg-emerald-50', 'border-rose-500', 'bg-rose-50');
+            });
+
+            const fb = document.getElementById('abacReflectionFeedback');
+            if (idx === 1) {
+                btn.classList.add('border-emerald-500', 'bg-emerald-50');
+                fb.textContent = '¡Correcto! ABAC evalúa múltiples atributos dinámicos (quién eres, qué dispositivo usas, desde dónde y a qué hora).';
+                fb.className = 'mt-2.5 text-sm font-semibold text-emerald-700';
+                if (!state.abacReflectionDone) {
+                    state.abacReflectionDone = true;
+                    addPoints(50);
+                }
+                checkStep3Complete();
+            } else {
+                btn.classList.add('border-rose-500', 'bg-rose-50');
+                fb.textContent = 'Incorrecto. En ABAC la identidad por sí sola no basta si fallan las condiciones del entorno.';
+                fb.className = 'mt-2.5 text-sm font-semibold text-rose-600';
+            }
+        }
+
+        function checkStep3Complete() {
+            if (state.abacChallengeDone && state.abacReflectionDone) {
+                state.completedSteps[3] = true;
+                state.unlockedStep = Math.max(state.unlockedStep, 4);
+                document.getElementById('btnNext3').disabled = false;
+                updateProgress();
+            }
+        }
+
+        // =========================================================================
+        // FASE 4: TABLA COMPARATIVA FINAL
+        // =========================================================================
+        function checkComparisonTable() {
+            const checks = [
+                { id: 'compDacDet', val: 'owner' },
+                { id: 'compDacQ',   val: 'q_owner' },
+                { id: 'compRbacDet', val: 'role' },
+                { id: 'compRbacQ',   val: 'q_role' },
+                { id: 'compAbacDet', val: 'attr' },
+                { id: 'compAbacQ',   val: 'q_cond' }
+            ];
+
+            let allOk = true;
+            checks.forEach(item => {
+                const el = document.getElementById(item.id);
+                el.classList.remove('border-emerald-500', 'bg-emerald-50', 'border-rose-500', 'bg-rose-50');
+                if (el.value === item.val) {
+                    el.classList.add('border-emerald-500', 'bg-emerald-50');
+                } else {
+                    allOk = false;
+                    el.classList.add('border-rose-500', 'bg-rose-50');
+                }
+            });
+
+            const fb = document.getElementById('compFeedback');
+            if (allOk) {
+                fb.textContent = '¡Tabla completada al 100%! Ya puedes realizar el Cuestionario Final.';
+                fb.className = 'text-sm font-semibold text-emerald-700';
+                if (!state.compDone) {
+                    state.compDone = true;
+                    state.completedSteps[4] = true;
+                    state.unlockedStep = Math.max(state.unlockedStep, 5);
+                    addPoints(100);
+                    showToast('¡Cuestionario Final desbloqueado! +100 pts', 'success');
+                }
+                document.getElementById('btnNext4').disabled = false;
+                updateProgress();
+            } else {
+                fb.textContent = 'Revisa los desplegables marcados en rojo.';
+                fb.className = 'text-sm font-semibold text-rose-600';
+            }
+        }
+
+        // =========================================================================
+        // FASE 5: CUESTIONARIO FINAL DE 10 PREGUNTAS
+        // =========================================================================
+        function renderQuiz() {
+            const container = document.getElementById('quizContainer');
+            container.innerHTML = quizQuestions.map((item, qIdx) => `
+                <div id="qbox_${qIdx}" class="border border-slate-200 rounded-2xl p-5 bg-slate-50/50">
+                    <p class="font-bold text-slate-900 text-sm sm:text-base mb-3">${item.q}</p>
+                    <div class="space-y-2">
+                        ${item.options.map((opt, oIdx) => `
+                            <label id="qopt_${qIdx}_${oIdx}" class="flex items-start gap-3 p-3 rounded-xl border border-slate-200 bg-white hover:border-indigo-300 cursor-pointer transition text-xs sm:text-sm">
+                                <input type="radio" name="quiz_q_${qIdx}" value="${oIdx}" class="mt-0.5 accent-indigo-600">
+                                <span class="text-slate-700">${opt}</span>
+                            </label>
+                        `).join('')}
+                    </div>
+                    <div id="qexp_${qIdx}" class="hidden mt-3 p-3 rounded-xl text-xs sm:text-sm font-medium"></div>
+                </div>
+            `).join('');
+        }
+
+        function submitQuiz() {
+            let unanswered = 0;
+            quizQuestions.forEach((_, idx) => {
+                if (!document.querySelector(`input[name="quiz_q_${idx}"]:checked`)) {
+                    unanswered++;
+                }
+            });
+
+            if (unanswered > 0) {
+                showToast(`Te faltan ${unanswered} pregunta(s) por responder antes de corregir.`, 'error');
+                return;
+            }
+
+            let correctCount = 0;
+            quizQuestions.forEach((item, qIdx) => {
+                const selected = parseInt(document.querySelector(`input[name="quiz_q_${qIdx}"]:checked`).value, 10);
+                const expBox = document.getElementById(`qexp_${qIdx}`);
+                const qBox = document.getElementById(`qbox_${qIdx}`);
+
+                // Bloquear inputs tras corregir
+                document.querySelectorAll(`input[name="quiz_q_${qIdx}"]`).forEach(inp => inp.disabled = true);
+
+                // Marcar opción correcta e incorrecta
+                const chosenLabel = document.getElementById(`qopt_${qIdx}_${selected}`);
+                const rightLabel = document.getElementById(`qopt_${qIdx}_${item.correct}`);
+
+                expBox.classList.remove('hidden', 'bg-emerald-100', 'text-emerald-900', 'bg-rose-100', 'text-rose-900');
+                qBox.classList.remove('border-emerald-400', 'border-rose-400');
+
+                if (selected === item.correct) {
+                    correctCount++;
+                    qBox.classList.add('border-emerald-400');
+                    chosenLabel.classList.add('border-emerald-500', 'bg-emerald-50');
+                    expBox.classList.add('bg-emerald-100', 'text-emerald-900');
+                    expBox.innerHTML = `✅ <strong>¡Correcto!</strong> ${item.explanation}`;
+                } else {
+                    qBox.classList.add('border-rose-400');
+                    chosenLabel.classList.add('border-rose-500', 'bg-rose-50');
+                    rightLabel.classList.add('border-emerald-500', 'bg-emerald-50');
+                    expBox.classList.add('bg-rose-100', 'text-rose-900');
+                    expBox.innerHTML = `❌ <strong>Incorrecto.</strong> ${item.explanation}`;
+                }
+            });
+
+            if (!state.quizSubmitted) {
+                state.quizSubmitted = true;
+                state.completedSteps[5] = true;
+                addPoints(correctCount * 50);
+            }
+
+            document.getElementById('quizHeaderBadge').classList.remove('hidden');
+            document.getElementById('quizFinalScore').textContent = `${correctCount} / 10`;
+            document.getElementById('btnSubmitQuiz').classList.add('hidden');
+            document.getElementById('quizPostActions').classList.remove('hidden');
+
+            // Mostrar diploma final
+            const rawName = document.getElementById('studentName').value.trim();
+            const studentDisplay = rawName || 'Estudiante de Ciberseguridad';
+            document.getElementById('certStudentName').textContent = studentDisplay;
+            document.getElementById('certGrade').textContent = `${correctCount} / 10`;
+            document.getElementById('certSummaryText').textContent =
+                `Ha completado exitosamente las 3 estaciones prácticas (DAC, RBAC y ABAC), la tabla de síntesis y el examen de evaluación sobre el Marco AAA (Identificación, Autenticación, Autorización y Accounting) con una puntuación total acumulada de ${state.score} puntos.`;
+            document.getElementById('certificateCard').classList.remove('hidden');
+
+            updateProgress();
+            showToast(`¡Cuestionario corregido! Has acertado ${correctCount} de 10 preguntas.`, correctCount >= 7 ? 'success' : 'info');
+            document.getElementById('certificateCard').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function resetQuiz() {
+            state.quizSubmitted = false;
+            document.getElementById('quizHeaderBadge').classList.add('hidden');
+            document.getElementById('btnSubmitQuiz').classList.remove('hidden');
+            document.getElementById('quizPostActions').classList.add('hidden');
+            document.getElementById('certificateCard').classList.add('hidden');
+            renderQuiz();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Arrancar aplicación al cargar
+        window.onload = initApp;
+    </script>
+</body>
+</html>
