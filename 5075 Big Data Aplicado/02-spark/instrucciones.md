@@ -94,6 +94,75 @@ A diferencia de la vista temporal, Spark almacena los datos en un formato físic
 
 ![sql5](images/sql5.png)
 
+## Programacion avanzado
+
+### funciones
+
+En PySpark podemos importar un conjunto de funciones que nos permiten manipular, transformar, analizar y procesar datos dentro de un DataFrame.
+
+Para utilizarlas, primero debemos importar el módulo:
+
+```python
+from pyspark.sql import functions as F
+```
+
+
+![functions](images/pyspark.functions.1.png)
+
+Ejemplos:
+
+![functions](images/pyspark.functions.2.png)
+
+
+![functions](images/pyspark.functions.3.png)
+
+Aplicar la funcion `round` a conseguir el resultado:
+
+![functions](images/pyspark.round.png)
+
+
+### lit funcion (para Data Masking)
+
+Una forma sencilla de **enmascarar** datos personales en PySpark es utilizar la función lit().
+
+En este ejemplo queremos ocultar las direcciones de correo electrónico de los usuarios, sustituyendo su contenido por un texto fijo: "***Masked***".
+
+De esta forma, evitamos mostrar información personal, pero mantenemos la estructura del DataFrame.
+
+![lit](images/pyspark.lit.png)
+
+
+
+### funciones personalizadas
+Fijate en como estoy usando funciones personalizadas para transformar un dataframe.
+
+![transform](images/pyspark.transform.png)
+
+Podemos crear un dataframe de productos y sus precios de ventas. Y posteriormente transformar a un dataframe con descuentos.
+
+
+![transform](images/pyspark.transform.1.png)
+
+Dataframe ANTES:
+
+![transform](images/pyspark.transform.2.png)
+
+Dataframe DESPUES:
+
+![transform](images/pyspark.transform.3.png)
+
+### Cifrar los datos con AES
+
+En PySpark podemos utilizar las funciones `aes_encrypt()` y `aes_decrypt()` mediante `expr()`.
+
+Llevar a cabo un demo de cifrar y descifrar:
+
+![encypt](images/pyspark.encrypt.png)
+
+Con el sistema operativo de Linux, se puede usar `openssl enc`para hacerlo mismo. Llevar a cabo un ejemplo usando openssl en Linux.
+
+¿Es posible encriptar datos en PySPark y descifrarlos usando comando openssl de Linux?
+
 ## Comandos 
 ### Stop everything
 docker compose down
