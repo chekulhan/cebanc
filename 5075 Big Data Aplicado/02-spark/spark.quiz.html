@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Desafío Interactivo de Apache Spark & PySpark (25 Ejercicios)</title>
+    <style>
+        :root {
+            --primary: #e25a1c; /* Spark Orange */
+            --primary-dark: #c0460f;
+            --secondary: #1e293b;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text: #334155;
+            --code-bg: #0f172a;
+            --code-text: #f8fafc;
+            --success: #16a34a;
+            --error: #dc2626;
+            --warning: #d97706;
+            --info: #2563eb;
+            --border: #e2e8f0;
+        }
+
+        * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+        body { background-color: var(--bg); color: var(--text); margin: 0; padding: 0; line-height: 1.6; }
+
+        /* Header */
+        header {
+            background: linear-gradient(135deg, var(--secondary) 0%, #0f172a 100%);
+            color: white;
+            padding: 1.2rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            border-bottom: 4px solid var(--primary);
+        }
+        header h1 { margin: 0; font-size: 1.4rem; display: flex; align-items: center; gap: 10px; }
+        .badge { background: var(--primary); padding: 4px 12px; border-radius: 20px; font-size: 0.85rem; font-weight: bold; }
+
+        .container { max-width: 1100px; margin: 2rem auto; padding: 0 1.5rem; }
+
+        /* Sections */
+        .page-section { display: none; animation: fadeIn 0.35s ease-out; }
+        .page-section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Start Challenge Hero */
+        .start-hero {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: white;
+            border-radius: 16px;
+            padding: 4rem 2rem;
+            text-align: center;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.2);
+            border-top: 6px solid var(--primary);
+            margin-top: 2rem;
+        }
+        .start-hero h2 {
+            color: white;
+            border: none;
+            font-size: 2.2rem;
+            margin-bottom: 1rem;
+        }
+        .start-hero p {
+            color: #cbd5e1;
+            font-size: 1.15rem;
+            max-width: 650px;
+            margin: 0 auto 2rem auto;
+        }
+        .challenge-pills {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 2.5rem;
+        }
+        .pill {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            color: #f8fafc;
+        }
+        .btn-start {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 16px 38px;
+            border-radius: 10px;
+            font-size: 1.25rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: transform 0.2s, background 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 14px rgba(226, 90, 28, 0.45);
+        }
+        .btn-start:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(226, 90, 28, 0.6);
+        }
+
+        /* Cards */
+        .card {
+            background: var(--card-bg);
+            border-radius: 10px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+            border: 1px solid var(--border);
+            margin-bottom: 1.5rem;
+        }
+
+        h2 { color: var(--secondary); border-bottom: 2px solid var(--primary); padding-bottom: 0.5rem; margin-top: 0; }
+        h3 { color: var(--secondary); margin-bottom: 0.5rem; }
+
+        /* Exercise Styling */
+        .exercise-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .ex-topic {
+            background: #ffedd5;
+            color: #9a3412;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+        .ex-topic.opt {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        /* DataFrames Before & After */
+        .df-comparison {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            gap: 1rem;
+            align-items: center;
+            margin: 1rem 0;
+            background: #f8fafc;
+            padding: 1rem;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+        @media (max-width: 768px) {
+            .df-comparison { grid-template-columns: 1fr; }
+            .df-arrow { transform: rotate(90deg); text-align: center; }
+        }
+        .df-box h4 { margin: 0 0 0.5rem 0; font-size: 0.85rem; text-transform: uppercase; color: #64748b; }
+        table.df-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-family: monospace;
+            font-size: 0.85rem;
+            background: white;
+        }
+        table.df-table th, table.df-table td {
+            border: 1px solid #cbd5e1;
+            padding: 6px 8px;
+            text-align: left;
+        }
+        table.df-table th { background: #e2e8f0; color: #0f172a; }
+        .df-arrow { font-size: 1.5rem; color: var(--primary); font-weight: bold; }
+
+        /* Code Editor Block */
+        .code-editor {
+            background: var(--code-bg);
+            color: var(--code-text);
+            padding: 1.2rem;
+            border-radius: 8px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.95rem;
+            line-height: 1.7;
+            overflow-x: auto;
+            margin-top: 1rem;
+            margin-bottom: 0.8rem;
+        }
+        .code-input {
+            background: #1e293b;
+            color: #38bdf8;
+            border: 1px solid #475569;
+            border-bottom: 2px solid var(--primary);
+            border-radius: 4px;
+            padding: 2px 8px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.95rem;
+            min-width: 170px;
+            outline: none;
+        }
+        .code-input:focus { border-color: #38bdf8; background: #0f172a; }
+        .code-input.correct { border-color: var(--success); color: #4ade80; background: rgba(22, 163, 74, 0.15); }
+        .code-input.incorrect { border-color: var(--error); color: #f87171; background: rgba(220, 38, 38, 0.15); }
+
+        /* Action Buttons per Question */
+        .question-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-top: 0.5rem;
+        }
+        .btn-check {
+            background: var(--secondary);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .btn-check:hover { background: #0f172a; }
+
+        .btn-hint {
+            background: #fef3c7;
+            color: #92400e;
+            border: 1px solid #f59e0b;
+            padding: 8px 14px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-hint:hover { background: #fde68a; }
+
+        .hint-box {
+            display: none;
+            background: #fffbeb;
+            border-left: 4px solid #f59e0b;
+            color: #78350f;
+            padding: 10px 14px;
+            border-radius: 0 6px 6px 0;
+            margin-top: 10px;
+            font-size: 0.9rem;
+        }
+
+        .inline-feedback {
+            margin-top: 10px;
+            padding: 10px 14px;
+            border-radius: 6px;
+            font-size: 0.92rem;
+            display: none;
+        }
+        .inline-feedback.ok {
+            display: block;
+            background: #f0fdf4;
+            border-left: 4px solid var(--success);
+            color: #14532d;
+        }
+        .inline-feedback.err {
+            display: block;
+            background: #fef2f2;
+            border-left: 4px solid var(--error);
+            color: #7f1d1d;
+        }
+
+        /* Main Buttons */
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-primary:hover { background: var(--primary-dark); }
+        .btn-secondary {
+            background: var(--secondary);
+            color: white;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        /* Results & Grading */
+        .score-banner {
+            text-align: center;
+            padding: 2rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            color: white;
+        }
+        .score-high { background: linear-gradient(135deg, #15803d, #166534); }
+        .score-mid { background: linear-gradient(135deg, #b45309, #92400e); }
+        .score-low { background: linear-gradient(135deg, #b91c1c, #991b1b); }
+        .score-number { font-size: 3.5rem; font-weight: 800; margin: 0.5rem 0; }
+
+        .feedback-item {
+            border-left: 4px solid var(--error);
+            background: #fef2f2;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-radius: 0 8px 8px 0;
+        }
+        .feedback-item.ok {
+            border-left-color: var(--success);
+            background: #f0fdf4;
+        }
+        .progress-bar-container {
+            width: 100%;
+            background: #e2e8f0;
+            height: 8px;
+            border-radius: 4px;
+            margin-bottom: 0.5rem;
+            overflow: hidden;
+        }
+        .progress-bar {
+            height: 100%;
+            background: var(--primary);
+            width: 0%;
+            transition: width 0.3s;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>⚡ Desafío Apache Spark <span class="badge">PySpark, SQL & Tuning</span></h1>
+    <div id="header-status" style="display:none;">
+        <span class="badge" id="answered-counter" style="background: rgba(255,255,255,0.15);">Completados: 0 / 25</span>
+    </div>
+</header>
+
+<div class="container">
+
+    <!-- PANTALLA INICIAL: BOTÓN ARE YOU READY FOR THE CHALLENGE -->
+    <div id="start-screen" class="page-section active">
+        <div class="start-hero">
+            <div style="font-size: 3.5rem; margin-bottom: 0.5rem;">🚀</div>
+            <h2>Laboratorio Práctico de Apache Spark</h2>
+            <p>Pon a prueba tus habilidades completando 25 ejercicios reales de código PySpark: conexión al clúster, transformación de DataFrames, Data Masking, cifrado AES, SQL, catálogos y optimización de rendimiento.</p>
+            
+            <div class="challenge-pills">
+                <span class="pill">💻 25 Retos de Código</span>
+                <span class="pill">💡 Pistas Interactivas</span>
+                <span class="pill">⚡ Performance Tuning</span>
+                <span class="pill">📊 Calificación Instantánea</span>
+            </div>
+
+            <button class="btn-start" onclick="startChallenge()">🔥 Are you ready for the challenge?</button>
+        </div>
+    </div>
+
+    <!-- PÁGINA DE LOS 25 EJERCICIOS INTERACTIVOS -->
+    <div id="exercises" class="page-section">
+        <div class="card" style="position: sticky; top: 10px; z-index: 100; border-left: 5px solid var(--primary);">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 8px;">
+                <strong>Progreso del Desafío PySpark</strong>
+                <span id="progress-text" style="font-weight: bold; color: var(--primary);">0 de 25 respondidos (0%)</span>
+            </div>
+            <div class="progress-bar-container" style="margin-bottom: 0;">
+                <div class="progress-bar" id="progress-bar"></div>
+            </div>
+        </div>
+
+        <div id="exercises-container">
+            <!-- Los 25 ejercicios se renderizan dinámicamente con JS -->
+        </div>
+
+        <div class="card" style="text-align: center; background: #f1f5f9;">
+            <h3>¿Has terminado de completar los retos?</h3>
+            <p>Pulsa el botón para generar tu calificación final sobre 10, un resumen detallado de todos tus aciertos y errores, y el diagnóstico de tu clúster.</p>
+            <button class="btn-primary" onclick="evaluateAll()" style="font-size: 1.1rem; padding: 14px 32px;">📊 Get My Feedback (Obtener Nota Final)</button>
+        </div>
+    </div>
+
+    <!-- PÁGINA DE RESULTADOS Y RETROALIMENTACIÓN -->
+    <div id="results" class="page-section">
+        <div id="score-banner" class="score-banner">
+            <div id="score-emoji" style="font-size: 3rem;">🏆</div>
+            <h2 id="score-title" style="color: white; border: none; margin: 0;">Resultado Final</h2>
+            <div class="score-number" id="score-value">0 / 10</div>
+            <p id="score-message" style="font-size: 1.1rem; max-width: 750px; margin: 0 auto;"></p>
+        </div>
+
+        <div class="card">
+            <h2>📋 Informe Detallado de Corrección (25 Ejercicios)</h2>
+            <p>Revisa cada ejercicio para consolidar los conceptos de Spark, SQL y Performance Tuning:</p>
+            <div id="feedback-list"></div>
+            <div style="text-align: center; margin-top: 2rem;">
+                <button class="btn-secondary" onclick="switchSection('exercises')">⬅ Volver a los Ejercicios</button>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+const exercisesData = [
+    {
+        id: 1,
+        topic: "Conexión al Clúster",
+        isOpt: false,
+        title: "Conectar Jupyter con Spark Master",
+        desc: "Configura la sesión de Spark apuntando al coordinador del clúster usando su nombre de red y puerto estándar.",
+        hasTransform: false,
+        codeTemplate: `from pyspark.sql import SparkSession\n\nspark = SparkSession.builder \\\n    .appName("LabSpark") \\\n    .master("{{BLANK}}") \\\n    .getOrCreate()`,
+        answers: ["spark://spark-master:7077"],
+        placeholder: "spark://...",
+        hint: "Empieza por 'spark://', seguido del nombre del servicio coordinador ('spark-master') y el puerto 7077.",
+        explanation: "Los servicios conectados en la red interna se comunican usando sus nombres de host. El Spark Master escucha peticiones en 'spark://spark-master:7077'."
+    },
+    {
+        id: 2,
+        topic: "Importación de Funciones",
+        isOpt: false,
+        title: "Importar el módulo estándar de funciones",
+        desc: "Para manipular, transformar y analizar columnas en PySpark, debemos importar el módulo de funciones con su alias estándar.",
+        hasTransform: false,
+        codeTemplate: `from pyspark.sql import {{BLANK}} as F`,
+        answers: ["functions"],
+        placeholder: "módulo...",
+        hint: "Es la palabra en inglés para 'funciones' (en plural) dentro de pyspark.sql.",
+        explanation: "La convención estándar en PySpark es 'from pyspark.sql import functions as F' para acceder rápidamente a todas las funciones integradas."
+    },
+    {
+        id: 3,
+        topic: "DataFrames Básicos",
+        isOpt: false,
+        title: "Seleccionar columnas específicas",
+        desc: "Extrae únicamente las columnas 'producto' y 'precio' del DataFrame original.",
+        hasTransform: true,
+        before: { cols: ["id", "producto", "precio", "stock"], rows: [["1", "Teclado", "45.5", "10"], ["2", "Ratón", "20.0", "25"]] },
+        after: { cols: ["producto", "precio"], rows: [["Teclado", "45.5"], ["Ratón", "20.0"]] },
+        codeTemplate: `df_resultado = df.{{BLANK}}("producto", "precio")`,
+        answers: ["select"],
+        placeholder: "método...",
+        hint: "Se llama igual que la cláusula principal de SQL para elegir columnas.",
+        explanation: "El método .select() proyecta y devuelve un nuevo DataFrame únicamente con las columnas especificadas."
+    },
+    {
+        id: 4,
+        topic: "Filtrado de Datos",
+        isOpt: false,
+        title: "Filtrar registros por condición",
+        desc: "Filtra el DataFrame para conservar solo los productos cuyo precio sea mayor a 30.",
+        hasTransform: true,
+        before: { cols: ["producto", "precio"], rows: [["Teclado", "45.5"], ["Ratón", "20.0"], ["Monitor", "180.0"]] },
+        after: { cols: ["producto", "precio"], rows: [["Teclado", "45.5"], ["Monitor", "180.0"]] },
+        codeTemplate: `df_caros = df.{{BLANK}}(F.col("precio") > 30)`,
+        answers: ["filter", "where"],
+        placeholder: "método...",
+        hint: "Puedes usar 'filter' (en inglés) o su alias equivalente en SQL ('where').",
+        explanation: "Tanto .filter() como .where() filtran las filas del DataFrame que cumplen la expresión booleana indicada."
+    },
+    {
+        id: 5,
+        topic: "Transformación de Columnas",
+        isOpt: false,
+        title: "Crear una columna calculada",
+        desc: "Añade una nueva columna llamada 'precio_iva' multiplicando la columna 'precio' por 1.21.",
+        hasTransform: true,
+        before: { cols: ["producto", "precio"], rows: [["Monitor", "100.0"], ["Ratón", "20.0"]] },
+        after: { cols: ["producto", "precio", "precio_iva"], rows: [["Monitor", "100.0", "121.0"], ["Ratón", "20.0", "24.2"]] },
+        codeTemplate: `df_iva = df.{{BLANK}}("precio_iva", F.col("precio") * 1.21)`,
+        answers: ["withColumn"],
+        placeholder: "método...",
+        hint: "En camelCase: 'with' + 'Column'.",
+        explanation: "El método .withColumn('nombre', expresion) añade una nueva columna o reemplaza una existente en el DataFrame."
+    },
+    {
+        id: 6,
+        topic: "Funciones Numéricas",
+        isOpt: false,
+        title: "Redondear decimales con F.round()",
+        desc: "Aplica la función round() de PySpark para redondear la columna 'total' a 2 decimales.",
+        hasTransform: true,
+        before: { cols: ["cliente", "total"], rows: [["Ana", "19.8473"], ["Luis", "45.1219"]] },
+        after: { cols: ["cliente", "total"], rows: [["Ana", "19.85"], ["Luis", "45.12"]] },
+        codeTemplate: `df_redondeado = df.withColumn("total", F.{{BLANK}}(F.col("total"), 2))`,
+        answers: ["round"],
+        placeholder: "función...",
+        hint: "El enunciado menciona el nombre exacto de la función: r_u_d.",
+        explanation: "F.round(columna, escala) redondea los valores numéricos al número de posiciones decimales indicado (2 en este caso)."
+    },
+    {
+        id: 7,
+        topic: "Data Masking con lit()",
+        isOpt: false,
+        title: "Enmascarar correos electrónicos",
+        desc: "Oculta los datos personales sustituyendo el contenido de la columna 'email' por el texto fijo 'Masked' usando lit().",
+        hasTransform: true,
+        before: { cols: ["usuario", "email"], rows: [["carlos99", "carlos@mail.com"], ["marta_g", "marta@empresa.es"]] },
+        after: { cols: ["usuario", "email"], rows: [["carlos99", "Masked"], ["marta_g", "Masked"]] },
+        codeTemplate: `df_seguro = df.withColumn("email", F.{{BLANK}}("Masked"))`,
+        answers: ["lit"],
+        placeholder: "función...",
+        hint: "Abreviatura de 'literal' (3 letras).",
+        explanation: "La función F.lit('Masked') crea una columna de valor literal constante, permitiendo sobrescribir datos sensibles manteniendo la estructura del DataFrame."
+    },
+    {
+        id: 8,
+        topic: "Data Masking Parcial",
+        isOpt: false,
+        title: "Enmascaramiento parcial con concat y substring",
+        desc: "Muestra solo los 2 primeros caracteres del DNI y oculta el resto concatenando '******'.",
+        hasTransform: true,
+        before: { cols: ["nombre", "dni"], rows: [["Elena", "12345678A"], ["Jorge", "87654321B"]] },
+        after: { cols: ["nombre", "dni"], rows: [["Elena", "12******"], ["Jorge", "87******"]] },
+        codeTemplate: `df_dni = df.withColumn("dni", F.{{BLANK}}(F.substring("dni", 1, 2), F.lit("******")))`,
+        answers: ["concat"],
+        placeholder: "función...",
+        hint: "Función de PySpark que sirve para concatenar dos o más cadenas de texto.",
+        explanation: "F.concat() une cadenas de texto de varias columnas o literales. Combinado con F.substring() permite enmascarar parcialmente un dato."
+    },
+    {
+        id: 9,
+        topic: "Agregaciones",
+        isOpt: false,
+        title: "Agrupar y calcular ventas por categoría",
+        desc: "Agrupa el DataFrame por 'categoria' y suma la columna 'ventas'.",
+        hasTransform: true,
+        before: { cols: ["categoria", "ventas"], rows: [["Tech", "200"], ["Tech", "300"], ["Hogar", "150"]] },
+        after: { cols: ["categoria", "sum(ventas)"], rows: [["Tech", "500"], ["Hogar", "150"]] },
+        codeTemplate: `df_resumen = df.{{BLANK}}("categoria").sum("ventas")`,
+        answers: ["groupBy"],
+        placeholder: "método...",
+        hint: "En camelCase: 'group' + 'By'.",
+        explanation: "El método .groupBy('columna') agrupa las filas que comparten el mismo valor para aplicar funciones de agregación como .sum(), .count() o .avg()."
+    },
+    {
+        id: 10,
+        topic: "Ordenación",
+        isOpt: false,
+        title: "Ordenar resultados de mayor a menor",
+        desc: "Ordena los productos según su 'precio' de forma descendente.",
+        hasTransform: true,
+        before: { cols: ["producto", "precio"], rows: [["Ratón", "20"], ["Monitor", "180"], ["Teclado", "45"]] },
+        after: { cols: ["producto", "precio"], rows: [["Monitor", "180"], ["Teclado", "45"], ["Ratón", "20"]] },
+        codeTemplate: `df_ordenado = df.orderBy(F.col("precio").{{BLANK}}())`,
+        answers: ["desc"],
+        placeholder: "método...",
+        hint: "Abreviatura de 'descendente' (4 letras).",
+        explanation: "Para ordenar de mayor a menor en PySpark se utiliza el método .desc() sobre la columna dentro de .orderBy() o .sort()."
+    },
+    {
+        id: 11,
+        topic: "Funciones Personalizadas (UDF)",
+        isOpt: false,
+        title: "Registrar una función personalizada en Python",
+        desc: "Convierte una función estándar de Python que aplica un 10% de descuento en una UDF (User Defined Function) de PySpark.",
+        hasTransform: true,
+        before: { cols: ["producto", "precio"], rows: [["Portátil", "1000.0"], ["Tablet", "300.0"]] },
+        after: { cols: ["producto", "precio_desc"], rows: [["Portátil", "900.0"], ["Tablet", "270.0"]] },
+        codeTemplate: `from pyspark.sql.types import DoubleType\n\ndef aplicar_descuento(precio):\n    return precio * 0.90\n\ndescuento_udf = F.{{BLANK}}(aplicar_descuento, DoubleType())\ndf_desc = df.withColumn("precio_desc", descuento_udf(F.col("precio")))`,
+        answers: ["udf"],
+        placeholder: "función...",
+        hint: "Son las siglas en minúsculas de 'User Defined Function' (3 letras).",
+        explanation: "F.udf(funcion_python, TipoRetorno) envuelve una función nativa de Python para que Spark pueda ejecutarla de forma distribuida sobre las filas de un DataFrame."
+    },
+    {
+        id: 12,
+        topic: "Spark SQL: Vistas Temporales",
+        isOpt: false,
+        title: "Crear una vista temporal para consultar con SQL",
+        desc: "Registra el DataFrame como una vista temporal llamada 'ventas_temp' para poder lanzar consultas SQL sobre ella.",
+        hasTransform: false,
+        codeTemplate: `df.{{BLANK}}("ventas_temp")`,
+        answers: ["createOrReplaceTempView"],
+        placeholder: "método...",
+        hint: "En camelCase: create + Or + Replace + Temp + View.",
+        explanation: "createOrReplaceTempView('nombre') registra el DataFrame en el catálogo temporal de la sesión actual para poder consultarlo con spark.sql()."
+    },
+    {
+        id: 13,
+        topic: "Spark SQL: Consultas",
+        isOpt: false,
+        title: "Ejecutar una consulta SQL sobre una vista",
+        desc: "Ejecuta una consulta SQL para seleccionar todos los registros de 'ventas_temp' donde el importe supere 100.",
+        hasTransform: true,
+        before: { cols: ["id", "importe"], rows: [["1", "50"], ["2", "250"]] },
+        after: { cols: ["id", "importe"], rows: [["2", "250"]] },
+        codeTemplate: `df_sql = spark.{{BLANK}}("SELECT * FROM ventas_temp WHERE importe > 100")`,
+        answers: ["sql"],
+        placeholder: "método...",
+        hint: "Tres letras en minúsculas: el lenguaje de consulta estructurado.",
+        explanation: "El método spark.sql('consulta') ejecuta sentencias SQL estándar sobre las vistas y tablas registradas en el catálogo de Spark."
+    },
+    {
+        id: 14,
+        topic: "Catálogos y Tablas Permanentes",
+        isOpt: false,
+        title: "Guardar como tabla permanente en formato Parquet",
+        desc: "A diferencia de una vista temporal, guarda el DataFrame de forma física en Parquet y regístralo como tabla permanente en el catálogo.",
+        hasTransform: false,
+        codeTemplate: `df.write.format("{{BLANK}}").mode("overwrite").saveAsTable("clientes_vip")`,
+        answers: ["parquet"],
+        placeholder: "formato...",
+        hint: "Formato columnar estándar en Big Data que empieza por 'parq...'.",
+        explanation: "Parquet es el formato columnar estándar en Big Data. saveAsTable() guarda los archivos físicamente y registra los metadatos en el catálogo permanente de Spark."
+    },
+    {
+        id: 15,
+        topic: "Catálogos de Spark",
+        isOpt: false,
+        title: "Listar tablas registradas en el catálogo",
+        desc: "Inspecciona qué tablas están registradas actualmente en el sistema de catálogos de Spark.",
+        hasTransform: false,
+        codeTemplate: `tablas = spark.{{BLANK}}.listTables()`,
+        answers: ["catalog"],
+        placeholder: "atributo...",
+        hint: "En inglés: 'catálogo' (sin tilde).",
+        explanation: "spark.catalog da acceso a la API del catálogo de Spark, permitiendo listar bases de datos, tablas y funciones registradas."
+    },
+    {
+        id: 16,
+        topic: "Cifrado AES en PySpark",
+        isOpt: false,
+        title: "Cifrar datos sensibles con aes_encrypt()",
+        desc: "Utiliza F.expr() y la función SQL aes_encrypt() para cifrar la columna 'tarjeta' usando una clave secreta de 16 bytes.",
+        hasTransform: true,
+        before: { cols: ["usuario", "tarjeta"], rows: [["Ana", "4532-1111-2222"]] },
+        after: { cols: ["usuario", "tarjeta_cifrada"], rows: [["Ana", "base64(binario_aes)"]] },
+        codeTemplate: `df_cifrado = df.withColumn(\n    "tarjeta_cifrada",\n    F.base64(F.{{BLANK}}("aes_encrypt(tarjeta, '1234567890123456')"))\n)`,
+        answers: ["expr"],
+        placeholder: "función...",
+        hint: "Abreviatura de 'expresión' (4 letras) en PySpark para evaluar expresiones SQL.",
+        explanation: "En PySpark, funciones nativas de SQL como aes_encrypt() y aes_decrypt() se invocan dentro de DataFrames mediante F.expr()."
+    },
+    {
+        id: 17,
+        topic: "Descifrado AES en PySpark",
+        isOpt: false,
+        title: "Descifrar datos con aes_decrypt()",
+        desc: "Recupera el texto original descifrando la columna en base64 utilizando aes_decrypt() y castándolo a STRING.",
+        hasTransform: true,
+        before: { cols: ["usuario", "tarjeta_cifrada"], rows: [["Ana", "base64(binario_aes)"]] },
+        after: { cols: ["usuario", "tarjeta_original"], rows: [["Ana", "4532-1111-2222"]] },
+        codeTemplate: `df_descifrado = df_cifrado.withColumn(\n    "tarjeta_original",\n    F.expr("CAST({{BLANK}}(unbase64(tarjeta_cifrada), '1234567890123456') AS STRING)")\n)`,
+        answers: ["aes_decrypt"],
+        placeholder: "función SQL...",
+        hint: "Lo opuesto a 'aes_encrypt' (con guion bajo).",
+        explanation: "aes_decrypt(binario, clave) revierte el cifrado AES devolviendo un array de bytes, que convertimos de nuevo a texto con CAST(... AS STRING)."
+    },
+    {
+        id: 18,
+        topic: "Interoperabilidad Linux OpenSSL",
+        isOpt: false,
+        title: "Descifrar en Linux usando openssl enc",
+        desc: "¿Es posible cifrar en PySpark y descifrar con OpenSSL en Linux? ¡Sí! Completa el comando de terminal Linux para descifrar un archivo con AES-128-ECB.",
+        hasTransform: false,
+        codeTemplate: `openssl {{BLANK}} -d -aes-128-ecb -base64 -in secreto.enc -K 31323334353637383930313233343536`,
+        answers: ["enc"],
+        placeholder: "subcomando...",
+        hint: "Primeras tres letras de 'encryption' (cifrado simétrico en OpenSSL).",
+        explanation: "Sí es posible: Spark usa por defecto AES en modo ECB/GCM según longitud de clave. En Linux se usa 'openssl enc -d' (decrypt) con la clave en hexadecimal (-K)."
+    },
+    {
+        id: 19,
+        topic: "Limpieza de Nulos",
+        isOpt: false,
+        title: "Rellenar valores nulos (NaN/Null)",
+        desc: "Sustituye los valores nulos en la columna 'descuento' por 0.0 para evitar errores en cálculos posteriores.",
+        hasTransform: true,
+        before: { cols: ["producto", "descuento"], rows: [["Teclado", "5.0"], ["Ratón", "null"]] },
+        after: { cols: ["producto", "descuento"], rows: [["Teclado", "5.0"], ["Ratón", "0.0"]] },
+        codeTemplate: `df_limpio = df.{{BLANK}}({"descuento": 0.0})`,
+        answers: ["fillna", "na.fill"],
+        placeholder: "método...",
+        hint: "En inglés: 'fill' (rellenar) + 'na' (nulos), todo junto en minúsculas.",
+        explanation: "El método .fillna({'columna': valor}) reemplaza automáticamente los valores nulos (null/NaN) por el valor por defecto indicado."
+    },
+    {
+        id: 20,
+        topic: "Ingesta Diaria Parquet",
+        isOpt: false,
+        title: "Leer datos procesados desde Parquet",
+        desc: "Completa el pipeline de ingesta diaria leyendo los datos almacenados en la ruta '/data/ingesta_diaria.parquet'.",
+        hasTransform: false,
+        codeTemplate: `df_diario = spark.read.{{BLANK}}("/data/ingesta_diaria.parquet")`,
+        answers: ["parquet"],
+        placeholder: "método...",
+        hint: "El mismo nombre del formato de archivo que aparece en la ruta.",
+        explanation: "spark.read.parquet('ruta') carga archivos Parquet directamente en un DataFrame conservando su esquema y tipos de datos."
+    },
+    // --- 5 EJERCICIOS DE OPTIMIZACIÓN (PERFORMANCE TUNING) ---
+    {
+        id: 21,
+        topic: "Optimización: Lazy Evaluation & Cache",
+        isOpt: true,
+        title: "Materializar un DataFrame en memoria caché",
+        desc: "Recuerda que Spark utiliza Lazy Evaluation: llamar a df.cache() no ejecuta nada por sí solo. Invoca la acción estándar que cuenta las filas para materializar los datos en memoria RAM.",
+        hasTransform: false,
+        codeTemplate: `df_costoso = ventas.filter("importe > 100").groupBy("pais_code").sum("importe")\ndf_costoso.cache()\n\n# Materializar la caché con una acción:\ntotal_filas = df_costoso.{{BLANK}}()`,
+        answers: ["count"],
+        placeholder: "acción...",
+        hint: "Es la acción más habitual en Spark para contar cuántos registros tiene un DataFrame (5 letras).",
+        explanation: "Debido a la evaluación perezosa (Lazy Evaluation), cache() solo marca el DataFrame para guardarse. Necesitas ejecutar una acción como .count() para que Spark procese el DAG y cargue los datos en memoria."
+    },
+    {
+        id: 22,
+        topic: "Optimización: Plan de Ejecución (DAG)",
+        isOpt: true,
+        title: "Inspeccionar el plan físico y detectar Shuffles",
+        desc: "Antes de ejecutar un proceso pesado, queremos analizar el plan lógico y físico generado por Spark para comprobar si aparece 'hashpartitioning' (Shuffle). ¿Qué método usamos?",
+        hasTransform: false,
+        codeTemplate: `resultado = ventas.groupBy("pais").sum("venta")\n\n# Mostrar el plan de ejecución en consola:\nresultado.{{BLANK}}()`,
+        answers: ["explain"],
+        placeholder: "método...",
+        hint: "En inglés significa 'explicar' (7 letras).",
+        explanation: "El método df.explain() muestra los planes lógico y físico de Spark. Allí podemos detectar operaciones costosas de red como Exchange hashpartitioning (Shuffle)."
+    },
+    {
+        id: 23,
+        topic: "Optimización: Broadcast Join",
+        isOpt: true,
+        title: "Evitar Shuffle al unir tabla grande con tabla pequeña",
+        desc: "Tenemos 'ventas' (millones de filas) y 'paises' (solo ~195 filas). Envuelve el DataFrame pequeño 'paises' con la función de optimización adecuada para enviarlo a todos los Workers y evitar un Shuffle en el JOIN.",
+        hasTransform: true,
+        before: { cols: ["ventas (Millones)", "paises (195 filas)"], rows: [["pais_code: ES, venta: 500", "pais_code: ES, nombre: España"]] },
+        after: { cols: ["pais_code", "venta", "nombre (Sin Shuffle)"], rows: [["ES", "500", "España"]] },
+        codeTemplate: `df_optimizado = ventas.join(\n    F.{{BLANK}}(paises),\n    on="pais_code",\n    how="inner"\n)`,
+        answers: ["broadcast"],
+        placeholder: "función...",
+        hint: "Significa 'difusión' en inglés: envía una copia de la tabla pequeña a cada nodo.",
+        explanation: "F.broadcast(paises) realiza un Broadcast Hash Join: replica la tabla pequeña (195 países) en la memoria de cada Worker, evitando mover millones de filas de ventas por la red (Shuffle)."
+    },
+    {
+        id: 24,
+        topic: "Optimización: StorageLevel (Serialized)",
+        isOpt: true,
+        title: "Guardar datos en caché de forma serializada",
+        desc: "Cuando la memoria RAM es justa, en lugar de guardar objetos Java deserializados (que ocupan más espacio), podemos persistir el DataFrame en formato binario compacto usando StorageLevel.MEMORY_ONLY_SER.",
+        hasTransform: false,
+        codeTemplate: `from pyspark import StorageLevel\n\ndf.{{BLANK}}(StorageLevel.MEMORY_ONLY_SER)`,
+        answers: ["persist"],
+        placeholder: "método...",
+        hint: "Es el método hermano de cache() que permite especificar el nivel de almacenamiento (StorageLevel).",
+        explanation: "Mientras cache() usa por defecto MEMORY_AND_DISK deserializado, .persist(StorageLevel.MEMORY_ONLY_SER) permite guardar los datos serializados en formato binario compacto para ahorrar memoria RAM."
+    },
+    {
+        id: 25,
+        topic: "Optimización: Particiones y Red",
+        isOpt: true,
+        title: "Reducir particiones sin provocar un Shuffle completo",
+        desc: "Después de filtrar millones de filas quedan muchas particiones casi vacías. Reduce el número de particiones a 4 minimizando el tráfico de red (sin hacer un re-barajado completo).",
+        hasTransform: false,
+        codeTemplate: `df_filtrado = ventas.filter("importe > 10000")\ndf_compacto = df_filtrado.{{BLANK}}(4)`,
+        answers: ["coalesce"],
+        placeholder: "método...",
+        hint: "A diferencia de repartition(), este método fusiona particiones existentes sin hacer Shuffle completo (empieza por 'coa...').",
+        explanation: "df.coalesce(N) reduce el número de particiones fusionando particiones locales en cada Worker sin provocar un Shuffle completo por red, a diferencia de repartition(N)."
+    }
+];
+
+function renderTable(tableObj) {
+    let html = `<table class="df-table"><thead><tr>`;
+    tableObj.cols.forEach(c => html += `<th>${c}</th>`);
+    html += `</tr></thead><tbody>`;
+    tableObj.rows.forEach(r => {
+        html += `<tr>`;
+        r.forEach(cell => html += `<td>${cell}</td>`);
+        html += `</tr>`;
+    });
+    html += `</tbody></table>`;
+    return html;
+}
+
+function initExercises() {
+    const container = document.getElementById("exercises-container");
+    container.innerHTML = "";
+
+    exercisesData.forEach((ex) => {
+        const inputHtml = `<input type="text" class="code-input" id="input-${ex.id}" placeholder="${ex.placeholder}" oninput="updateProgress()" onkeydown="if(event.key==='Enter') checkSingle(${ex.id})" autocomplete="off" spellcheck="false">`;
+        const formattedCode = ex.codeTemplate.replace("{{BLANK}}", inputHtml);
+
+        const dfSection = ex.hasTransform ? `
+            <div class="df-comparison">
+                <div class="df-box">
+                    <h4>📥 DataFrame ANTES</h4>
+                    ${renderTable(ex.before)}
+                </div>
+                <div class="df-arrow">➔</div>
+                <div class="df-box">
+                    <h4>📤 DataFrame DESPUÉS</h4>
+                    ${renderTable(ex.after)}
+                </div>
+            </div>
+        ` : "";
+
+        const topicClass = ex.isOpt ? "ex-topic opt" : "ex-topic";
+
+        const card = document.createElement("div");
+        card.className = "card";
+        card.id = `card-ex-${ex.id}`;
+        card.innerHTML = `
+            <div class="exercise-header">
+                <h3 style="margin:0;">Ejercicio ${ex.id}: ${ex.title}</h3>
+                <span class="${topicClass}">${ex.topic}</span>
+            </div>
+            <p>${ex.desc}</p>
+            
+            ${dfSection}
+
+            <pre class="code-editor">${formattedCode}</pre>
+            
+            <div class="question-actions">
+                <button type="button" class="btn-check" onclick="checkSingle(${ex.id})">✓ Check my answer</button>
+                <button type="button" class="btn-hint" onclick="toggleHint(${ex.id})">💡 Give me a hint</button>
+            </div>
+
+            <div class="hint-box" id="hint-${ex.id}">
+                <strong>💡 Pista:</strong> ${ex.hint}
+            </div>
+
+            <div class="inline-feedback" id="inline-fb-${ex.id}"></div>
+        `;
+        container.appendChild(card);
+    });
+}
+
+function startChallenge() {
+    document.getElementById("header-status").style.display = "block";
+    switchSection("exercises");
+}
+
+function toggleHint(id) {
+    const hintBox = document.getElementById(`hint-${id}`);
+    hintBox.style.display = (hintBox.style.display === "block") ? "none" : "block";
+}
+
+function checkSingle(id) {
+    const ex = exercisesData.find(item => item.id === id);
+    const inputEl = document.getElementById(`input-${id}`);
+    const fbEl = document.getElementById(`inline-fb-${id}`);
+    
+    const rawVal = inputEl.value.trim();
+    const cleanVal = rawVal.replace(/^['"]|['"]$/g, '');
+    const isCorrect = ex.answers.some(ans => ans.toLowerCase() === cleanVal.toLowerCase());
+
+    inputEl.classList.remove("correct", "incorrect");
+    fbEl.classList.remove("ok", "err");
+
+    if (rawVal === "") {
+        inputEl.classList.add("incorrect");
+        fbEl.classList.add("err");
+        fbEl.innerHTML = `⚠️ <strong>Campo vacío:</strong> Escribe tu respuesta en el hueco del código antes de comprobar.`;
+        return false;
+    }
+
+    if (isCorrect) {
+        inputEl.classList.add("correct");
+        fbEl.classList.add("ok");
+        fbEl.innerHTML = `✅ <strong>¡Correcto!</strong> ${ex.explanation}`;
+        return true;
+    } else {
+        inputEl.classList.add("incorrect");
+        fbEl.classList.add("err");
+        fbEl.innerHTML = `❌ <strong>Incorrecto.</strong> Has escrito <code>${rawVal}</code>, pero no es lo esperado. Puedes usar el botón <em>"Give me a hint"</em> e intentarlo de nuevo.`;
+        return false;
+    }
+}
+
+function updateProgress() {
+    let filled = 0;
+    exercisesData.forEach(ex => {
+        const val = document.getElementById(`input-${ex.id}`).value.trim();
+        if (val.length > 0) filled++;
+    });
+    const pct = Math.round((filled / exercisesData.length) * 100);
+    document.getElementById("answered-counter").textContent = `Completados: ${filled} / ${exercisesData.length}`;
+    document.getElementById("progress-text").textContent = `${filled} de ${exercisesData.length} respondidos (${pct}%)`;
+    document.getElementById("progress-bar").style.width = `${pct}%`;
+}
+
+function switchSection(sectionId) {
+    document.querySelectorAll(".page-section").forEach(sec => sec.classList.remove("active"));
+    document.getElementById(sectionId).classList.add("active");
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function evaluateAll() {
+    let correctCount = 0;
+    const feedbackList = document.getElementById("feedback-list");
+    feedbackList.innerHTML = "";
+
+    exercisesData.forEach(ex => {
+        const inputEl = document.getElementById(`input-${ex.id}`);
+        const rawVal = inputEl.value.trim();
+        const cleanVal = rawVal.replace(/^['"]|['"]$/g, '');
+        const isCorrect = cleanVal !== "" && ex.answers.some(ans => ans.toLowerCase() === cleanVal.toLowerCase());
+
+        inputEl.classList.remove("correct", "incorrect");
+        const inlineFb = document.getElementById(`inline-fb-${ex.id}`);
+        inlineFb.classList.remove("ok", "err");
+
+        const fbItem = document.createElement("div");
+
+        if (isCorrect) {
+            correctCount++;
+            inputEl.classList.add("correct");
+            inlineFb.classList.add("ok");
+            inlineFb.innerHTML = `✅ <strong>¡Correcto!</strong> ${ex.explanation}`;
+            
+            fbItem.className = "feedback-item ok";
+            fbItem.innerHTML = `
+                <strong>✅ Ejercicio ${ex.id} (${ex.title}):</strong> ¡Respuesta correcta! (<code>${rawVal}</code>)
+            `;
+        } else {
+            inputEl.classList.add("incorrect");
+            const expected = ex.answers[0];
+            inlineFb.classList.add("err");
+            inlineFb.innerHTML = `❌ <strong>Incorrecto.</strong> La solución correcta es <code>${expected}</code>. ${ex.explanation}`;
+
+            fbItem.className = "feedback-item";
+            fbItem.innerHTML = `
+                <strong>❌ Ejercicio ${ex.id} (${ex.title}):</strong><br>
+                • <strong>Tu respuesta:</strong> <code>${rawVal || "(En blanco)"}</code><br>
+                • <strong>Solución correcta:</strong> <code>${expected}</code><br>
+                • <strong>¿Por qué?:</strong> ${ex.explanation}
+            `;
+        }
+        feedbackList.appendChild(fbItem);
+    });
+
+    // Calcular nota sobre 10
+    const grade = ((correctCount / exercisesData.length) * 10).toFixed(1);
+    const banner = document.getElementById("score-banner");
+    const emoji = document.getElementById("score-emoji");
+    const title = document.getElementById("score-title");
+    const value = document.getElementById("score-value");
+    const msg = document.getElementById("score-message");
+
+    banner.className = "score-banner";
+    value.textContent = `${grade} / 10 (${correctCount} de ${exercisesData.length} aciertos)`;
+
+    if (grade >= 8.5) {
+        banner.classList.add("score-high");
+        emoji.textContent = "🚀🔥🏆";
+        title.textContent = "¡Nivel Arquitecto Senior de Big Data!";
+        msg.textContent = "¡Brutal! Tus DAGs están más optimizados que un Broadcast Join en memoria. Has evitado todos los Shuffles innecesarios y el Spark Master te ha ascendido a administrador supremo del clúster.";
+    } else if (grade >= 5.0) {
+        banner.classList.add("score-mid");
+        emoji.textContent = "⚡🛠️📈";
+        title.textContent = "¡Buen trabajo, clúster operativo!";
+        msg.textContent = "Tus Executors han sacado el trabajo adelante sin caer en OutOfMemory, pero todavía hay algunos Shuffles que penalizan el rendimiento. Revisa los fallos aquí abajo para pulir tu código PySpark y llegar al 10.";
+    } else {
+        banner.classList.add("score-low");
+        emoji.textContent = "💥🚒🐢";
+        title.textContent = "¡Alerta roja en localhost:4040 (Spark UI)!";
+        msg.textContent = "¡Tu clúster ha sufrido un Shuffle masivo y los Workers han pedido la baja! No te preocupes: incluso los mejores ingenieros empiezan con algún Job fallido. Lee las explicaciones de cada ejercicio aquí abajo y vuelve a intentarlo.";
+    }
+
+    switchSection("results");
+}
+
+window.onload = initExercises;
+</script>
+
+</body>
+</html>
