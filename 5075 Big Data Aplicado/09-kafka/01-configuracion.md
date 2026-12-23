@@ -17,9 +17,19 @@ https://www.youtube.com/watch?v=aj9CDZm0Glc
 >> docker logs kafka
 >> docker compose down
 >> docker exec -it kafka bash
+```
 
+Una vez que estamos dentro del contenedor de Kafka:
+
+¿Dónde se almacena los programas de pruebas / administración?
+```bash
+ls /usr/bin/kafka-*
+```
+
+
+```bash
 $ kafka-topics --list --bootstrap-server localhost:29092
-$ kafka-topics --create --topic test2-topic --bootstrap-server localhost:29092 --partitions 1 --replication-factor 1
+$ kafka-topics --create --topic test-topic --bootstrap-server localhost:29092 --partitions 1 --replication-factor 1
 
 # Consola producer:
 $ kafka-console-producer --broker-list localhost:29092 --topic test-topic
@@ -29,6 +39,22 @@ $ kafka-console-consumer --bootstrap-server localhost:29092 --topic test-topic -
 
 ```
 
+Vamos a simular un producer y un consumidor. Usando 2 terminales en el contenedor de kafka, ejecutar los comandos de kafka-console-producer y kafka-console-consumer:
+
+![Demo](images/kafka.demo.png)
+
+Informacion sobre la configuracion:
+```bash
+kafka-configs --bootstrap-server localhost:29092 --entity-type brokers --entity-name 1 --describe --all
+
+# buscar datos expecíficos como retention policy:
+kafka-configs --bootstrap-server localhost:29092 --entity-type brokers --entity-name 1 --describe --all | grep -E 'log.retention|log.segment'
+```
+
+Por ejemplo, 
+- ¿`log.retention.hours=168` son cuántos dias?
+- `log.segment.bytes=1073741824` = 1GB. Cuando un segmento alcanza este tamaño, Kafka no sobrescribe los mensajes existentes, sino que cierra el segmento actual y crea uno nuevo para seguir almacenando mensajes. (Un segmento (log segment) es un archivo físico en el disco donde Kafka almacena los mensajes de una partición de un topic.) - Kafka elimina segmentos enteros con la politica de retencion.
+- `default.replication.factor=1` - nuevos topics tiene un factor de replicación
 
 
 # Actividad 1
