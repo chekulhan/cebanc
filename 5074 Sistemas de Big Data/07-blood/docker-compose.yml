@@ -1,0 +1,15 @@
+
+services:
+  blood:
+    build: .
+    container_name: blood-dev
+    volumes:
+      - .:/workspace
+      - blood-cache:/root/.cache/blood
+    working_dir: /workspace
+    command: sleep infinity
+    environment:
+      - BLOOD_CPU=generic
+
+volumes:
+  blood-cache:
