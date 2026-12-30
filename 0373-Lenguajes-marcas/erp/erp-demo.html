@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EduERP - Simulador Educativo</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    .fade-in { animation: fadeIn 0.2s ease-in-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    .code-font { font-family: 'Fira Code', 'Courier New', monospace; }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 h-screen overflow-hidden flex flex-col">
+
+  <!-- PANTALLA DE LOGIN -->
+  <div id="login-screen" class="fixed inset-0 bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900 flex items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-8 fade-in">
+      <div class="text-center mb-6">
+        <div class="inline-flex items-center justify-center w-14 h-14 rounded-xl bg-blue-600 text-white text-2xl mb-3 shadow-lg">
+          <i class="fa-solid fa-cubes"></i>
+        </div>
+        <h1 class="text-2xl font-bold text-slate-900">EduERP <span class="text-blue-600">Simulador</span></h1>
+        <p class="text-sm text-slate-500 mt-1">Entorno interactivo para aprender cómo funciona un ERP</p>
+      </div>
+
+      <form id="login-form" class="space-y-4">
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">Usuario</label>
+          <input type="text" id="login-user" class="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" placeholder="demo" required />
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">Contraseña</label>
+          <input type="password" id="login-pass" class="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" placeholder="demo" required />
+        </div>
+        <div id="login-error" class="hidden text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg p-2.5">
+          Credenciales incorrectas. Usa <strong>demo</strong> / <strong>demo</strong>.
+        </div>
+        <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 rounded-lg transition shadow-md">
+          Iniciar Sesión
+        </button>
+      </form>
+
+      <div class="mt-6 pt-5 border-t border-slate-200 text-center">
+        <p class="text-xs text-slate-500 mb-2">Credenciales de prueba para estudiantes:</p>
+        <div class="inline-flex items-center gap-3 bg-slate-100 px-3 py-1.5 rounded-lg text-xs font-mono text-slate-700">
+          <span>Usuario: <b>demo</b></span>
+          <span>|</span>
+          <span>Clave: <b>demo</b></span>
+        </div>
+        <button id="autofill-btn" type="button" class="block mx-auto mt-3 text-xs text-blue-600 hover:underline font-medium">
+          Autocompletar y entrar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- APLICACIÓN PRINCIPAL -->
+  <div id="app" class="hidden flex-1 flex overflow-hidden">
+    <!-- SIDEBAR -->
+    <aside class="w-64 bg-slate-900 text-slate-300 flex flex-col shrink-0">
+      <div class="p-5 flex items-center gap-3 border-b border-slate-800">
+        <div class="w-9 h-9 rounded-lg bg-blue-600 text-white flex items-center justify-center font-bold">
+          <i class="fa-solid fa-cubes"></i>
+        </div>
+        <div class="overflow-hidden">
+          <div id="sidebar-company" class="font-bold text-white truncate">TechNorte S.L.</div>
+          <div class="text-xs text-slate-400">ERP Educativo v1.0</div>
+        </div>
+      </div>
+
+      <nav class="flex-1 overflow-y-auto p-3 space-y-1">
+        <div class="px-3 pt-2 pb-1 text-[11px] font-semibold uppercase tracking-wider text-slate-500">Núcleo ERP</div>
+        <button onclick="navigate('dashboard')" data-nav="dashboard" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm hover:bg-slate-800 transition">
+          <i class="fa-solid fa-chart-pie w-5 text-center"></i> Panel Principal
+        </button>
+        <button onclick="navigate('productos')" data-nav="productos" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm hover:bg-slate-800 transition">
+          <i class="fa-solid fa-boxes-stacked w-5 text-center"></i> Productos e Inventario
+        </button>
+        <button onclick="navigate('clientes')" data-nav="clientes" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm hover:bg-slate-800 transition">
+          <i class="fa-solid fa-users w-5 text-center"></i> Clientes
+        </button>
+        <button onclick="navigate('facturas')" data-nav="facturas" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm hover:bg-slate-800 transition">
+          <i class="fa-solid fa-file-invoice-dollar w-5 text-center"></i> Facturas
+        </button>
+
+        <!-- Módulos instalados dinámicamente -->
+        <div id="dynamic-modules-section" class="hidden">
+          <div class="px-3 pt-4 pb-1 text-[11px] font-semibold uppercase tracking-wider text-slate-500">Módulos Activos</div>
+          <div id="dynamic-modules-nav" class="space-y-1"></div>
+        </div>
+
+        <div class="px-3 pt-4 pb-1 text-[11px] font-semibold uppercase tracking-wider text-slate-500">Sistema</div>
+        <button onclick="navigate('modulos')" data-nav="modulos" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm hover:bg-slate-800 transition">
+          <i class="fa-solid fa-puzzle-piece w-5 text-center text-emerald-400"></i> Añadir Módulos
+        </button>
+        <button onclick="navigate('admin')" data-nav="admin" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm hover:bg-slate-800 transition">
+          <i class="fa-solid fa-terminal w-5 text-center text-amber-400"></i> Admin: Código y BD
+        </button>
+        <button onclick="navigate('guia')" data-nav="guia" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm hover:bg-slate-800 transition">
+          <i class="fa-solid fa-graduation-cap w-5 text-center text-sky-400"></i> ¿Qué es un ERP?
+        </button>
+      </nav>
+
+      <div class="p-4 border-t border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-full bg-slate-700 flex items-center justify-center text-xs font-bold text-white">DM</div>
+          <div class="text-xs">
+            <div class="text-white font-medium">demo</div>
+            <div class="text-slate-400">Estudiante</div>
+          </div>
+        </div>
+        <button onclick="logout()" title="Cerrar sesión" class="text-slate-400 hover:text-red-400 transition">
+          <i class="fa-solid fa-right-from-bracket"></i>
+        </button>
+      </div>
+    </aside>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <div class="flex-1 flex flex-col overflow-hidden">
+      <!-- TOPBAR -->
+      <header class="h-16 bg-white border-b border-slate-200 px-6 flex items-center justify-between shrink-0">
+        <div>
+          <h2 id="page-title" class="text-lg font-bold text-slate-800">Panel Principal</h2>
+        </div>
+        <div class="flex items-center gap-4 text-sm">
+          <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-medium border border-blue-200">
+            <i class="fa-solid fa-database"></i> Datos simulados en memoria
+          </span>
+          <span class="text-slate-500 text-xs">IVA activo: <strong id="topbar-iva">21%</strong></span>
+        </div>
+      </header>
+
+      <!-- ÁREA DINÁMICA -->
+      <main id="main-content" class="flex-1 overflow-y-auto p-6"></main>
+    </div>
+  </div>
+
+  <!-- MODAL GENÉRICO PARA CRUD -->
+  <div id="modal-overlay" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-xl shadow-2xl max-w-lg w-full overflow-hidden fade-in">
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <h3 id="modal-title" class="font-bold text-slate-800">Formulario</h3>
+        <button onclick="closeModal()" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <div id="modal-body" class="p-6"></div>
+    </div>
+  </div>
+
+  <!-- TOAST DE NOTIFICACIONES -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 space-y-2"></div>
+
+  <script>
+    // =========================================================================
+    // DATOS INICIALES (BASE DE DATOS SIMULADA)
+    // =========================================================================
+    const getDefaultDB = () => ({
+      config: {
+        empresa: "TechNorte S.L.",
+        iva: 21,
+        moneda: "€",
+        modoMantenimiento: false,
+        colorAcento: "#2563eb"
+      },
+      productos: [
+        { id: 1, sku: "PRD-001", nombre: "Portátil Pro 14\"", categoria: "Informática", precio: 899, stock: 18 },
+        { id: 2, sku: "PRD-002", nombre: "Monitor 27\" 4K", categoria: "Periféricos", precio: 349, stock: 12 },
+        { id: 3, sku: "PRD-003", nombre: "Teclado Mecánico", categoria: "Periféricos", precio: 89, stock: 45 },
+        { id: 4, sku: "PRD-004", nombre: "Silla Ergonómica", categoria: "Mobiliario", precio: 249, stock: 9 },
+        { id: 5, sku: "PRD-005", nombre: "Licencia ERP Anual", categoria: "Software", precio: 1200, stock: 99 }
+      ],
+      clientes: [
+        { id: 1, nombre: "Innova Bilbao S.A.", nif: "A48001234", email: "compras@innovabilbao.es", ciudad: "Bilbao" },
+        { id: 2, nombre: "Comercial Easo S.L.", nif: "B20112233", email: "info@comercialeaso.es", ciudad: "Donostia" },
+        { id: 3, nombre: "Estudio Norte", nif: "B01998877", email: "admin@estudionorte.es", ciudad: "Vitoria" },
+        { id: 4, nombre: "Talleres Urumea", nif: "B20554433", email: "facturas@urumea.es", ciudad: "Irún" }
+      ],
+      facturas: [
+        { id: 1001, fecha: "2026-12-10", clienteId: 1, productoId: 1, cantidad: 2, estado: "Pagada" },
+        { id: 1002, fecha: "2026-12-18", clienteId: 2, productoId: 2, cantidad: 3, estado: "Pendiente" },
+        { id: 1003, fecha: "2026-12-27", clienteId: 3, productoId: 5, cantidad: 1, estado: "Pagada" }
+      ],
+      modulosInstalados: [],
+      logistica: [
+        { id: 1, codigo: "ENV-901", facturaId: 1001, destino: "Bilbao", transportista: "SEUR", estado: "Entregado" },
+        { id: 2, codigo: "ENV-902", facturaId: 1002, destino: "Donostia", transportista: "MRW", estado: "En tránsito" }
+      ],
+      rrhh: [
+        { id: 1, nombre: "Ane Etxebarria", puesto: "Directora de Compras", depto: "Operaciones", salario: 42000 },
+        { id: 2, nombre: "Jon Agirre", puesto: "Técnico de Sistemas", depto: "TI", salario: 36000 },
+        { id: 3, nombre: "Lucía Gómez", puesto: "Contable", depto: "Finanzas", salario: 34000 }
+      ],
+      crm: [
+        { id: 1, empresa: "Hotel Bahía", contacto: "Marta Ruiz", valor: 4500, etapa: "Propuesta" },
+        { id: 2, empresa: "Clínica Sol", contacto: "Iñigo Pérez", valor: 2800, etapa: "Negociación" }
+      ],
+      logs: [
+        "[SISTEMA] Base de datos inicializada en memoria.",
+        "[AUTH] Esperando inicio de sesión de usuario."
+      ]
+    });
+
+    let db = getDefaultDB();
+    let currentView = "dashboard";
+
+    const MODULOS_DISPONIBLES = [
+      { id: "logistica", nombre: "Logística y Envíos", icono: "fa-truck-fast", color: "text-orange-400", badge: "bg-orange-100 text-orange-700", desc: "Gestiona albaranes, transportistas y seguimiento de pedidos vinculados a facturas." },
+      { id: "rrhh", nombre: "Recursos Humanos", icono: "fa-user-tie", color: "text-purple-400", badge: "bg-purple-100 text-purple-700", desc: "Directorio de empleados, departamentos, puestos y costes salariales." },
+      { id: "crm", nombre: "CRM Comercial", icono: "fa-handshake", color: "text-pink-400", badge: "bg-pink-100 text-pink-700", desc: "Control de oportunidades de venta antes de convertirse en clientes y facturas." }
+    ];
+
+    // =========================================================================
+    // UTILIDADES
+    // =========================================================================
+    const money = (num) => `${Number(num).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${db.config.moneda}`;
+    const addLog = (msg) => db.logs.unshift(`[${new Date().toLocaleTimeString('es-ES')}] ${msg}`);
+
+    function toast(msg, type = "success") {
+      const colors = {
+        success: "bg-emerald-600 text-white",
+        error: "bg-red-600 text-white",
+        info: "bg-slate-800 text-white"
+      };
+      const el = document.createElement("div");
+      el.className = `${colors[type]} px-4 py-2.5 rounded-lg shadow-lg text-sm font-medium fade-in flex items-center gap-2`;
+      el.innerHTML = `<i class="fa-solid ${type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-check'}"></i> ${msg}`;
+      document.getElementById("toast-container").appendChild(el);
+      setTimeout(() => el.remove(), 3000);
+    }
+
+    function openModal(title, html) {
+      document.getElementById("modal-title").textContent = title;
+      document.getElementById("modal-body").innerHTML = html;
+      document.getElementById("modal-overlay").classList.remove("hidden");
+    }
+
+    function closeModal() {
+      document.getElementById("modal-overlay").classList.add("hidden");
+    }
+
+    function calcTotalFactura(f) {
+      const p = db.productos.find(x => x.id === Number(f.productoId));
+      const base = p ? p.precio * f.cantidad : 0;
+      return base * (1 + db.config.iva / 100);
+    }
+
+    function updateHeaderConfig() {
+      document.getElementById("sidebar-company").textContent = db.config.empresa;
+      document.getElementById("topbar-iva").textContent = `${db.config.iva}%`;
+    }
+
+    // =========================================================================
+    // LOGIN / LOGOUT
+    // =========================================================================
+    document.getElementById("autofill-btn").addEventListener("click", () => {
+      document.getElementById("login-user").value = "demo";
+      document.getElementById("login-pass").value = "demo";
+      document.getElementById("login-form").dispatchEvent(new Event("submit"));
+    });
+
+    document.getElementById("login-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const u = document.getElementById("login-user").value.trim();
+      const p = document.getElementById("login-pass").value.trim();
+      if (u === "demo" && p === "demo") {
+        document.getElementById("login-error").classList.add("hidden");
+        document.getElementById("login-screen").classList.add("hidden");
+        document.getElementById("app").classList.remove("hidden");
+        addLog("Sesión iniciada por usuario 'demo'.");
+        renderSidebarModules();
+        navigate("dashboard");
+        toast("¡Bienvenido al simulador EduERP!");
+      } else {
+        document.getElementById("login-error").classList.remove("hidden");
+      }
+    });
+
+    function logout() {
+      document.getElementById("app").classList.add("hidden");
+      document.getElementById("login-screen").classList.remove("hidden");
+      document.getElementById("login-user").value = "";
+      document.getElementById("login-pass").value = "";
+    }
+
+    // =========================================================================
+    // NAVEGACIÓN
+    // =========================================================================
+    function renderSidebarModules() {
+      const section = document.getElementById("dynamic-modules-section");
+      const container = document.getElementById("dynamic-modules-nav");
+      container.innerHTML = "";
+      if (db.modulosInstalados.length === 0) {
+        section.classList.add("hidden");
+        return;
+      }
+      section.classList.remove("hidden");
+      db.modulosInstalados.forEach(modId => {
+        const mod = MODULOS_DISPONIBLES.find(m => m.id === modId);
+        if (!mod) return;
+        container.innerHTML += `
+          <button onclick="navigate('${mod.id}')" data-nav="${mod.id}" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm hover:bg-slate-800 transition">
+            <i class="fa-solid ${mod.icono} w-5 text-center ${mod.color}"></i> ${mod.nombre}
+          </button>`;
+      });
+    }
+
+    function navigate(view) {
+      currentView = view;
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        btn.classList.remove("bg-blue-600", "text-white", "font-medium");
+        if (btn.dataset.nav === view) {
+          btn.classList.add("bg-blue-600", "text-white", "font-medium");
+        }
+      });
+
+      const titles = {
+        dashboard: "Panel Principal",
+        productos: "Productos e Inventario",
+        clientes: "Gestión de Clientes",
+        facturas: "Facturación y Ventas",
+        modulos: "Tienda de Módulos ERP",
+        admin: "Administración: Código y Base de Datos",
+        guia: "¿Qué es un ERP? Guía para Estudiantes",
+        logistica: "Módulo: Logística y Envíos",
+        rrhh: "Módulo: Recursos Humanos",
+        crm: "Módulo: CRM Comercial"
+      };
+      document.getElementById("page-title").textContent = titles[view] || "EduERP";
+      const main = document.getElementById("main-content");
+
+      const views = {
+        dashboard: renderDashboard,
+        productos: renderProductos,
+        clientes: renderClientes,
+        facturas: renderFacturas,
+        modulos: renderModulos,
+        admin: renderAdmin,
+        guia: renderGuia,
+        logistica: renderLogistica,
+        rrhh: renderRRHH,
+        crm: renderCRM
+      };
+      main.innerHTML = `<div class="fade-in max-w-6xl mx-auto">${views[view]()}</div>`;
+    }
+
+    // =========================================================================
+    // VISTA: DASHBOARD
+    // =========================================================================
+    function renderDashboard() {
+      const totalVentas = db.facturas.reduce((acc, f) => acc + calcTotalFactura(f), 0);
+      const stockBajo = db.productos.filter(p => p.stock < 15).length;
+
+      return `
+        <div class="bg-gradient-to-r from-blue-600 to-indigo-700 text-white rounded-2xl p-6 mb-6 shadow-md flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+          <div>
+            <h3 class="text-xl font-bold">¡Hola, estudiante! Explora cómo se conecta una empresa</h3>
+            <p class="text-blue-100 text-sm mt-1">Todo en este ERP está integrado: si creas una factura, el stock del producto baja y el total de ventas sube automáticamente.</p>
+          </div>
+          <button onclick="navigate('guia')" class="bg-white text-blue-700 hover:bg-blue-50 px-4 py-2 rounded-lg text-sm font-semibold shrink-0 shadow">
+            Aprender cómo funciona
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+          <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-xs">
+            <div class="text-xs font-semibold text-slate-500 uppercase">Ingresos (con IVA)</div>
+            <div class="text-2xl font-bold text-slate-900 mt-1">${money(totalVentas)}</div>
+            <div class="text-xs text-emerald-600 mt-2"><i class="fa-solid fa-file-invoice"></i> ${db.facturas.length} facturas emitidas</div>
+          </div>
+          <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-xs">
+            <div class="text-xs font-semibold text-slate-500 uppercase">Clientes Activos</div>
+            <div class="text-2xl font-bold text-slate-900 mt-1">${db.clientes.length}</div>
+            <div class="text-xs text-blue-600 mt-2"><i class="fa-solid fa-users"></i> Cartera sincronizada</div>
+          </div>
+          <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-xs">
+            <div class="text-xs font-semibold text-slate-500 uppercase">Productos en Catálogo</div>
+            <div class="text-2xl font-bold text-slate-900 mt-1">${db.productos.length}</div>
+            <div class="text-xs ${stockBajo > 0 ? 'text-amber-600' : 'text-emerald-600'} mt-2"><i class="fa-solid fa-triangle-exclamation"></i> ${stockBajo} con stock bajo (<15)</div>
+          </div>
+          <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-xs">
+            <div class="text-xs font-semibold text-slate-500 uppercase">Módulos Extra</div>
+            <div class="text-2xl font-bold text-slate-900 mt-1">${db.modulosInstalados.length} / ${MODULOS_DISPONIBLES.length}</div>
+            <div class="text-xs text-slate-500 mt-2"><a href="javascript:navigate('modulos')" class="text-blue-600 hover:underline">Instalar más módulos →</a></div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-xs">
+            <h4 class="font-bold text-slate-800 mb-3">Últimas Facturas</h4>
+            <table class="w-full text-sm">
+              <thead><tr class="text-left text-xs text-slate-500 border-b"><th class="pb-2">Nº</th><th class="pb-2">Cliente</th><th class="pb-2 text-right">Total</th></tr></thead>
+              <tbody class="divide-y">
+                ${db.facturas.slice(-5).reverse().map(f => {
+                  const c = db.clientes.find(x => x.id === Number(f.clienteId));
+                  return `<tr><td class="py-2.5 font-mono text-xs">#${f.id}</td><td class="py-2.5">${c ? c.nombre : 'Eliminado'}</td><td class="py-2.5 text-right font-semibold">${money(calcTotalFactura(f))}</td></tr>`;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+
+          <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-xs">
+            <h4 class="font-bold text-slate-800 mb-3">Registro de Actividad Reciente (Logs)</h4>
+            <div class="space-y-2 text-xs font-mono bg-slate-900 text-emerald-400 p-3 rounded-lg h-44 overflow-y-auto">
+              ${db.logs.slice(0, 12).map(l => `<div>${l}</div>`).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // VISTA: PRODUCTOS (CRUD)
+    // =========================================================================
+    function renderProductos() {
+      return `
+        <div class="flex justify-between items-center mb-4">
+          <p class="text-sm text-slate-600">Gestiona el catálogo y el stock disponible para ventas.</p>
+          <button onclick="formProducto()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-semibold shadow-xs">
+            <i class="fa-solid fa-plus mr-1"></i> Nuevo Producto
+          </button>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 shadow-xs overflow-x-auto">
+          <table class="w-full text-sm">
+            <thead class="bg-slate-50 text-slate-500 text-xs uppercase border-b">
+              <tr><th class="p-3 text-left">SKU</th><th class="p-3 text-left">Nombre</th><th class="p-3 text-left">Categoría</th><th class="p-3 text-right">Precio Base</th><th class="p-3 text-center">Stock</th><th class="p-3 text-right">Acciones</th></tr>
+            </thead>
+            <tbody class="divide-y">
+              ${db.productos.map(p => `
+                <tr class="hover:bg-slate-50">
+                  <td class="p-3 font-mono text-xs text-slate-500">${p.sku}</td>
+                  <td class="p-3 font-medium">${p.nombre}</td>
+                  <td class="p-3"><span class="px-2 py-0.5 rounded bg-slate-100 text-xs">${p.categoria}</span></td>
+                  <td class="p-3 text-right font-semibold">${money(p.precio)}</td>
+                  <td class="p-3 text-center">
+                    <span class="px-2 py-0.5 rounded-full text-xs font-semibold ${p.stock < 15 ? 'bg-amber-100 text-amber-700' : 'bg-emerald-100 text-emerald-700'}">${p.stock} u.</span>
+                  </td>
+                  <td class="p-3 text-right space-x-2">
+                    <button onclick="formProducto(${p.id})" class="text-blue-600 hover:text-blue-800" title="Editar"><i class="fa-solid fa-pen"></i></button>
+                    <button onclick="deleteItem('productos', ${p.id})" class="text-red-500 hover:text-red-700" title="Eliminar"><i class="fa-solid fa-trash"></i></button>
+                  </td>
+                </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>`;
+    }
+
+    function formProducto(id = null) {
+      const p = id ? db.productos.find(x => x.id === id) : { sku: `PRD-00${db.productos.length + 1}`, nombre: '', categoria: 'Informática', precio: 0, stock: 10 };
+      openModal(id ? 'Editar Producto' : 'Nuevo Producto', `
+        <form onsubmit="saveProducto(event, ${id})" class="space-y-3 text-sm">
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="block text-xs font-medium mb-1">SKU</label><input id="f-sku" value="${p.sku}" class="w-full border rounded-lg p-2" required></div>
+            <div><label class="block text-xs font-medium mb-1">Categoría</label><input id="f-cat" value="${p.categoria}" class="w-full border rounded-lg p-2" required></div>
+          </div>
+          <div><label class="block text-xs font-medium mb-1">Nombre</label><input id="f-nom" value="${p.nombre}" class="w-full border rounded-lg p-2" required></div>
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="block text-xs font-medium mb-1">Precio sin IVA</label><input id="f-pre" type="number" step="0.01" value="${p.precio}" class="w-full border rounded-lg p-2" required></div>
+            <div><label class="block text-xs font-medium mb-1">Stock</label><input id="f-stk" type="number" value="${p.stock}" class="w-full border rounded-lg p-2" required></div>
+          </div>
+          <div class="flex justify-end gap-2 pt-3">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-lg border">Cancelar</button>
+            <button type="submit" class="px-4 py-2 rounded-lg bg-blue-600 text-white font-semibold">Guardar</button>
+          </div>
+        </form>`);
+    }
+
+    function saveProducto(e, id) {
+      e.preventDefault();
+      const obj = {
+        id: id || Date.now(),
+        sku: document.getElementById("f-sku").value,
+        nombre: document.getElementById("f-nom").value,
+        categoria: document.getElementById("f-cat").value,
+        precio: Number(document.getElementById("f-pre").value),
+        stock: Number(document.getElementById("f-stk").value)
+      };
+      if (id) {
+        db.productos = db.productos.map(p => p.id === id ? obj : p);
+        addLog(`Producto actualizado: ${obj.nombre}`);
+      } else {
+        db.productos.push(obj);
+        addLog(`Nuevo producto creado: ${obj.nombre}`);
+      }
+      closeModal(); toast("Producto guardado"); navigate("productos");
+    }
+
+    // =========================================================================
+    // VISTA: CLIENTES (CRUD)
+    // =========================================================================
+    function renderClientes() {
+      return `
+        <div class="flex justify-between items-center mb-4">
+          <p class="text-sm text-slate-600">Base de datos de clientes vinculada al módulo de facturación.</p>
+          <button onclick="formCliente()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-semibold shadow-xs">
+            <i class="fa-solid fa-plus mr-1"></i> Nuevo Cliente
+          </button>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 shadow-xs overflow-x-auto">
+          <table class="w-full text-sm">
+            <thead class="bg-slate-50 text-slate-500 text-xs uppercase border-b">
+              <tr><th class="p-3 text-left">Empresa / Nombre</th><th class="p-3 text-left">NIF/CIF</th><th class="p-3 text-left">Email</th><th class="p-3 text-left">Ciudad</th><th class="p-3 text-right">Acciones</th></tr>
+            </thead>
+            <tbody class="divide-y">
+              ${db.clientes.map(c => `
+                <tr class="hover:bg-slate-50">
+                  <td class="p-3 font-medium">${c.nombre}</td>
+                  <td class="p-3 font-mono text-xs">${c.nif}</td>
+                  <td class="p-3 text-slate-600">${c.email}</td>
+                  <td class="p-3">${c.ciudad}</td>
+                  <td class="p-3 text-right space-x-2">
+                    <button onclick="formCliente(${c.id})" class="text-blue-600 hover:text-blue-800"><i class="fa-solid fa-pen"></i></button>
+                    <button onclick="deleteItem('clientes', ${c.id})" class="text-red-500 hover:text-red-700"><i class="fa-solid fa-trash"></i></button>
+                  </td>
+                </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>`;
+    }
+
+    function formCliente(id = null) {
+      const c = id ? db.clientes.find(x => x.id === id) : { nombre: '', nif: '', email: '', ciudad: '' };
+      openModal(id ? 'Editar Cliente' : 'Nuevo Cliente', `
+        <form onsubmit="saveCliente(event, ${id})" class="space-y-3 text-sm">
+          <div><label class="block text-xs font-medium mb-1">Nombre / Razón Social</label><input id="c-nom" value="${c.nombre}" class="w-full border rounded-lg p-2" required></div>
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="block text-xs font-medium mb-1">NIF / CIF</label><input id="c-nif" value="${c.nif}" class="w-full border rounded-lg p-2" required></div>
+            <div><label class="block text-xs font-medium mb-1">Ciudad</label><input id="c-ciu" value="${c.ciudad}" class="w-full border rounded-lg p-2" required></div>
+          </div>
+          <div><label class="block text-xs font-medium mb-1">Email</label><input id="c-ema" type="email" value="${c.email}" class="w-full border rounded-lg p-2" required></div>
+          <div class="flex justify-end gap-2 pt-3">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-lg border">Cancelar</button>
+            <button type="submit" class="px-4 py-2 rounded-lg bg-blue-600 text-white font-semibold">Guardar</button>
+          </div>
+        </form>`);
+    }
+
+    function saveCliente(e, id) {
+      e.preventDefault();
+      const obj = {
+        id: id || Date.now(),
+        nombre: document.getElementById("c-nom").value,
+        nif: document.getElementById("c-nif").value,
+        email: document.getElementById("c-ema").value,
+        ciudad: document.getElementById("c-ciu").value
+      };
+      if (id) {
+        db.clientes = db.clientes.map(x => x.id === id ? obj : x);
+        addLog(`Cliente actualizado: ${obj.nombre}`);
+      } else {
+        db.clientes.push(obj);
+        addLog(`Nuevo cliente registrado: ${obj.nombre}`);
+      }
+      closeModal(); toast("Cliente guardado"); navigate("clientes");
+    }
+
+    // =========================================================================
+    // VISTA: FACTURAS (CRUD + Descuento automático de Stock)
+    // =========================================================================
+    function renderFacturas() {
+      return `
+        <div class="flex justify-between items-center mb-4">
+          <p class="text-sm text-slate-600">Al crear una factura, se calcula el IVA (${db.config.iva}%) y se <b>descuenta automáticamente el stock</b> del producto.</p>
+          <button onclick="formFactura()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-semibold shadow-xs">
+            <i class="fa-solid fa-plus mr-1"></i> Emitir Factura
+          </button>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 shadow-xs overflow-x-auto">
+          <table class="w-full text-sm">
+            <thead class="bg-slate-50 text-slate-500 text-xs uppercase border-b">
+              <tr><th class="p-3 text-left">Nº Factura</th><th class="p-3 text-left">Fecha</th><th class="p-3 text-left">Cliente</th><th class="p-3 text-left">Concepto</th><th class="p-3 text-right">Total (c/IVA)</th><th class="p-3 text-center">Estado</th><th class="p-3 text-right">Acciones</th></tr>
+            </thead>
+            <tbody class="divide-y">
+              ${db.facturas.map(f => {
+                const c = db.clientes.find(x => x.id === Number(f.clienteId));
+                const p = db.productos.find(x => x.id === Number(f.productoId));
+                return `
+                  <tr class="hover:bg-slate-50">
+                    <td class="p-3 font-mono font-semibold text-xs">#${f.id}</td>
+                    <td class="p-3 text-slate-500">${f.fecha}</td>
+                    <td class="p-3">${c ? c.nombre : '<span class="text-red-500">N/A</span>'}</td>
+                    <td class="p-3">${p ? `${f.cantidad}x ${p.nombre}` : 'Producto eliminado'}</td>
+                    <td class="p-3 text-right font-bold">${money(calcTotalFactura(f))}</td>
+                    <td class="p-3 text-center">
+                      <button onclick="toggleFacturaEstado(${f.id})" class="px-2.5 py-0.5 rounded-full text-xs font-semibold ${f.estado === 'Pagada' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">${f.estado}</button>
+                    </td>
+                    <td class="p-3 text-right">
+                      <button onclick="deleteItem('facturas', ${f.id})" class="text-red-500 hover:text-red-700"><i class="fa-solid fa-trash"></i></button>
+                    </td>
+                  </tr>`;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>`;
+    }
+
+    function formFactura() {
+      openModal('Emitir Nueva Factura', `
+        <form onsubmit="saveFactura(event)" class="space-y-3 text-sm">
+          <div><label class="block text-xs font-medium mb-1">Cliente</label>
+            <select id="fa-cli" class="w-full border rounded-lg p-2">${db.clientes.map(c => `<option value="${c.id}">${c.nombre}</option>`).join('')}</select>
+          </div>
+          <div><label class="block text-xs font-medium mb-1">Producto</label>
+            <select id="fa-pro" class="w-full border rounded-lg p-2">${db.productos.map(p => `<option value="${p.id}">${p.nombre} (${money(p.precio)} | Stock: ${p.stock})</option>`).join('')}</select>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="block text-xs font-medium mb-1">Cantidad</label><input id="fa-can" type="number" min="1" value="1" class="w-full border rounded-lg p-2" required></div>
+            <div><label class="block text-xs font-medium mb-1">Estado inicial</label>
+              <select id="fa-est" class="w-full border rounded-lg p-2"><option>Pendiente</option><option>Pagada</option></select>
+            </div>
+          </div>
+          <div class="flex justify-end gap-2 pt-3">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-lg border">Cancelar</button>
+            <button type="submit" class="px-4 py-2 rounded-lg bg-blue-600 text-white font-semibold">Emitir Factura</button>
+          </div>
+        </form>`);
+    }
+
+    function saveFactura(e) {
+      e.preventDefault();
+      const prodId = Number(document.getElementById("fa-pro").value);
+      const qty = Number(document.getElementById("fa-can").value);
+      const prod = db.productos.find(p => p.id === prodId);
+      if (prod && prod.stock < qty) {
+        toast(`Stock insuficiente para ${prod.nombre}`, "error");
+        return;
+      }
+      if (prod) prod.stock -= qty;
+      const newId = db.facturas.length ? Math.max(...db.facturas.map(f => f.id)) + 1 : 1001;
+      db.facturas.push({
+        id: newId,
+        fecha: new Date().toISOString().split('T')[0],
+        clienteId: Number(document.getElementById("fa-cli").value),
+        productoId: prodId,
+        cantidad: qty,
+        estado: document.getElementById("fa-est").value
+      });
+      addLog(`Factura #${newId} emitida. Stock de '${prod?.nombre}' reducido en ${qty}.`);
+      closeModal(); toast(`Factura #${newId} emitida y stock actualizado`); navigate("facturas");
+    }
+
+    function toggleFacturaEstado(id) {
+      const f = db.facturas.find(x => x.id === id);
+      if (f) f.estado = f.estado === "Pagada" ? "Pendiente" : "Pagada";
+      addLog(`Estado de factura #${id} cambiado a ${f.estado}.`);
+      navigate("facturas");
+    }
+
+    function deleteItem(table, id) {
+      if (!confirm("¿Eliminar este registro de la base de datos simulada?")) return;
+      db[table] = db[table].filter(x => x.id !== id);
+      addLog(`Registro ID ${id} eliminado de la tabla '${table}'.`);
+      toast("Registro eliminado", "info");
+      navigate(currentView);
+    }
+
+    // =========================================================================
+    // VISTA: TIENDA DE MÓDULOS
+    // =========================================================================
+    function renderModulos() {
+      return `
+        <div class="mb-6">
+          <h3 class="text-lg font-bold text-slate-800">Arquitectura Modular de un ERP</h3>
+          <p class="text-sm text-slate-600">Un ERP real crece añadiendo módulos según las necesidades de la empresa. Activa los que necesites y aparecerán en el menú lateral.</p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          ${MODULOS_DISPONIBLES.map(m => {
+            const installed = db.modulosInstalados.includes(m.id);
+            return `
+              <div class="bg-white rounded-xl border ${installed ? 'border-emerald-400 ring-1 ring-emerald-200' : 'border-slate-200'} p-6 shadow-xs flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between mb-4">
+                    <div class="w-12 h-12 rounded-xl bg-slate-900 flex items-center justify-center text-xl ${m.color}">
+                      <i class="fa-solid ${m.icono}"></i>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-full text-xs font-semibold ${installed ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-600'}">
+                      ${installed ? 'Instalado' : 'Disponible'}
+                    </span>
+                  </div>
+                  <h4 class="font-bold text-slate-800 text-lg">${m.nombre}</h4>
+                  <p class="text-sm text-slate-500 mt-2">${m.desc}</p>
+                </div>
+                <div class="mt-6 flex gap-2">
+                  ${installed
+                    ? `<button onclick="navigate('${m.id}')" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white py-2 rounded-lg text-sm font-semibold">Abrir</button>
+                       <button onclick="toggleModulo('${m.id}')" class="px-3 py-2 rounded-lg border text-red-600 hover:bg-red-50 text-sm">Quitar</button>`
+                    : `<button onclick="toggleModulo('${m.id}')" class="w-full bg-slate-900 hover:bg-slate-800 text-white py-2 rounded-lg text-sm font-semibold"><i class="fa-solid fa-download mr-1"></i> Instalar Módulo</button>`}
+                </div>
+              </div>`;
+          }).join('')}
+        </div>`;
+    }
+
+    function toggleModulo(id) {
+      if (db.modulosInstalados.includes(id)) {
+        db.modulosInstalados = db.modulosInstalados.filter(x => x !== id);
+        addLog(`Módulo desinstalado: ${id}`);
+        toast("Módulo desinstalado", "info");
+      } else {
+        db.modulosInstalados.push(id);
+        addLog(`Módulo instalado y activado: ${id}`);
+        toast("¡Módulo instalado! Ya aparece en el menú izquierdo.");
+      }
+      renderSidebarModules();
+      navigate("modulos");
+    }
+
+    // =========================================================================
+    // VISTAS DE MÓDULOS INSTALABLES
+    // =========================================================================
+    function renderLogistica() {
+      return `
+        <div class="flex justify-between items-center mb-4">
+          <p class="text-sm text-slate-600">Seguimiento de envíos vinculados a las facturas del sistema.</p>
+          <button onclick="addEnvio()" class="bg-orange-600 hover:bg-orange-700 text-white px-4 py-2 rounded-lg text-sm font-semibold">+ Nuevo Envío</button>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 overflow-x-auto">
+          <table class="w-full text-sm">
+            <thead class="bg-slate-50 text-xs uppercase text-slate-500 border-b">
+              <tr><th class="p-3 text-left">Código</th><th class="p-3 text-left">Factura</th><th class="p-3 text-left">Destino</th><th class="p-3 text-left">Transportista</th><th class="p-3 text-center">Estado</th></tr>
+            </thead>
+            <tbody class="divide-y">
+              ${db.logistica.map(l => `
+                <tr><td class="p-3 font-mono text-xs">${l.codigo}</td><td class="p-3">#${l.facturaId}</td><td class="p-3">${l.destino}</td><td class="p-3">${l.transportista}</td>
+                <td class="p-3 text-center"><span class="px-2 py-0.5 rounded-full text-xs font-semibold ${l.estado === 'Entregado' ? 'bg-emerald-100 text-emerald-700' : 'bg-orange-100 text-orange-700'}">${l.estado}</span></td></tr>`).join('')}
+            </tbody>
+          </table>
+        </div>`;
+    }
+
+    function addEnvio() {
+      const f = db.facturas[db.facturas.length - 1];
+      db.logistica.push({ id: Date.now(), codigo: `ENV-${900 + db.logistica.length + 1}`, facturaId: f ? f.id : 1001, destino: "Madrid", transportista: "DHL", estado: "En preparación" });
+      addLog("Nuevo envío generado en módulo Logística.");
+      toast("Envío añadido"); navigate("logistica");
+    }
+
+    function renderRRHH() {
+      const masa = db.rrhh.reduce((a, b) => a + b.salario, 0);
+      return `
+        <div class="mb-4 flex justify-between items-center">
+          <div class="text-sm text-slate-600">Masa salarial anual estimada: <strong>${money(masa)}</strong></div>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 overflow-x-auto">
+          <table class="w-full text-sm">
+            <thead class="bg-slate-50 text-xs uppercase text-slate-500 border-b">
+              <tr><th class="p-3 text-left">Empleado</th><th class="p-3 text-left">Puesto</th><th class="p-3 text-left">Departamento</th><th class="p-3 text-right">Salario Anual</th></tr>
+            </thead>
+            <tbody class="divide-y">
+              ${db.rrhh.map(e => `<tr><td class="p-3 font-medium">${e.nombre}</td><td class="p-3">${e.puesto}</td><td class="p-3"><span class="px-2 py-0.5 bg-purple-50 text-purple-700 rounded text-xs">${e.depto}</span></td><td class="p-3 text-right font-semibold">${money(e.salario)}</td></tr>`).join('')}
+            </tbody>
+          </table>
+        </div>`;
+    }
+
+    function renderCRM() {
+      return `
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          ${db.crm.map(o => `
+            <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-xs">
+              <div class="flex justify-between"><span class="font-bold text-slate-800">${o.empresa}</span><span class="px-2 py-0.5 rounded bg-pink-100 text-pink-700 text-xs font-semibold">${o.etapa}</span></div>
+              <div class="text-sm text-slate-500 mt-1">Contacto: ${o.contacto}</div>
+              <div class="text-xl font-bold text-slate-900 mt-3">${money(o.valor)}</div>
+            </div>`).join('')}
+        </div>`;
+    }
+
+    // =========================================================================
+    // VISTA: ADMIN (SIMULADOR DE CÓDIGO Y BASE DE DATOS)
+    // =========================================================================
+    function renderAdmin() {
+      return `
+        <div class="bg-amber-50 border border-amber-200 text-amber-800 rounded-xl p-4 mb-6 text-sm flex gap-3">
+          <i class="fa-solid fa-triangle-exclamation mt-0.5"></i>
+          <div><strong>Zona de Administración Técnica:</strong> Aquí puedes simular cómo un desarrollador o administrador altera la configuración (código JSON) y consulta la base de datos SQL de un ERP.</div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Editor de Configuración (Código) -->
+          <div class="bg-slate-900 rounded-xl p-5 text-white shadow-md">
+            <div class="flex justify-between items-center mb-3">
+              <span class="text-xs font-mono text-amber-400"><i class="fa-solid fa-code mr-1"></i> config/erp_settings.json</span>
+              <button onclick="applyConfigCode()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1 rounded text-xs font-semibold">Aplicar Cambios</button>
+            </div>
+            <textarea id="code-editor" class="w-full h-48 bg-slate-950 text-emerald-300 code-font text-xs p-3 rounded-lg border border-slate-700 outline-none focus:border-emerald-500">${JSON.stringify(db.config, null, 2)}</textarea>
+            <p class="text-[11px] text-slate-400 mt-2">Prueba a cambiar <code>"iva": 21</code> por <code>10</code> o el nombre de <code>"empresa"</code> y pulsa Aplicar Cambios.</p>
+          </div>
+
+          <!-- Simulador SQL -->
+          <div class="bg-slate-900 rounded-xl p-5 text-white shadow-md flex flex-col">
+            <div class="flex justify-between items-center mb-3">
+              <span class="text-xs font-mono text-sky-400"><i class="fa-solid fa-database mr-1"></i> Consola SQL Simulada</span>
+              <div class="space-x-1">
+                <button onclick="runSQL('SELECT * FROM productos')" class="bg-slate-700 hover:bg-slate-600 px-2 py-1 rounded text-[11px]">productos</button>
+                <button onclick="runSQL('SELECT * FROM clientes')" class="bg-slate-700 hover:bg-slate-600 px-2 py-1 rounded text-[11px]">clientes</button>
+                <button onclick="runSQL('SELECT * FROM facturas')" class="bg-slate-700 hover:bg-slate-600 px-2 py-1 rounded text-[11px]">facturas</button>
+              </div>
+            </div>
+            <div class="flex gap-2 mb-3">
+              <input id="sql-input" value="SELECT * FROM productos" class="flex-1 bg-slate-950 text-sky-300 code-font text-xs px-3 py-2 rounded-lg border border-slate-700 outline-none" />
+              <button onclick="runSQL()" class="bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded-lg text-xs font-semibold">Ejecutar</button>
+            </div>
+            <pre id="sql-output" class="flex-1 bg-slate-950 text-slate-300 code-font text-[11px] p-3 rounded-lg border border-slate-800 overflow-auto max-h-40">// Pulsa "Ejecutar" para ver los registros de la tabla...</pre>
+          </div>
+        </div>
+
+        <div class="mt-6 bg-white rounded-xl border border-slate-200 p-5 flex items-center justify-between">
+          <div>
+            <h4 class="font-bold text-slate-800">Restaurar Base de Datos de Fábrica</h4>
+            <p class="text-xs text-slate-500">Borra todos los cambios realizados por el estudiante y vuelve a los datos iniciales.</p>
+          </div>
+          <button onclick="resetDB()" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg text-sm font-semibold">
+            <i class="fa-solid fa-rotate-left mr-1"></i> Reiniciar ERP
+          </button>
+        </div>
+      `;
+    }
+
+    function applyConfigCode() {
+      try {
+        const parsed = JSON.parse(document.getElementById("code-editor").value);
+        db.config = { ...db.config, ...parsed };
+        updateHeaderConfig();
+        addLog(`Configuración JSON modificada: empresa=${db.config.empresa}, IVA=${db.config.iva}%`);
+        toast("Configuración aplicada a todo el ERP");
+      } catch (err) {
+        toast("Error de sintaxis JSON: " + err.message, "error");
+      }
+    }
+
+    function runSQL(preset = null) {
+      const input = document.getElementById("sql-input");
+      if (preset) input.value = preset;
+      const query = input.value.trim().toLowerCase();
+      const out = document.getElementById("sql-output");
+      const tables = ["productos", "clientes", "facturas", "logistica", "rrhh", "crm"];
+      const matched = tables.find(t => query.includes(`from ${t}`));
+      if (matched) {
+        out.textContent = JSON.stringify(db[matched], null, 2);
+        addLog(`Consulta SQL ejecutada sobre '${matched}'.`);
+      } else {
+        out.textContent = "Error: Prueba con 'SELECT * FROM productos', 'clientes' o 'facturas'.";
+      }
+    }
+
+    function resetDB() {
+      if (!confirm("¿Seguro que deseas restaurar los datos iniciales?")) return;
+      db = getDefaultDB();
+      updateHeaderConfig();
+      renderSidebarModules();
+      toast("ERP restaurado a valores de fábrica", "info");
+      navigate("dashboard");
+    }
+
+    // =========================================================================
+    // VISTA: GUÍA EDUCATIVA
+    // =========================================================================
+    function renderGuia() {
+      return `
+        <div class="bg-white rounded-2xl border border-slate-200 p-8 shadow-xs space-y-6">
+          <div>
+            <h3 class="text-2xl font-bold text-slate-900">¿Qué es un ERP?</h3>
+            <p class="text-slate-600 mt-2"><strong>ERP</strong> significa <em>Enterprise Resource Planning</em> (Planificación de Recursos Empresariales). Es un software centralizado que integra todos los departamentos de una empresa en una <strong>única base de datos</strong>.</p>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="p-4 rounded-xl bg-blue-50 border border-blue-100">
+              <div class="font-bold text-blue-800 mb-1">1. Datos Integrados</div>
+              <p class="text-xs text-slate-600">Cuando vendes en Facturas, el almacén (Productos) se entera al instante y descuenta el stock.</p>
+            </div>
+            <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-100">
+              <div class="font-bold text-emerald-800 mb-1">2. Modularidad</div>
+              <p class="text-xs text-slate-600">Las empresas empiezan con lo básico y añaden módulos como Logística o RRHH cuando crecen.</p>
+            </div>
+            <div class="p-4 rounded-xl bg-amber-50 border border-amber-100">
+              <div class="font-bold text-amber-800 mb-1">3. Administración</div>
+              <p class="text-xs text-slate-600">Detrás de la interfaz hay reglas de negocio (como el % de IVA) y tablas en una base de datos.</p>
+            </div>
+          </div>
+          <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+            <h4 class="font-bold text-sm text-slate-800 mb-2">Reto rápido para hacer en clase:</h4>
+            <ol class="list-decimal list-inside text-sm text-slate-600 space-y-1">
+              <li>Ve a <b>Productos</b> y añade un artículo nuevo.</li>
+              <li>Ve a <b>Facturas</b>, vende 2 unidades y comprueba cómo baja el stock.</li>
+              <li>Ve a <b>Añadir Módulos</b> e instala <b>Logística y Envíos</b>.</li>
+              <li>Ve a <b>Admin: Código y BD</b> y cambia el <code>"iva"</code> a <code>10</code>. ¡Observa cómo cambian las facturas!</li>
+            </ol>
+          </div>
+        </div>`;
+    }
+  </script>
+</body>
+</html>
