@@ -1,0 +1,20 @@
+{
+    "web_server": {
+        "host": "127.0.0.1",
+        "port": 8080,
+        "debug": true
+    },
+    "database": {
+        "type": "mysql",
+        "host": "localhost",
+        "port": 3306,
+        "name": "company_db",
+        "user": "admin",
+        "password": "my_password",
+        "tables": [
+            "employees",
+            "departments",
+            "projects"
+        ]
+    }
+}
